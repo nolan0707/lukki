@@ -1,0 +1,15 @@
+.DS_Store
+
+# Rust build artifacts
+/target
+
+# Local credentials and overrides
+.env
+.env.*
+!.env.example
+
+# Local checkouts used for source research
+/external/
+
+# Generated evaluation output
+/evals/reports/

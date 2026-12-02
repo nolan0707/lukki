@@ -1,0 +1,15 @@
+[package]
+name = "agent-runtime"
+description = "Frontend-neutral AgentHost facade for Lukki Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+agent-core = { path = "../agent-core" }
+agent-loop = { path = "../agent-loop" }
+agent-session = { path = "../agent-session" }
+
+[lints]
+workspace = true

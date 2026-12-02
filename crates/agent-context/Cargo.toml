@@ -1,0 +1,16 @@
+[package]
+name = "agent-context"
+description = "Context construction and processing capability for Lukki Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+agent-core = { path = "../agent-core" }
+agent-model = { path = "../agent-model" }
+agent-session = { path = "../agent-session" }
+agent-tools = { path = "../agent-tools" }
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+[package]
+name = "agent-core"
+description = "Shared domain primitives and microkernel boundaries for Lukki Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

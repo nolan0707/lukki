@@ -1,0 +1,13 @@
+[package]
+name = "agent-session"
+description = "Session capability contracts and storage boundaries for Lukki Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+agent-core = { path = "../agent-core" }
+
+[lints]
+workspace = true

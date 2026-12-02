@@ -1,0 +1,17 @@
+[package]
+name = "agent-loop"
+description = "Agent loop contracts and orchestration for Lukki Agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+agent-context = { path = "../agent-context" }
+agent-core = { path = "../agent-core" }
+agent-model = { path = "../agent-model" }
+agent-session = { path = "../agent-session" }
+agent-tools = { path = "../agent-tools" }
+
+[lints]
+workspace = true
