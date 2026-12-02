@@ -13,3 +13,6 @@
 
 # Generated evaluation output
 /evals/reports/
+
+# Obsidian local configuration and workspace state
+/.obsidian/

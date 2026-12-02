@@ -5,9 +5,10 @@
 按顺序阅读：
 
 1. `docs/CURRENT_STATUS.md`：当前进度、验证结果、限制和下一步。
-2. `README.md`：项目目标和工作方式。
-3. `docs/architecture/overview.md`：能力边界与接入方式。
-4. 与当前修改相关的 ADR 和 Topic。
+2. `docs/WORKFLOW.md`：研究阶段、确认关卡和 Obsidian 文档维护规则。
+3. `README.md`：项目目标和工作方式。
+4. `docs/architecture/overview.md`：能力边界与接入方式。
+5. 与当前修改相关的 ADR 和 Topic。
 
 当前进度只在 `docs/CURRENT_STATUS.md` 维护。其他文档需要进度信息时链接到它，不复制一份状态列表。
 
@@ -19,8 +20,11 @@
 
 ## 工作方式
 
+- 按 `docs/WORKFLOW.md` 推进专题：研究计划和方案设计必须经过用户确认。
+- 研究计划未确认前，不启动批量源码分析或研究子代理；设计未确认前，不编写本项目验证代码。
+- 新增案例或子问题先登记补充的证据和范围影响，不自动扩大研究范围。
 - 先调查一手资料，再提出架构和公共接口。
-- 区分外部项目事实、本项目决策和未验证假设。
+- 区分文档事实、源码事实、运行事实、推断和假设。
 - 开源项目研究记录 commit SHA 和实际阅读范围。
 - 优先做能回答具体问题的最小修改，不为未来设想创建空 Crate。
 - 修改 Crate 职责、依赖或交互规则时，同步更新 ADR 和 `crates/README.md`。
@@ -41,7 +45,11 @@
 
 ## 实验与文档
 
-`experiments/` 只用于一次性、可丢弃实验。需要长期维护的代码直接在目标 Crate 中原地演进，不安排从实验目录到稳定目录的强制迁移。
+`experiments/` 只用于一次性、可丢弃实验。需要长期维护的代码直接在目标 Crate 中原地演进，不安排从实验目录到稳定目录的强制迁移。本项目验证编码必须等设计确认；已确认研究计划中的外部项目运行取证按 `docs/WORKFLOW.md` 单独管理。
+
+所有现有和新增的项目 Markdown 统一遵循 `obsidian:obsidian-cli` 技能流程。操作前运行 `obsidian help`，从仓库根目录用 `obsidian vault info=path` 确认目标，并使用精确的 Vault 相对 `path=`。CLI 失败也可能退出 0，必须检查输出和实际文件。
+
+常规短文档使用 CLI 创建和维护。`content=` 会转换 `\n` 与 `\t`，含反斜杠或约 4 KB 以上的内容按技能规定直接写笔记文件，再用 CLI 读取、搜索和维护链接。重命名和移动使用 `rename`、`move`，不使用文件系统 `mv`、`eval` 或 `delete permanent` 代替。保留相对 Markdown 链接，不批量转换成 WikiLink。
 
 新建或重写中文 Markdown 文档时，使用 `humanizer-zh` 技能处理最终稿。技能安装在 `~/.claude/skills/humanizer-zh`。如果当前进程无法通过 Skill 工具加载，先读取该目录下的 `SKILL.md` 并遵循其中规则，同时向用户说明限制。
 
