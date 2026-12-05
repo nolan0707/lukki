@@ -101,6 +101,7 @@ Web / Desktop / Mobile ──> 外部协议 ──> agent-server
 │   ├── architecture/          # 当前架构与 ADR
 │   ├── research/              # 来源和开源项目调研
 │   ├── topics/                # 专题计划、设计、验证与交付
+│   ├── tooling/               # 工程辅助工具的规划与开发流程
 │   ├── WORKFLOW.md            # 研究阶段确认与 Obsidian 文档维护
 │   ├── CURRENT_STATUS.md      # 当前进度和下一步
 │   └── roadmap.md             # 阶段规划
