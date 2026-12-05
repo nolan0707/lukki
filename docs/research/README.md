@@ -66,6 +66,6 @@ research/implementations/project-b
 topics/AGENT-xxx/01-research.md
 ```
 
-`01-research.md` 综合这些材料，形成设计问题、失效分析、抽象模型、不变量和需求，再比较候选方案，不重复粘贴完整阅读笔记。项目选择什么方案，写入 `02-design.md`；验证结果写入 `03-validation.md`。
+`01-research.md` 综合这些材料，形成设计问题、失效分析、抽象模型、不变量和需求，再比较候选方案，不重复粘贴完整阅读笔记。Topic 的正式需求清单包含简短名称、需求描述和实例化示例；示例用于澄清触发条件、操作和可观察结果，不把候选方案写成已确认设计。项目选择什么方案，写入 `02-design.md`；验证结果写入 `03-validation.md`。
 
 当前案例：[DeepSeek Harness](implementations/deepseek-harness/README.md)。
