@@ -4,10 +4,10 @@
 
 - 仓库：[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)
 - 固定版本：[`841f76d3c51966375ebed9b25512ebce4ac02079`](https://github.com/deepseek-ai/deepseek-harness/tree/841f76d3c51966375ebed9b25512ebce4ac02079)
-- 调研日期：2026-12-02
-- 当前状态：初步官方文档调研
+- 调研日期：2026-12-02；Agent Loop 源码调研更新于 2026-12-04
+- 当前状态：初步官方文档调研已完成，AGENT-001 的 Loop 源码阅读已完成，未运行构建或测试
 
-本次只阅读并核对了官方 Cordis 入门和架构文档，没有完成源码逐行分析、构建运行或性能评测。下面的结论据此限定范围。
+前期只阅读并核对了官方 Cordis 入门和架构文档。2026-12-04 已在同一固定 commit 上补充 Loop 实现及直接类型和测试的源码调研，详见 [`agent-loop.md`](agent-loop.md)。
 
 ## 已阅读资料
 
@@ -47,12 +47,13 @@ Rust 实现初期采用静态链接和静态组装，不实现 TypeScript 风格
 
 五种事件分发方式不全量预建。普通通知、服务调用和拦截管线按实际需求分别实现。
 
-## 后续研究问题
+## Agent Loop 源码调研
+
+[`agent-loop.md`](agent-loop.md) 记录了 Loop 的实际阅读范围、领域模型、主流程、异常与取消语义，以及待跨来源核对的候选需求。`core/agent-loop` 与 `core/session`、`core/tools` 的直接接口和恢复边界已纳入该记录，仍未运行测试或性能评测。
+
+## 其他后续研究问题
 
 1. Cordis 的 `Context`、Service 和 effect 在 vendored 源码中如何实现。
-2. `core/agent-loop` 与 `core/session` 的实际接口和事务边界是什么。
-3. 工具执行事件如何保证顺序、取消和错误恢复。
-4. Profile 的组装方式有哪些可以转化为 Rust 静态配置。
-5. 文档描述的语义有多少由类型和测试保证，有多少依赖运行约定。
+2. Profile 的组装方式有哪些可以转化为 Rust 静态配置。
 
-后续源码分析仍应固定上述 commit，或另起版本对比记录。建议从 `vendor/cordis/src/`、`packages/core/agent-loop/`、`packages/core/session/` 和 `packages/core/tools/` 开始，阅读结果按文件补充永久链接。
+后续其他源码分析仍应固定上述 commit，或另起版本对比记录。

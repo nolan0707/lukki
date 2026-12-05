@@ -4,9 +4,30 @@
 
 | 资料 | 类型 | 固定版本 | 调研日期 | 使用情况 |
 | --- | --- | --- | --- | --- |
-| [DeepSeek Harness 仓库](https://github.com/deepseek-ai/deepseek-harness) | 开源项目 | `841f76d3c51966375ebed9b25512ebce4ac02079` | 2026-12-02 | 初步官方文档调研 |
+| [DeepSeek Harness 仓库](https://github.com/deepseek-ai/deepseek-harness) | 开源项目 | `841f76d3c51966375ebed9b25512ebce4ac02079` | 2026-12-02；2026-12-04 更新 | 初步官方文档调研；[Agent Loop 源码调研](implementations/deepseek-harness/agent-loop.md)已完成 |
 | [Cordis 入门](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/cordis-primer.zh.md) | 官方文档 | 同上 | 2026-12-02 | 已阅读并核对核心概念 |
 | [DeepSeek Harness 架构](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/architecture.zh.md) | 官方文档 | 同上 | 2026-12-02 | 已阅读并核对服务、事件和核心包说明 |
+| [Claude Code 仓库](https://github.com/anthropics/claude-code) | 官方仓库 | `310ef75bcc816862fb61543c309ac7a5ebdb15eb` | 2026-12-04 | [来源核验](implementations/claude-code/README.md)：公开 mods 不是核心 Loop，源码来源已停止 |
+| [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Anthropic 官方文章 | 2024-12-19 | 2026-12-04 | 已核对 Agent/Workflow 边界、基本 Loop、停止与测试原则 |
+| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) | Anthropic 官方文章 | 2025-11-26 | 2026-12-04 | 已核对长时运行、恢复和完成判定的实验事实及适用限制 |
+| [Building agents with the Claude Agent SDK](https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk) | Anthropic 官方文章 | 2025-09-29 | 2026-12-05 | 已核对三阶段反馈 Loop、上下文与工具职责、三类验证方式及其限制；不作源码证据 |
+| [Claude Code: Best practices for agentic coding](https://www.anthropic.com/research/claude-code-best-practices) | Anthropic 官方文章 | 2025-04-18；页面声明已停止维护 | 2026-12-05 | 已阅读相关章节及维护声明；只保留历史使用建议，当前行为以现行文档为准 |
+| [Claude Code 官方文档索引](https://code.claude.com/docs/llms.txt) | 官方动态文档索引 | 无固定 commit | 2026-12-05 | 已筛查英文目录并补入四份直接相关 SDK 文档及现行最佳实践；索引不作行为证据 |
+| [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 Loop、工具反馈、会话、压缩、Esc 和排队输入的公开产品行为 |
+| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 SDK 与 Claude Code 的关系和公开能力边界；未运行 SDK |
+| [How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对公开控制流、Turn 与消息、工具执行、并行、限制、结果和 hooks 交界 |
+| [Send messages to a running agent](https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对运行中输入、逐响应结果、interrupt 及未读消息保留 |
+| [Work with sessions](https://code.claude.com/docs/en/agent-sdk/sessions) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 continue、resume、fork、本地事实与跨主机恢复边界 |
+| [Handle approvals and user input](https://code.claude.com/docs/en/agent-sdk/user-input) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对审批暂停、allow/deny 回送、拒绝反馈及 defer 入口 |
+| [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对验证反馈、Stop hook 有界续跑、运行中纠正和无人值守限制 |
+| [Hooks reference](https://code.claude.com/docs/en/hooks) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对工具前后、批次结算、权限、停止、失败、会话结束及异步 hook 的控制语义 |
+| [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对后台工作退出、SIGTERM、API retry 事件和会话继续 |
+| [CLI reference](https://code.claude.com/docs/en/cli-reference) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 continue、resume、fork、预算、输入输出与权限相关参数 |
+| [Manage sessions](https://code.claude.com/docs/en/sessions) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对恢复内容、后台工作、并发写入、fork 和 transcript 存储边界 |
+| [Permissions](https://code.claude.com/docs/en/permissions) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 allow/ask/deny、权限模式及 hooks 优先级；未展开完整权限产品策略 |
+| [Pi Agent 仓库](https://github.com/earendil-works/pi) | 开源项目，MIT | `35690c6ded0c2f8bd5d53055694c794efd028dc0` | 2026-12-04 | [Agent Loop 源码调研](implementations/pi-agent/README.md)已完成，未运行测试 |
+| [Codex 仓库](https://github.com/openai/codex) | 开源项目，Apache-2.0 | `bbf8782c142d4b2718eb78bdb55d5ec3ba751d05` | 2026-12-04 至 2026-12-05 | [Agent Loop 源码调研](implementations/codex/README.md)已完成，未运行测试 |
+| [OpenCode 仓库](https://github.com/anomalyco/opencode) | 开源项目，MIT | 主要 `ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`；补充测试 `01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd` | 2026-12-04 至 2026-12-05 | [Agent Loop 源码调研](implementations/opencode/README.md)已完成，未运行测试；后续远端版本未通读 |
 
 ## 后续登记
 
