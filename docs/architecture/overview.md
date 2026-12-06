@@ -138,8 +138,11 @@ Mobile ─────┘
 目录区分用途，不承担 API 稳定性承诺：
 
 - `experiments/` 保存一次性、可丢弃的验证项目。
-- `crates/` 保存准备长期维护的实现。
-- `docs/topics/` 记录一项技术的研究、验证和交付状态。
+- `crates/` 保存准备长期维护的 Agent 能力实现。
+- `tools/` 是独立顶层的工程工具链目录，保存经确认的研究工作流和文档检查等工具。
+- `docs/tooling/` 保存工程工具规划、设计与使用文档，`docs/topics/` 记录技术研究、验证和交付状态。
+
+工程工具不得放入 `agent-tools` 或其他 Agent 能力 Crate，也不得与能力 Crate 互相依赖。`agent-tools` 只负责 Agent 运行时调用工具的能力，与研究流程控制器不是同一类组件。
 
 准备长期维护的代码从开始就放在目标 Crate 中。成熟度通过可见性、feature、测试、文档和 SemVer 变化表达，不通过从 `experiments/` 搬到 `crates/` 表达。
 

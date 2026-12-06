@@ -44,6 +44,7 @@
 - Consumer 依赖能力契约，Composition Root 负责选择具体实现。
 - 核心能力不读取 stdin、打印 stdout、弹出终端审批或调用 `process::exit()`。
 - 内部领域类型不直接作为 Web 或手机端的外部协议。
+- 研究工作流等工程工具使用独立顶层 `tools/<tool-name>/`，规划文档放在 `docs/tooling/`；不得放入 `crates/agent-tools/` 或其他 Agent 能力 Crate，也不得与这些能力 Crate 互相依赖。
 - Topic 与 Crate 不要求一一对应。
 
 完整依赖白名单见 `crates/README.md`。

@@ -106,6 +106,7 @@ Web / Desktop / Mobile ──> 外部协议 ──> agent-server
 │   ├── CURRENT_STATUS.md      # 当前进度和下一步
 │   └── roadmap.md             # 阶段规划
 ├── experiments/               # 一次性验证项目
+├── tools/                     # 独立工程工具链
 ├── evals/                     # Agent 质量评测约定与后续数据
 ├── .github/workflows/         # CI
 ├── Cargo.toml                 # Cargo Workspace

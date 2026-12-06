@@ -16,3 +16,7 @@
 
 # Obsidian local configuration and workspace state
 /.obsidian/
+
+# Research workflow lock and atomic-write temporary files
+/docs/topics/*/control/.lock
+/docs/topics/*/control/*.tmp

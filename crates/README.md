@@ -8,12 +8,14 @@
 | --- | --- | --- |
 | `agent-core` | 共享基础类型、微内核和能力间通用契约 | 具体模型、工具、存储、Loop 和接入逻辑 |
 | `agent-model` | 模型能力契约、流式词汇和 Provider | Agent 控制流程 |
-| `agent-tools` | 工具契约、注册、校验和执行框架 | 决定 Agent 何时调用工具 |
+| `agent-tools` | Agent 运行时的工具契约、注册、校验和执行框架 | 决定 Agent 何时调用工具；研究工作流、文档检查和工程辅助 CLI |
 | `agent-session` | 会话事实、历史投影、查询和存储契约 | 决定下一步模型或工具动作 |
 | `agent-context` | 上下文组装、投影及后续经验证的处理策略 | 决定何时请求模型或执行工具 |
 | `agent-loop` | Turn/Step 状态机、停止、重试、取消和能力协调 | 具体 Provider、存储和前端交互 |
 | `agent-runtime` | `AgentHost`、运行实例、命令与事件、审批和生命周期 | Loop 算法、存储实现和传输协议 |
 | `agent-cli` | CLI 适配和依赖组装 | 可被其他能力复用的业务逻辑 |
+
+本目录只保存 Agent 能力 Crate。研究工作流、文档检查等工程工具使用独立顶层 `tools/<tool-name>/`，不得放入 `agent-tools` 或其他能力 Crate，也不得与能力 Crate 互相依赖；其规划文档位于 `docs/tooling/`。
 
 ## 依赖方向
 

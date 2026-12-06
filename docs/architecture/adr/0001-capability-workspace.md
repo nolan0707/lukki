@@ -26,6 +26,8 @@ agent-cli
 
 `agent-context` 独立负责上下文处理，使上下文策略不再依附于 Loop。它可以读取 Session 投影、Tools 信息和 Model 约束，但不控制 Loop。
 
+2026-12-06 补充工程工具边界：Agent 能力 Crate 仍放在 `crates/`；研究工作流、文档检查等工程工具使用独立顶层 `tools/<tool-name>/`，规划文档放在 `docs/tooling/`。`crates/agent-tools/` 只负责 Agent 运行时调用工具的能力，不得承载工程工具，双方不得互相依赖。该边界不授权提前创建工具 Crate，实际实现仍须经过对应设计确认。
+
 能力 Crate 采用“契约 + 默认实现 + 测试工具”的组织方式。Provider 只有出现独立依赖、复用、构建或发布需求时才继续拆分。
 
 依赖白名单以 [`crates/README.md`](../../../crates/README.md) 为准。核心约束是：
@@ -60,7 +62,7 @@ Context 当前允许依赖 Model、Tools 和 Session，是输入关系决定的�
 
 - 跨 Crate 类型和错误转换会增加。
 - 公共契约设计不当会放大修改成本。
-- Workspace 的依赖规则需要 CI 和代码评审共同维护。
+- Workspace 的依赖规则当前由本地检查和代码评审维护；以后启用 CI 时再增加独立复核。
 
 因此，初始化只写 crate-level 文档，不预先定义 `ModelService`、`ContextService`、`SessionService` 或 `AgentLoop` 的公共签名。
 
