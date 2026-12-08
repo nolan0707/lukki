@@ -17,6 +17,10 @@ research/
 
 论文、官方文档、博客和演讲可以在 `sources.md` 登记。资料增多后再按类型拆分，不提前建立空目录。新开源项目案例从 [`_template/case-study.md`](_template/case-study.md) 开始。
 
+### 受控 Topic 的记录分工
+
+受控 Topic 在 `control/sources.json` 中登记 `source_id`、案例相对路径、覆盖方式、候选处置、缺口和完成结论。案例 Markdown 保存实际阅读范围、证据和技术分析，[`sources.md`](sources.md) 只保存跨专题来源索引。三者通过相同的 `source_id` 和案例路径关联；索引中存在一行不代表来源已完成，结构化完成结论也不能代替案例正文。修改受控案例前，需要在对应 Topic 的结构化记录中登记案例路径，并满足当前阶段和计划确认条件。
+
 ## 开源项目研究记录
 
 每个项目至少记录：

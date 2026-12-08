@@ -49,6 +49,7 @@ topics/
 | 专题 | 状态 | 当前结论 | 更新时间 |
 | --- | --- | --- | --- |
 | [AGENT-001：Agent Loop 需求调研](AGENT-001-agent-loop-requirements/01-research.md) | 调研审查 | 五个来源已完成取证，已补充设计问题、失效分析、术语说明、不变量和需求清单，等待调研审查确认 | 2026-12-05 |
+| [AGENT-002：Agent Session 需求调研](AGENT-002-SESSION-REQUIREMENTS/control/STATUS.md) | 调研审查 | 五个初始来源已完成取证，已形成设计问题、抽象模型、不变量和 32 项候选需求，等待调研审查确认 | 2026-12-07 |
 
 ## 五份文档的分工
 

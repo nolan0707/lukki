@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "topic": "AGENT-002-SESSION-REQUIREMENTS",
+  "sources": [
+    {
+      "source_id": "deepseek-harness",
+      "case_path": "../../research/implementations/deepseek-harness/agent-session.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+      "tree_paths": [
+        "packages/core/session/",
+        "packages/core/agent/",
+        "packages/core/agent-loop/",
+        "packages/session/session-persistence/",
+        "packages/session/session-persistence-jsonl/",
+        "packages/session/session-checkpoint-policy/",
+        "docs/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "固定版本根树及 Session 直接相关子树", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/session/src/ 的 index、types、validation、surface、repair、fork、preparation", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/session/tests/append.spec.ts 与 fork.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Agent、AgentLoop 及 resume 测试", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": "仅采用创建、恢复、事实写入、模型历史和销毁交界"},
+        {"locator": "session-persistence 契约、错误、共享测试和 live-write 测试", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "JSONL index、storage、lease 及关键测试", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "session-checkpoint-policy", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Session、Persistence、Agent Lifecycle、Format Status 官方文档", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "fork-delivery.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-session.md#实际阅读记录", "reason": "仅采用普通、嵌套和子代理分支元数据跨恢复断言"},
+        {"locator": "SQLite 后端完整实现与物理 schema", "disposition": "excluded", "reading_ref": null, "reason": "替代后端；只通过公共契约和官方概览确认存在，不声称覆盖其物理事务细节"},
+        {"locator": "session-query、projection cache、turn outline、message quotes", "disposition": "excluded", "reading_ref": null, "reason": "派生查询或读模型优化不改变核心事实日志"},
+        {"locator": "标题、遥测、上传、working-directory 等相邻包", "disposition": "excluded", "reading_ref": null, "reason": "产品元数据或外围能力超出核心 Session 范围"},
+        {"locator": "docs/user/session-control.zh.md", "disposition": "excluded", "reading_ref": null, "reason": "已读并判断为 Web 跨 Session 发送工具，属于产品控制"},
+        {"locator": "完整 SDK、API、CLI、Web、Runtime 与 Tools", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，只保留直接交界"},
+        {"locator": "docs/persistence-changes/ 全量历史方案及 format 转换器全实现", "disposition": "excluded", "reading_ref": null, "reason": "不展开历史设计过程；当前行为已有当前源码和测试证据"}
+      ],
+      "gaps": [],
+      "outcome": "complete"
+    },
+    {
+      "source_id": "claude-code",
+      "case_path": "../../research/implementations/claude-code/agent-session.md",
+      "coverage": "official_catalog",
+      "material_types": ["official_document", "official_article"],
+      "commit": null,
+      "tree_paths": [],
+      "catalog_url": "https://code.claude.com/docs/llms.txt",
+      "catalog_read_at": "2026-12-06",
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "Manage sessions", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "SDK: Work with sessions", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "SDK: Persist sessions to external storage", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "How Claude Code works", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "SDK: Send messages to a running agent", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Run Claude Code programmatically", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "CLI reference", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Interactive mode", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Checkpointing", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Hooks reference", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Glossary", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Hosting the Agent SDK", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Remote Control", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Use Claude Code in the cloud", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Message your other Claude Code sessions", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Push events into a running session with channels", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": "research preview；仅采用运行中 Session 的事件输入交界"},
+        {"locator": "TypeScript SDK reference", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Python SDK reference", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "SDK: Agent Loop", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": "仅采用 Session、Turn、结果、压缩和崩溃交界"},
+        {"locator": "agent view", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-session.md#实际阅读记录", "reason": "research preview；仅采用 attach、托管和恢复交界"},
+        {"locator": "TypeScript SDK V2 session API (removed)", "disposition": "excluded", "reading_ref": null, "reason": "V2 已在 Agent SDK 0.3.142 移除，仅记录版本差异，不作为当前行为证据"},
+        {"locator": "Commands", "disposition": "excluded", "reading_ref": null, "reason": "与已采用的 sessions、interactive mode 和 CLI reference 重复"},
+        {"locator": "Context Window 专页", "disposition": "excluded", "reading_ref": null, "reason": "压缩与恢复投影交界已由 sessions、glossary 和 agent loop 覆盖"},
+        {"locator": "Streaming output", "disposition": "excluded", "reading_ref": null, "reason": "输出渲染不直接回答 Session 输入、事实和恢复问题"},
+        {"locator": "SDK user input、permissions 等权限资料", "disposition": "excluded", "reading_ref": null, "reason": "权限系统属于计划非目标"},
+        {"locator": "SDK file checkpointing", "disposition": "excluded", "reading_ref": null, "reason": "文件快照不是 Session 事实，边界已由 checkpointing 和 SDK fork 参考覆盖"},
+        {"locator": "Share sessions", "disposition": "excluded", "reading_ref": null, "reason": "分享和访问控制不是核心恢复机制"},
+        {"locator": "Worktrees、agents、agent teams、projects、桌面和 IDE 产品资料", "disposition": "excluded", "reading_ref": null, "reason": "完整并行产品或界面细节超出范围"},
+        {"locator": "Channels reference", "disposition": "excluded", "reading_ref": null, "reason": "research preview 协议细节不属于核心 Session 需求"},
+        {"locator": "环境变量、settings reference、errors、troubleshooting", "disposition": "excluded", "reading_ref": null, "reason": "作为参数或故障索引，不重复扩展已采用页面"},
+        {"locator": "AGENT-001 使用的通用 Agent / Loop 官方文章", "disposition": "excluded", "reading_ref": null, "reason": "不是 Session 公开 API 的直接证据"}
+      ],
+      "gaps": [
+        {
+          "evidence": "官方公开资料不包含 Session 私有实现源码、固定 commit、测试或运行事实，无法核验原子写入、锁、事务、恢复状态机、崩溃一致性、完整投影算法和背压实现。",
+          "questions": ["问题1：私有领域模型和模块边界", "问题2：持久化、恢复和并发的内部实现", "问题3：需要运行或源码支持的非功能保证"],
+          "required_condition": "取得可公开核对的固定版本实现，或另行确认运行取证范围；当前保留为公开资料的证据边界。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "pi-agent",
+      "case_path": "../../research/implementations/pi-agent/agent-session.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "35690c6ded0c2f8bd5d53055694c794efd028dc0",
+      "tree_paths": ["packages/agent/", "packages/coding-agent/", "packages/durable/"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "packages/coding-agent/docs/session-format.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/docs/sessions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/docs/sdk.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/src/agent.ts 与 types.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "仅采用低层内存状态、队列、Run 和 Provider sessionId 边界"},
+        {"locator": "packages/coding-agent/src/core/session-manager.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/src/core/agent-session.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "定向阅读 Session 组合、持久化、并发和树导航，不声称覆盖全部工具与扩展逻辑"},
+        {"locator": "packages/coding-agent/src/core/agent-session-runtime.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "coding-agent Session 文件、迁移、投影、分支和并发测试", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "测试源码事实，未执行"},
+        {"locator": "packages/durable/README.md 与 docs/spec.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "Durable 为 Experimental；定向读取直接相关章节"},
+        {"locator": "packages/durable/docs/group-commit.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "仅作设计背景，当前行为由实现、spec 和测试交叉支持"},
+        {"locator": "Durable session.ts、transaction.ts、writer.ts、forks.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Durable harness.ts、scheduler.ts、context.ts、submissions.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "仅采用恢复、上下文、输入准入和 Session 交界"},
+        {"locator": "Durable JSONL Storage", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "Durable fork、deferred、group commit、generation recovery、storage failure、JSONL 测试", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-session.md#实际阅读记录", "reason": "测试源码事实，未执行"},
+        {"locator": "session-file-invalid.test.ts、CLI selector/share/export 测试", "disposition": "excluded", "reading_ref": null, "reason": "CLI 错误呈现、文件选择和分享不增加核心机制"},
+        {"locator": "load-entries.test.ts、save-entry.test.ts、tree-traversal.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "只核对索引；与已采用实现和测试重复，未读正文"},
+        {"locator": "coding-agent examples、session picker、session-share、session-export", "disposition": "excluded", "reading_ref": null, "reason": "示例和展示导出层不改变核心事实与恢复机制"},
+        {"locator": "session-definitions.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "只核对索引，未读正文，不用于证明生命周期"},
+        {"locator": "Memory、IndexedDB、SQLite、Cloudflare Storage 的逐后端实现", "disposition": "excluded", "reading_ref": null, "reason": "只需共同 Storage 契约和一种文件恢复实现，不比较数据库后端"},
+        {"locator": "完整 Durable Task、Tool、信号、遥测和 benchmark", "disposition": "excluded", "reading_ref": null, "reason": "只保留 Task 恢复与 Session 提交线的直接交界"},
+        {"locator": "apps/p2、插件、同步原型和 Session UI", "disposition": "excluded", "reading_ref": null, "reason": "产品应用层不是核心 Session 机制的必要证据"},
+        {"locator": "完整 Loop、Context、Tools、Runtime、Provider 和前端资料", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，只保留直接交界"}
+      ],
+      "gaps": [],
+      "outcome": "complete"
+    },
+    {
+      "source_id": "codex",
+      "case_path": "../../research/implementations/codex/agent-session.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "bbf8782c142d4b2718eb78bdb55d5ec3ba751d05",
+      "tree_paths": [
+        "codex-rs/core/",
+        "codex-rs/history/",
+        "codex-rs/rollout/",
+        "codex-rs/thread-store/",
+        "codex-rs/app-server/",
+        "sdk/typescript/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "固定版本根树、codex-rs/ 完整树及 Session 直接相关子树", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "sdk/typescript/ README、Codex、Thread", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "core/src/thread_manager.rs、构建器与相关测试", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "core/src/session/ 的 Session、启动、重建、daemon recovery、handlers", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": "handlers 只读关闭相关范围"},
+        {"locator": "core/src/state/session.rs、tasks/mod.rs、codex_thread.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": "仅采用单运行任务、输入队列和 Session/Turn 交界"},
+        {"locator": "history/ 的上下文、初始化与 rollout 载荷转换", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "rollout/src/lib.rs 与 policy.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": "底层 recorder 实现另列缺口"},
+        {"locator": "thread-store/ 公共契约、活动句柄和内存实现", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "thread-store/src/local/ 创建、分页分支和回退", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "app-server/.../resume_permit.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": "仅采用恢复入口的进程内许可与重入保护"},
+        {"locator": "thread-store/src/local/ resume/read、SQLite 指针和 writer lock 具体实现", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": "固定树已定位，部分正文未读，物理算法保留缺口"},
+        {"locator": "底层 rollout recorder、文件写入与锁实现", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-session.md#实际阅读记录", "reason": "只采用公共类型和调用方；正文未全部取得"},
+        {"locator": "App Server 完整 Thread/Turn 请求处理与协议全集", "disposition": "excluded", "reading_ref": null, "reason": "只保留 ResumePermit 交界，完整外部协议超出范围"},
+        {"locator": "完整模型 Loop、Tools、MCP、审批、压缩算法", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，只保留直接影响 Session 的交界"},
+        {"locator": "CLI、TUI、IDE、云端产品和远程连接完整实现", "disposition": "excluded", "reading_ref": null, "reason": "产品入口与部署能力不替代核心会话语义"},
+        {"locator": "其他存储后端、遥测、标题、内存产品和查询优化", "disposition": "excluded", "reading_ref": null, "reason": "外围或替代实现，不用于推导物理保证"}
+      ],
+      "gaps": [
+        {
+          "evidence": "底层 rollout recorder 的 JSONL 物理写入、fsync、撕裂尾部和崩溃修复正文未完整取得。",
+          "questions": ["问题2：物理持久化与崩溃恢复", "问题3：持久性和故障非功能保证"],
+          "required_condition": "在同一固定 commit 取得 recorder 与相关测试正文，或另行确认运行取证。"
+        },
+        {
+          "evidence": "本地 resume/read、writer lock、引用分支源生命周期和 SQLite 物理 schema 的部分实现正文因网络补取失败未读。",
+          "questions": ["问题2：本地恢复、引用分支和写者所有权", "问题3：跨进程并发和存储保证"],
+          "required_condition": "取得这些固定版本文件的实际正文；此前只能使用已读公共契约和调用方证据。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "opencode",
+      "case_path": "../../research/implementations/opencode/agent-session.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "ba9db8e75524c7f8fa9306582dc3ca1805aec6fa",
+      "tree_paths": [
+        "specs/v2/",
+        "packages/schema/",
+        "packages/core/",
+        "packages/protocol/",
+        "packages/server/",
+        "packages/cli/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "固定版本完整递归树及 specs/v2/session.md", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/schema/src/ 的 Session、Message、Event、Inbox、Fork 与 ID 定义", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "Event 只采用实际阅读段落；补充版本只核对元数据，不作为行为证据"},
+        {"locator": "packages/schema/src/session-legacy.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "只采用旧形状升级入口和符号，不据此声明完整迁移规则"},
+        {"locator": "packages/core/src/session.ts 与 session/session.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/session/ 的 inbox、store、history、sql、stored", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/session/projector.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "采用 fork、消息、Execution、Inbox 与 Revert 的直接相关分派；635–799 未读"},
+        {"locator": "packages/core/src/session/ 的 move、context、runner/to-llm-message、runner/llm", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "只采用 Session 移动、上下文、模型历史和遗留调用结算交界，不展开完整 Loop 或 Provider"},
+        {"locator": "packages/core/src/session/ 的 execution、run-coordinator、execution/restart", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/bus.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": null},
+        {"locator": "packages/protocol/src/groups/session.ts 与 packages/server/src/handlers/session.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "只采用外部操作、存在性检查和错误映射交界"},
+        {"locator": "packages/server/src/ 的 routes、options、process 及 packages/cli/src/server-process.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "用于核对生产事件持久化配置、服务装配和启动恢复"},
+        {"locator": "packages/cli/src/commands/handlers/run.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "只采用一次性运行复用 Server 的交界"},
+        {"locator": "session-create、session-prompt、session-projector、session-execution 测试的选定正文", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-session.md#实际阅读记录", "reason": "测试源码事实，未执行"},
+        {"locator": "session-store、session-move-fork、session-run-coordinator、session-step 测试", "disposition": "excluded", "reading_ref": null, "reason": "只定位名称或旧案例线索；对应机制已有主版本实现及已采用测试覆盖，不继承补充版本的旧案例证据"},
+        {"locator": "网站当前产品文档、CLI/SDK 产品页及 services/site/src/docs/v1", "disposition": "excluded", "reading_ref": null, "reason": "公开目录筛查未发现可替代本提交 V2 Session 内部语义的直接正文；V1 与本次实现版本不一致"},
+        {"locator": "Provider、Tools、Compaction 算法、UI、权限和完整部署产品资料", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，只保留与 Session 历史、恢复或输入边界直接相关的已列文件"}
+      ],
+      "gaps": [
+        {
+          "evidence": "projector.ts 的 635–799 行未读，session-event.ts 的中段也未全部读取，未建立完整事件版本清单。",
+          "questions": ["问题2：所有事件的持久化与投影语义", "问题3：事件兼容性和正确性保证"],
+          "required_condition": "补读同一固定 commit 的未读投影与事件定义，并建立完整版本清单；当前结论只覆盖案例列出的直接相关分派。"
+        },
+        {
+          "evidence": "session-legacy.ts 与 History 只确认升级入口及部分旧行处理，完整旧格式迁移未覆盖。",
+          "questions": ["问题2：旧记录恢复", "问题3：版本迁移和兼容性"],
+          "required_condition": "取得并阅读固定版本的完整迁移实现及直接测试，或另行确认运行验证范围。"
+        },
+        {
+          "evidence": "archive、revert、move、background、子 Agent 和权限未展开全部产品路径；未运行跨进程、崩溃、性能或真实副作用验证。",
+          "questions": ["问题2：产品生命周期与跨进程恢复", "问题3：并发、持久性和副作用非功能保证"],
+          "required_condition": "如需把这些内容提升为实现保证，另行确认对应产品路径和运行取证；当前保留为部署与验证边界。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    }
+  ]
+}

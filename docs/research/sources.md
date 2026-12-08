@@ -2,12 +2,14 @@
 
 本文件登记跨专题引用的一手资料。开源项目的详细分析放在 `implementations/`，这里只提供来源和状态索引。计划阅读、实际阅读和运行验证分别记录，不用登记来源代替取证。
 
+受控 Topic 的 `control/sources.json` 保存结构化覆盖判定，案例 Markdown 保存实际阅读证据与技术分析，本文件只保存跨专题索引。三者通过相同的 `source_id` 和案例路径关联。`待确认` 阶段可以准备来源标识；只有唯一关联的 Topic 处于 `待确认` 或计划确认有效的 `调研中` 时，宿主才允许修改本索引，避免无法判断变更属于哪个专题。
+
 | 资料 | 类型 | 固定版本 | 调研日期 | 使用情况 |
 | --- | --- | --- | --- | --- |
-| [DeepSeek Harness 仓库](https://github.com/deepseek-ai/deepseek-harness) | 开源项目 | `841f76d3c51966375ebed9b25512ebce4ac02079` | 2026-12-02；2026-12-04 更新 | 初步官方文档调研；[Agent Loop 源码调研](implementations/deepseek-harness/agent-loop.md)已完成 |
+| [DeepSeek Harness 仓库](https://github.com/deepseek-ai/deepseek-harness) | 开源项目 | `841f76d3c51966375ebed9b25512ebce4ac02079` | 2026-12-02；2026-12-04 更新；Session 于 2026-12-06 取证 | `source_id: deepseek-harness`；初步官方文档调研和 [Agent Loop 源码调研](implementations/deepseek-harness/agent-loop.md)已完成；[AGENT-002 Session 案例](implementations/deepseek-harness/agent-session.md)已完成固定版本路径核对，未运行测试 |
 | [Cordis 入门](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/cordis-primer.zh.md) | 官方文档 | 同上 | 2026-12-02 | 已阅读并核对核心概念 |
 | [DeepSeek Harness 架构](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/architecture.zh.md) | 官方文档 | 同上 | 2026-12-02 | 已阅读并核对服务、事件和核心包说明 |
-| [Claude Code 仓库](https://github.com/anthropics/claude-code) | 官方仓库 | `310ef75bcc816862fb61543c309ac7a5ebdb15eb` | 2026-12-04 | [来源核验](implementations/claude-code/README.md)：公开 mods 不是核心 Loop，源码来源已停止 |
+| [Claude Code 仓库](https://github.com/anthropics/claude-code) | 官方仓库 | `310ef75bcc816862fb61543c309ac7a5ebdb15eb` | 2026-12-04；Session 动态文档于 2026-12-06 读取 | `source_id: claude-code`；[Loop 来源核验](implementations/claude-code/README.md)：公开 mods 不是核心 Loop，源码来源已停止；[AGENT-002 Session 官方资料案例](implementations/claude-code/agent-session.md)已完成公开目录筛查，私有实现缺口保留 |
 | [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Anthropic 官方文章 | 2024-12-19 | 2026-12-04 | 已核对 Agent/Workflow 边界、基本 Loop、停止与测试原则 |
 | [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) | Anthropic 官方文章 | 2025-11-26 | 2026-12-04 | 已核对长时运行、恢复和完成判定的实验事实及适用限制 |
 | [Building agents with the Claude Agent SDK](https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk) | Anthropic 官方文章 | 2025-09-29 | 2026-12-05 | 已核对三阶段反馈 Loop、上下文与工具职责、三类验证方式及其限制；不作源码证据 |
@@ -25,9 +27,9 @@
 | [CLI reference](https://code.claude.com/docs/en/cli-reference) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 continue、resume、fork、预算、输入输出与权限相关参数 |
 | [Manage sessions](https://code.claude.com/docs/en/sessions) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对恢复内容、后台工作、并发写入、fork 和 transcript 存储边界 |
 | [Permissions](https://code.claude.com/docs/en/permissions) | 官方动态文档 | 无固定 commit | 2026-12-05 | 已核对 allow/ask/deny、权限模式及 hooks 优先级；未展开完整权限产品策略 |
-| [Pi Agent 仓库](https://github.com/earendil-works/pi) | 开源项目，MIT | `35690c6ded0c2f8bd5d53055694c794efd028dc0` | 2026-12-04 | [Agent Loop 源码调研](implementations/pi-agent/README.md)已完成，未运行测试 |
-| [Codex 仓库](https://github.com/openai/codex) | 开源项目，Apache-2.0 | `bbf8782c142d4b2718eb78bdb55d5ec3ba751d05` | 2026-12-04 至 2026-12-05 | [Agent Loop 源码调研](implementations/codex/README.md)已完成，未运行测试 |
-| [OpenCode 仓库](https://github.com/anomalyco/opencode) | 开源项目，MIT | 主要 `ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`；补充测试 `01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd` | 2026-12-04 至 2026-12-05 | [Agent Loop 源码调研](implementations/opencode/README.md)已完成，未运行测试；后续远端版本未通读 |
+| [Pi Agent 仓库](https://github.com/earendil-works/pi) | 开源项目，MIT | `35690c6ded0c2f8bd5d53055694c794efd028dc0` | 2026-12-04；Session 于 2026-12-06 至 2026-12-07 取证 | `source_id: pi-agent`；[Agent Loop 源码调研](implementations/pi-agent/README.md)已完成；[AGENT-002 Session 案例](implementations/pi-agent/agent-session.md)已完成固定树核对，区分低层 Agent、coding-agent 与 Experimental Durable，未运行测试 |
+| [Codex 仓库](https://github.com/openai/codex) | 开源项目，Apache-2.0 | `bbf8782c142d4b2718eb78bdb55d5ec3ba751d05` | 2026-12-04 至 2026-12-05；Session 于 2026-12-06 至 2026-12-07 取证 | `source_id: codex`；[Agent Loop 源码调研](implementations/codex/README.md)已完成；[AGENT-002 Session 案例](implementations/codex/agent-session.md)保留 recorder、本地恢复读取和 writer lock 等正文缺口，未运行测试 |
+| [OpenCode 仓库](https://github.com/anomalyco/opencode) | 开源项目，MIT | 主要 `ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`；补充测试 `01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd` | 2026-12-04 至 2026-12-05；Session 于 2026-12-06 至 2026-12-07 取证 | `source_id: opencode`；[Agent Loop 源码调研](implementations/opencode/README.md)已完成，未运行测试；[AGENT-002 Session 案例](implementations/opencode/agent-session.md)已完成主版本固定树核对和定向选读，保留部分投影、事件版本、旧格式迁移和跨进程运行缺口；补充版本只核对元数据，未作为 Session 行为证据 |
 
 ## 后续登记
 

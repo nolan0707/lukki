@@ -1,0 +1,1180 @@
+{
+  "schema_version": 1,
+  "workflow_version": 1,
+  "topic": "AGENT-002-SESSION-REQUIREMENTS",
+  "phase": "调研审查",
+  "revision": 3,
+  "resume_phase": null,
+  "records": [
+    {
+      "sequence": 1,
+      "event_id": "init:AGENT-002-SESSION-REQUIREMENTS",
+      "event_type": "initialize",
+      "workflow_version": 1,
+      "workflow_sha256": "8687f0e184aa87ba4a483e3bbec47e8896d46f5c24ea11b1338087ff3dc00d80",
+      "actor": "claude-code",
+      "expected_revision": 0,
+      "result_revision": 1,
+      "from_phase": null,
+      "requested_phase": "待确认",
+      "object_versions": {
+        "plan_sha256": "aebe879c0dafd1987392cea8fc6f1fccb9942d08f97b19162898482e8ce50aba"
+      },
+      "input_manifest": [
+        {
+          "path": ".claude/settings.json",
+          "sha256": "036266595f49acd616b903c23077bd80731540ab6e35d69057125e388d339c19"
+        },
+        {
+          "path": ".claude/skills/research-workflow/SKILL.md",
+          "sha256": "c78ac47db329e93f4c73308817dd1b4688688e5f616cf15c0a00bc479b33a8cc"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "sha256": "355b469b6f3d39d305d646f0571fbd81763ec5e01895f698c586026718d3dd0d"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "690d3b35d109b5f770012180bc9a41fe52ba6478d678fa2651e9e3b718dded7f"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "4ac288f53fb618b8b05de19f677ec87a27f9445173bdf70936a6fc3026b174fc"
+        },
+        {
+          "path": "Cargo.lock",
+          "sha256": "4d5b950d8025f5de2bf72d1c9262f3f9c08ea3ff84fa915c55638b9e8eb94423"
+        },
+        {
+          "path": "Cargo.toml",
+          "sha256": "002b33277977d74fdb0494993c33bcb59fe5c6e5dc76b0f8c4aa891fe25ba068"
+        },
+        {
+          "path": "README.md",
+          "sha256": "7b2b64d2b119583b3e0a8d2e31bfebeb79a1159db40058546692e5b96cc3a431"
+        },
+        {
+          "path": "crates/README.md",
+          "sha256": "acd3a8b287beefbe3712db3db034322a4b8d5b24459517707df8e6e6e953d2c9"
+        },
+        {
+          "path": "crates/agent-cli/Cargo.toml",
+          "sha256": "062eaac7ccb6f3eef46c2719245a1788f9e91c619789f1801f3c6899a6252e9d"
+        },
+        {
+          "path": "crates/agent-cli/src/main.rs",
+          "sha256": "9dced5a0eac533c01aea96896c5204b26bafd69cb0ba5d78eb23e1ebfd23f1f7"
+        },
+        {
+          "path": "crates/agent-context/Cargo.toml",
+          "sha256": "52b9a17b8a006b6ca55ba063407afbc293f91dd4a9d54ec3c035e05af8d7f19a"
+        },
+        {
+          "path": "crates/agent-context/src/lib.rs",
+          "sha256": "a9ec615828d5726b93197968153bd71bae641a918366528966088277fe875892"
+        },
+        {
+          "path": "crates/agent-core/Cargo.toml",
+          "sha256": "86c5c10ea7d2b034b25547c09011a3e3c40a3efa568d02da4ec70aaddd4bb33b"
+        },
+        {
+          "path": "crates/agent-core/src/lib.rs",
+          "sha256": "5f4c37ee8e4771c2540dbd747f0bbecf97f33cd07083a13b88c2631446786c91"
+        },
+        {
+          "path": "crates/agent-loop/Cargo.toml",
+          "sha256": "561736efa3147332d185cc3a8e2db4ae245ed700f9ee233193e163d2f85887a1"
+        },
+        {
+          "path": "crates/agent-loop/src/lib.rs",
+          "sha256": "8a5a3cd266d058c1242427421067c4fd9627224eb5fb64e36037b7cbb2416786"
+        },
+        {
+          "path": "crates/agent-model/Cargo.toml",
+          "sha256": "4495fd897cfd723baa261e6e20908dbb81f2ca1a9f0aba30b3cd1c03fa1fd19f"
+        },
+        {
+          "path": "crates/agent-model/src/lib.rs",
+          "sha256": "58bc6e83ece1f6e81ccc523d7dcef28b3c3e7d9e1c3ed8d7594eeaf5902cc3e2"
+        },
+        {
+          "path": "crates/agent-runtime/Cargo.toml",
+          "sha256": "433fbd1fb4ce1f78d7b512af5c94794ed4fb6387b3d547b525277ca7f39b16e5"
+        },
+        {
+          "path": "crates/agent-runtime/src/lib.rs",
+          "sha256": "6712c891d83e0192c3aa568c0de64c19e9b51439be6d7e153096edd4d8e5ec70"
+        },
+        {
+          "path": "crates/agent-session/Cargo.toml",
+          "sha256": "48d8c075f88cd8ba09b439e73ebc265c8aa0a8c5d52bab0bd08e728d1232a2cd"
+        },
+        {
+          "path": "crates/agent-session/src/lib.rs",
+          "sha256": "4de277528b4f9d42dcfa8550be59e7e0560a1f4a9bb09e46dbd792df73dffd1b"
+        },
+        {
+          "path": "crates/agent-tools/Cargo.toml",
+          "sha256": "39fe715d37d2da180cdd953a3c7cca084580260c94255375b6c7e0e11108db11"
+        },
+        {
+          "path": "crates/agent-tools/src/lib.rs",
+          "sha256": "02063f6d4a6e93b63d03214075f6ef358a540c818832684612c123018615ac7e"
+        },
+        {
+          "path": "docs/CURRENT_STATUS.md",
+          "sha256": "9fa9e0a5a4cabcd6ade07f3ae804ac48bb485b92bc8a79e3f69543b110f14270"
+        },
+        {
+          "path": "docs/README.md",
+          "sha256": "94e21d95d9bcfec7060b45e29a64ae4c86e9168c9c5f22cb055c528f6b42af3d"
+        },
+        {
+          "path": "docs/WORKFLOW.md",
+          "sha256": "8687f0e184aa87ba4a483e3bbec47e8896d46f5c24ea11b1338087ff3dc00d80"
+        },
+        {
+          "path": "docs/architecture/adr/0001-capability-workspace.md",
+          "sha256": "ebe8ea6d6c8a42f158e1f75d4495fde805bd68291232eb45561a29e414bd8fe0"
+        },
+        {
+          "path": "docs/architecture/adr/0002-cordis-inspired-interaction.md",
+          "sha256": "d03128822d24baf84fa5a995882ad2e667ea48c74eae594511722afd24d465dc"
+        },
+        {
+          "path": "docs/architecture/adr/0003-multi-surface-host.md",
+          "sha256": "0c20dd55fb6286b95a175dd3a2f02ae924911f17aae5b95d40d4c37b58243fce"
+        },
+        {
+          "path": "docs/architecture/adr/README.md",
+          "sha256": "270b37d4d74f39c7b89e26d7a0389b82362c087918f3383a4574d9fd868ce2e0"
+        },
+        {
+          "path": "docs/architecture/overview.md",
+          "sha256": "c23f7f5b2d57bcd090e034bd061b7698878a8eab965711b1c6d1a030cad27b28"
+        },
+        {
+          "path": "docs/research/README.md",
+          "sha256": "d17bcadd695342c195cad9376259a95b1cdc366abce98268622af3afcab8f14f"
+        },
+        {
+          "path": "docs/research/_template/case-study.md",
+          "sha256": "399c3b643c60267c1fc1f14a981e16d85eebb1c5494cd8e9ac130e8b91baa601"
+        },
+        {
+          "path": "docs/research/implementations/claude-code/README.md",
+          "sha256": "9d930fd123b3196d304ef2e0146f79a08817705647bccd52db686830979fa027"
+        },
+        {
+          "path": "docs/research/implementations/codex/README.md",
+          "sha256": "6a5b0b879d973005d930eaabb09dbc78b9b73c2bebca41a837a5252bad9f0c3b"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/README.md",
+          "sha256": "9f0e99c98275befd8b6f3b3d0e30ee1ba775b457c2d3cb0be6b8aaa6d623becc"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/agent-loop.md",
+          "sha256": "ed162d63008b1ae1c31ff7ebea343f4af39ed34da1158a2abd54b40ebc7e3c2c"
+        },
+        {
+          "path": "docs/research/implementations/opencode/README.md",
+          "sha256": "12e1b3d9dcd327c2cfe9813d00f313544531c24b39dda4789c981206dcba73fe"
+        },
+        {
+          "path": "docs/research/implementations/pi-agent/README.md",
+          "sha256": "6b2a58ab24d088c0039ee1c3ebfa3ea5540636b49f0bc323a6ec45c2da36d0c1"
+        },
+        {
+          "path": "docs/research/sources.md",
+          "sha256": "68938a5f72d2358a29e4a14273e928efecd1eba88886210d99ee0b2bc9844f15"
+        },
+        {
+          "path": "docs/roadmap.md",
+          "sha256": "a0cc90764ff6a8386babde7d35cd299a213b7a13e454089b066e5b82b8aa38c9"
+        },
+        {
+          "path": "docs/tooling/README.md",
+          "sha256": "46853d56ab0dbfff4fa408277545d613bb3205bc230751a56dceb13f536b76be"
+        },
+        {
+          "path": "docs/tooling/research-workflow/README.md",
+          "sha256": "95050c46ecff58aa6cfabe178d9322c876e9932df0002d54add7d24568b111e3"
+        },
+        {
+          "path": "docs/tooling/research-workflow/design.md",
+          "sha256": "6281a066d586a78a515ba8e938f5131621995b70ee7c5c1ea6b3dc3d4fde5f69"
+        },
+        {
+          "path": "docs/tooling/research-workflow/development-workflow.md",
+          "sha256": "826ac097933ffc395c691a8ffe04091de1532639e6885c75fa6bab6b85703a31"
+        },
+        {
+          "path": "docs/tooling/research-workflow/rule-catalog.md",
+          "sha256": "b88d82a4a0737557134c39fe3106246088abb927c6439e12cbb841a19fa83d4d"
+        },
+        {
+          "path": "docs/tooling/research-workflow/state-machines.md",
+          "sha256": "989bf35b3f0668c9be2a01c01b915bcadd6488b16c81b38163de3ed607a96b63"
+        },
+        {
+          "path": "docs/topics/AGENT-001-agent-loop-requirements/00-research-plan.md",
+          "sha256": "4b471fd8dd9074794dbdbce401100573ba708e7b48dc2a4a09751d4cdb1bd79a"
+        },
+        {
+          "path": "docs/topics/AGENT-001-agent-loop-requirements/01-research.md",
+          "sha256": "19c2540013504b8d67327afe7c85d9f0a385392bc0d983c3fda653f395f7bd30"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/00-research-plan.md",
+          "sha256": "aebe879c0dafd1987392cea8fc6f1fccb9942d08f97b19162898482e8ce50aba"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/01-research.md",
+          "sha256": null
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/sources.json",
+          "sha256": null
+        },
+        {
+          "path": "docs/topics/README.md",
+          "sha256": "0e45f4f17c104e0107d34f4b489186be02d9b255860fbd3f4a71cf81b16492f3"
+        },
+        {
+          "path": "docs/topics/_template/00-research-plan.md",
+          "sha256": "6413239060a6decbc8c2aaae1c27e6c1b2049f7ab8a1078bfa01f09adcf488b6"
+        },
+        {
+          "path": "docs/topics/_template/01-research.md",
+          "sha256": "0d456cfe95a372fe992bb3e4965a7bf5558e356603246c12ee824dcff9eac116"
+        },
+        {
+          "path": "docs/topics/_template/02-design.md",
+          "sha256": "dd1264f35e76d03181c1e860224d3e24d2b7b428098fa74e7681d09a591c61c6"
+        },
+        {
+          "path": "docs/topics/_template/03-validation.md",
+          "sha256": "bc27b0915848784438aa9b7c471e6d4c388bb806d3aa4b969c302d0a274ab328"
+        },
+        {
+          "path": "docs/topics/_template/04-delivery.md",
+          "sha256": "e2e648cff8eef05dc31fd309131cce266b6323f07fa26ae52204449904102bb1"
+        },
+        {
+          "path": "evals/README.md",
+          "sha256": "ff8eaa1aa99f42c031fe128e6fde6e56cef0eec055127eaadf531b9cd8167fe3"
+        },
+        {
+          "path": "experiments/README.md",
+          "sha256": "b1a61cb4d86fc284195946bd9501e30173e9cdbd9b230546ec8f66812aa54c5b"
+        },
+        {
+          "path": "justfile",
+          "sha256": "c76200d390be9e22fafb710f9f65052640266c8fbb1b54dfafd86eff58530c7c"
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "sha256": "ff969a0bfc49d99dccf1d0b206f0301c7b66c3caa9a7948f3c4754962b6e367d"
+        },
+        {
+          "path": "rustfmt.toml",
+          "sha256": "a72f230180ccfaf10db0b4e339b9d9066d2a678174b3da29cd9c905ee92f2cc3"
+        },
+        {
+          "path": "tools/research-workflow/Cargo.toml",
+          "sha256": "ecb98257a314d75176b93370d2f2981e63d8245eba12a489ac5a14dad5691171"
+        },
+        {
+          "path": "tools/research-workflow/src/cli.rs",
+          "sha256": "e8d4dd35b452295e4b5d98282492b6a839ba0cc7b4dd2d45a28636cbbbce4ee7"
+        },
+        {
+          "path": "tools/research-workflow/src/host.rs",
+          "sha256": "529b18e4b28cd3885903e1a5a4787e63bb98d8478e713982016b254ec1dc98e5"
+        },
+        {
+          "path": "tools/research-workflow/src/lib.rs",
+          "sha256": "ef04a08dd89495d849db9f8a3cf83b25e462ad01c144a3df3b747ed179dcab8e"
+        },
+        {
+          "path": "tools/research-workflow/src/main.rs",
+          "sha256": "240686bd05e8261fc92f23df5372504227e82b5e2113f37011b3cd89029888aa"
+        },
+        {
+          "path": "tools/research-workflow/src/model.rs",
+          "sha256": "2eebe94736bf24207438866f16871dfb6e86883ed9fc4c86d6ef9e4b3759dfc2"
+        },
+        {
+          "path": "tools/research-workflow/src/projection.rs",
+          "sha256": "8b43c56e247ad6500240aa7214af92b06937e6e89fc9742a9b79218746f463de"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/doc.rs",
+          "sha256": "debcb27d5d78167430c9d788beffe96f316d94e8790501f7f496c058d66bc76f"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/markdown.rs",
+          "sha256": "27c0b80c887f55fc9b94fb90d96a832f6f035c0f6c144c484a0fe1899cdf3a0a"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/mod.rs",
+          "sha256": "17c5f010e25d76a4af65aecaf0e84cc50e2a8f5f577bcd0f929c5162c7796620"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/research.rs",
+          "sha256": "a0358f470413ae1185fefe3beac333fd4fadbd0aa2f00eb93803009416c7f5da"
+        },
+        {
+          "path": "tools/research-workflow/src/snapshot.rs",
+          "sha256": "dfd580659bf59c26774685fc3ed5f3840d8c6abf06430f64e347b5f03cffff35"
+        },
+        {
+          "path": "tools/research-workflow/src/store.rs",
+          "sha256": "40240a9c8761f74c0f114052168f9dade79a5e3f3d50eca2c832f05f1f8d35a4"
+        },
+        {
+          "path": "tools/research-workflow/src/workflow.rs",
+          "sha256": "3fbbb708b65cbb098ff1b96e9bf25ad77f96c2a5919cabcfcdb7c5d75a594d9a"
+        },
+        {
+          "path": "tools/research-workflow/tests/cli.rs",
+          "sha256": "218dda07da691e694d14da34314c2f02b868375251dad3245a1dc6bd6811a89d"
+        },
+        {
+          "path": "tools/research-workflow/tests/common/mod.rs",
+          "sha256": "51bded4b30bf8aa6b93bfa876de5ec74b37eea6196ef0fe5a2a795495adb1b85"
+        },
+        {
+          "path": "tools/research-workflow/tests/host.rs",
+          "sha256": "ad3095e6d15003ce35f505f47dd2aa663a10ce513f1d1055128e1b40a8a0fb95"
+        },
+        {
+          "path": "tools/research-workflow/tests/workflow.rs",
+          "sha256": "17af115343f52c7ce4ef0d0036fce53eeec6c442db5f3cb66b41430c58f66186"
+        }
+      ],
+      "rule_results": [],
+      "confirmation": null,
+      "decision": "accepted",
+      "reason_codes": [],
+      "details": {},
+      "request_sha256": "33e1174115789f89a304896127055f78a3942caec5c6b9f1f92667fc161c18da",
+      "projection_stale": false,
+      "recorded_at": "2026-12-06T14:15:25.528801Z"
+    },
+    {
+      "sequence": 2,
+      "event_id": "AGENT-002-confirm-plan-20261206",
+      "event_type": "confirm-plan",
+      "workflow_version": 1,
+      "workflow_sha256": "8687f0e184aa87ba4a483e3bbec47e8896d46f5c24ea11b1338087ff3dc00d80",
+      "actor": "claude-code",
+      "expected_revision": 1,
+      "result_revision": 2,
+      "from_phase": "待确认",
+      "requested_phase": "调研中",
+      "object_versions": {
+        "plan_sha256": "aa118262b40c89a963403f48fd51039203dd71d85d3de0bd6a01113b7fe6f370"
+      },
+      "input_manifest": [
+        {
+          "path": ".claude/settings.json",
+          "sha256": "036266595f49acd616b903c23077bd80731540ab6e35d69057125e388d339c19"
+        },
+        {
+          "path": ".claude/skills/research-workflow/SKILL.md",
+          "sha256": "c78ac47db329e93f4c73308817dd1b4688688e5f616cf15c0a00bc479b33a8cc"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "sha256": "355b469b6f3d39d305d646f0571fbd81763ec5e01895f698c586026718d3dd0d"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "690d3b35d109b5f770012180bc9a41fe52ba6478d678fa2651e9e3b718dded7f"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "4ac288f53fb618b8b05de19f677ec87a27f9445173bdf70936a6fc3026b174fc"
+        },
+        {
+          "path": "Cargo.lock",
+          "sha256": "4d5b950d8025f5de2bf72d1c9262f3f9c08ea3ff84fa915c55638b9e8eb94423"
+        },
+        {
+          "path": "Cargo.toml",
+          "sha256": "002b33277977d74fdb0494993c33bcb59fe5c6e5dc76b0f8c4aa891fe25ba068"
+        },
+        {
+          "path": "README.md",
+          "sha256": "7b2b64d2b119583b3e0a8d2e31bfebeb79a1159db40058546692e5b96cc3a431"
+        },
+        {
+          "path": "crates/README.md",
+          "sha256": "acd3a8b287beefbe3712db3db034322a4b8d5b24459517707df8e6e6e953d2c9"
+        },
+        {
+          "path": "crates/agent-cli/Cargo.toml",
+          "sha256": "062eaac7ccb6f3eef46c2719245a1788f9e91c619789f1801f3c6899a6252e9d"
+        },
+        {
+          "path": "crates/agent-cli/src/main.rs",
+          "sha256": "9dced5a0eac533c01aea96896c5204b26bafd69cb0ba5d78eb23e1ebfd23f1f7"
+        },
+        {
+          "path": "crates/agent-context/Cargo.toml",
+          "sha256": "52b9a17b8a006b6ca55ba063407afbc293f91dd4a9d54ec3c035e05af8d7f19a"
+        },
+        {
+          "path": "crates/agent-context/src/lib.rs",
+          "sha256": "a9ec615828d5726b93197968153bd71bae641a918366528966088277fe875892"
+        },
+        {
+          "path": "crates/agent-core/Cargo.toml",
+          "sha256": "86c5c10ea7d2b034b25547c09011a3e3c40a3efa568d02da4ec70aaddd4bb33b"
+        },
+        {
+          "path": "crates/agent-core/src/lib.rs",
+          "sha256": "5f4c37ee8e4771c2540dbd747f0bbecf97f33cd07083a13b88c2631446786c91"
+        },
+        {
+          "path": "crates/agent-loop/Cargo.toml",
+          "sha256": "561736efa3147332d185cc3a8e2db4ae245ed700f9ee233193e163d2f85887a1"
+        },
+        {
+          "path": "crates/agent-loop/src/lib.rs",
+          "sha256": "8a5a3cd266d058c1242427421067c4fd9627224eb5fb64e36037b7cbb2416786"
+        },
+        {
+          "path": "crates/agent-model/Cargo.toml",
+          "sha256": "4495fd897cfd723baa261e6e20908dbb81f2ca1a9f0aba30b3cd1c03fa1fd19f"
+        },
+        {
+          "path": "crates/agent-model/src/lib.rs",
+          "sha256": "58bc6e83ece1f6e81ccc523d7dcef28b3c3e7d9e1c3ed8d7594eeaf5902cc3e2"
+        },
+        {
+          "path": "crates/agent-runtime/Cargo.toml",
+          "sha256": "433fbd1fb4ce1f78d7b512af5c94794ed4fb6387b3d547b525277ca7f39b16e5"
+        },
+        {
+          "path": "crates/agent-runtime/src/lib.rs",
+          "sha256": "6712c891d83e0192c3aa568c0de64c19e9b51439be6d7e153096edd4d8e5ec70"
+        },
+        {
+          "path": "crates/agent-session/Cargo.toml",
+          "sha256": "48d8c075f88cd8ba09b439e73ebc265c8aa0a8c5d52bab0bd08e728d1232a2cd"
+        },
+        {
+          "path": "crates/agent-session/src/lib.rs",
+          "sha256": "4de277528b4f9d42dcfa8550be59e7e0560a1f4a9bb09e46dbd792df73dffd1b"
+        },
+        {
+          "path": "crates/agent-tools/Cargo.toml",
+          "sha256": "39fe715d37d2da180cdd953a3c7cca084580260c94255375b6c7e0e11108db11"
+        },
+        {
+          "path": "crates/agent-tools/src/lib.rs",
+          "sha256": "02063f6d4a6e93b63d03214075f6ef358a540c818832684612c123018615ac7e"
+        },
+        {
+          "path": "docs/CURRENT_STATUS.md",
+          "sha256": "6bc7cfd61047b268856fd82b6ad1402a8a93ff22c84a21dcfb82c23a1a9bd55e"
+        },
+        {
+          "path": "docs/README.md",
+          "sha256": "94e21d95d9bcfec7060b45e29a64ae4c86e9168c9c5f22cb055c528f6b42af3d"
+        },
+        {
+          "path": "docs/WORKFLOW.md",
+          "sha256": "8687f0e184aa87ba4a483e3bbec47e8896d46f5c24ea11b1338087ff3dc00d80"
+        },
+        {
+          "path": "docs/architecture/adr/0001-capability-workspace.md",
+          "sha256": "ebe8ea6d6c8a42f158e1f75d4495fde805bd68291232eb45561a29e414bd8fe0"
+        },
+        {
+          "path": "docs/architecture/adr/0002-cordis-inspired-interaction.md",
+          "sha256": "d03128822d24baf84fa5a995882ad2e667ea48c74eae594511722afd24d465dc"
+        },
+        {
+          "path": "docs/architecture/adr/0003-multi-surface-host.md",
+          "sha256": "0c20dd55fb6286b95a175dd3a2f02ae924911f17aae5b95d40d4c37b58243fce"
+        },
+        {
+          "path": "docs/architecture/adr/README.md",
+          "sha256": "270b37d4d74f39c7b89e26d7a0389b82362c087918f3383a4574d9fd868ce2e0"
+        },
+        {
+          "path": "docs/architecture/overview.md",
+          "sha256": "c23f7f5b2d57bcd090e034bd061b7698878a8eab965711b1c6d1a030cad27b28"
+        },
+        {
+          "path": "docs/research/README.md",
+          "sha256": "d17bcadd695342c195cad9376259a95b1cdc366abce98268622af3afcab8f14f"
+        },
+        {
+          "path": "docs/research/_template/case-study.md",
+          "sha256": "399c3b643c60267c1fc1f14a981e16d85eebb1c5494cd8e9ac130e8b91baa601"
+        },
+        {
+          "path": "docs/research/implementations/claude-code/README.md",
+          "sha256": "9d930fd123b3196d304ef2e0146f79a08817705647bccd52db686830979fa027"
+        },
+        {
+          "path": "docs/research/implementations/codex/README.md",
+          "sha256": "6a5b0b879d973005d930eaabb09dbc78b9b73c2bebca41a837a5252bad9f0c3b"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/README.md",
+          "sha256": "9f0e99c98275befd8b6f3b3d0e30ee1ba775b457c2d3cb0be6b8aaa6d623becc"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/agent-loop.md",
+          "sha256": "ed162d63008b1ae1c31ff7ebea343f4af39ed34da1158a2abd54b40ebc7e3c2c"
+        },
+        {
+          "path": "docs/research/implementations/opencode/README.md",
+          "sha256": "12e1b3d9dcd327c2cfe9813d00f313544531c24b39dda4789c981206dcba73fe"
+        },
+        {
+          "path": "docs/research/implementations/pi-agent/README.md",
+          "sha256": "6b2a58ab24d088c0039ee1c3ebfa3ea5540636b49f0bc323a6ec45c2da36d0c1"
+        },
+        {
+          "path": "docs/research/sources.md",
+          "sha256": "1be271fc550a3bc0d54a836379df2ce92c84babe0c196b8000d4ae6206c8d54f"
+        },
+        {
+          "path": "docs/roadmap.md",
+          "sha256": "a0cc90764ff6a8386babde7d35cd299a213b7a13e454089b066e5b82b8aa38c9"
+        },
+        {
+          "path": "docs/tooling/README.md",
+          "sha256": "46853d56ab0dbfff4fa408277545d613bb3205bc230751a56dceb13f536b76be"
+        },
+        {
+          "path": "docs/tooling/research-workflow/README.md",
+          "sha256": "95050c46ecff58aa6cfabe178d9322c876e9932df0002d54add7d24568b111e3"
+        },
+        {
+          "path": "docs/tooling/research-workflow/design.md",
+          "sha256": "6281a066d586a78a515ba8e938f5131621995b70ee7c5c1ea6b3dc3d4fde5f69"
+        },
+        {
+          "path": "docs/tooling/research-workflow/development-workflow.md",
+          "sha256": "826ac097933ffc395c691a8ffe04091de1532639e6885c75fa6bab6b85703a31"
+        },
+        {
+          "path": "docs/tooling/research-workflow/rule-catalog.md",
+          "sha256": "b88d82a4a0737557134c39fe3106246088abb927c6439e12cbb841a19fa83d4d"
+        },
+        {
+          "path": "docs/tooling/research-workflow/state-machines.md",
+          "sha256": "989bf35b3f0668c9be2a01c01b915bcadd6488b16c81b38163de3ed607a96b63"
+        },
+        {
+          "path": "docs/topics/AGENT-001-agent-loop-requirements/00-research-plan.md",
+          "sha256": "4b471fd8dd9074794dbdbce401100573ba708e7b48dc2a4a09751d4cdb1bd79a"
+        },
+        {
+          "path": "docs/topics/AGENT-001-agent-loop-requirements/01-research.md",
+          "sha256": "19c2540013504b8d67327afe7c85d9f0a385392bc0d983c3fda653f395f7bd30"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/00-research-plan.md",
+          "sha256": "aa118262b40c89a963403f48fd51039203dd71d85d3de0bd6a01113b7fe6f370"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/01-research.md",
+          "sha256": null
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/STATUS.md",
+          "sha256": "7181883bf2c3c6216657e0592837631661e75934ce4c2c57b139a50ca0937830"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/sources.json",
+          "sha256": null
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/state.json",
+          "sha256": "f074800b8394befcb5819f8f2f97b07ccb80698bd93925b376a969f907c7a057"
+        },
+        {
+          "path": "docs/topics/README.md",
+          "sha256": "c802baf735be9fafeea6c3561b63778efdada557efce54c6f50c99282f86a087"
+        },
+        {
+          "path": "docs/topics/_template/00-research-plan.md",
+          "sha256": "6413239060a6decbc8c2aaae1c27e6c1b2049f7ab8a1078bfa01f09adcf488b6"
+        },
+        {
+          "path": "docs/topics/_template/01-research.md",
+          "sha256": "0d456cfe95a372fe992bb3e4965a7bf5558e356603246c12ee824dcff9eac116"
+        },
+        {
+          "path": "docs/topics/_template/02-design.md",
+          "sha256": "dd1264f35e76d03181c1e860224d3e24d2b7b428098fa74e7681d09a591c61c6"
+        },
+        {
+          "path": "docs/topics/_template/03-validation.md",
+          "sha256": "bc27b0915848784438aa9b7c471e6d4c388bb806d3aa4b969c302d0a274ab328"
+        },
+        {
+          "path": "docs/topics/_template/04-delivery.md",
+          "sha256": "e2e648cff8eef05dc31fd309131cce266b6323f07fa26ae52204449904102bb1"
+        },
+        {
+          "path": "evals/README.md",
+          "sha256": "ff8eaa1aa99f42c031fe128e6fde6e56cef0eec055127eaadf531b9cd8167fe3"
+        },
+        {
+          "path": "experiments/README.md",
+          "sha256": "b1a61cb4d86fc284195946bd9501e30173e9cdbd9b230546ec8f66812aa54c5b"
+        },
+        {
+          "path": "justfile",
+          "sha256": "c76200d390be9e22fafb710f9f65052640266c8fbb1b54dfafd86eff58530c7c"
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "sha256": "ff969a0bfc49d99dccf1d0b206f0301c7b66c3caa9a7948f3c4754962b6e367d"
+        },
+        {
+          "path": "rustfmt.toml",
+          "sha256": "a72f230180ccfaf10db0b4e339b9d9066d2a678174b3da29cd9c905ee92f2cc3"
+        },
+        {
+          "path": "tools/research-workflow/Cargo.toml",
+          "sha256": "ecb98257a314d75176b93370d2f2981e63d8245eba12a489ac5a14dad5691171"
+        },
+        {
+          "path": "tools/research-workflow/src/cli.rs",
+          "sha256": "e8d4dd35b452295e4b5d98282492b6a839ba0cc7b4dd2d45a28636cbbbce4ee7"
+        },
+        {
+          "path": "tools/research-workflow/src/host.rs",
+          "sha256": "529b18e4b28cd3885903e1a5a4787e63bb98d8478e713982016b254ec1dc98e5"
+        },
+        {
+          "path": "tools/research-workflow/src/lib.rs",
+          "sha256": "ef04a08dd89495d849db9f8a3cf83b25e462ad01c144a3df3b747ed179dcab8e"
+        },
+        {
+          "path": "tools/research-workflow/src/main.rs",
+          "sha256": "240686bd05e8261fc92f23df5372504227e82b5e2113f37011b3cd89029888aa"
+        },
+        {
+          "path": "tools/research-workflow/src/model.rs",
+          "sha256": "2eebe94736bf24207438866f16871dfb6e86883ed9fc4c86d6ef9e4b3759dfc2"
+        },
+        {
+          "path": "tools/research-workflow/src/projection.rs",
+          "sha256": "8b43c56e247ad6500240aa7214af92b06937e6e89fc9742a9b79218746f463de"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/doc.rs",
+          "sha256": "debcb27d5d78167430c9d788beffe96f316d94e8790501f7f496c058d66bc76f"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/markdown.rs",
+          "sha256": "27c0b80c887f55fc9b94fb90d96a832f6f035c0f6c144c484a0fe1899cdf3a0a"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/mod.rs",
+          "sha256": "17c5f010e25d76a4af65aecaf0e84cc50e2a8f5f577bcd0f929c5162c7796620"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/research.rs",
+          "sha256": "a0358f470413ae1185fefe3beac333fd4fadbd0aa2f00eb93803009416c7f5da"
+        },
+        {
+          "path": "tools/research-workflow/src/snapshot.rs",
+          "sha256": "dfd580659bf59c26774685fc3ed5f3840d8c6abf06430f64e347b5f03cffff35"
+        },
+        {
+          "path": "tools/research-workflow/src/store.rs",
+          "sha256": "40240a9c8761f74c0f114052168f9dade79a5e3f3d50eca2c832f05f1f8d35a4"
+        },
+        {
+          "path": "tools/research-workflow/src/workflow.rs",
+          "sha256": "3fbbb708b65cbb098ff1b96e9bf25ad77f96c2a5919cabcfcdb7c5d75a594d9a"
+        },
+        {
+          "path": "tools/research-workflow/tests/cli.rs",
+          "sha256": "218dda07da691e694d14da34314c2f02b868375251dad3245a1dc6bd6811a89d"
+        },
+        {
+          "path": "tools/research-workflow/tests/common/mod.rs",
+          "sha256": "51bded4b30bf8aa6b93bfa876de5ec74b37eea6196ef0fe5a2a795495adb1b85"
+        },
+        {
+          "path": "tools/research-workflow/tests/host.rs",
+          "sha256": "ad3095e6d15003ce35f505f47dd2aa663a10ce513f1d1055128e1b40a8a0fb95"
+        },
+        {
+          "path": "tools/research-workflow/tests/workflow.rs",
+          "sha256": "17af115343f52c7ce4ef0d0036fce53eeec6c442db5f3cb66b41430c58f66186"
+        }
+      ],
+      "rule_results": [
+        {
+          "rule_id": "DOC-001",
+          "rule_version": 1,
+          "manifest_sha256": "949fb4de0da2eb5297b270a7371fd307b97469c458f560124cb4542e62c34eaf",
+          "status": "passed",
+          "diagnostics": []
+        },
+        {
+          "rule_id": "GATE-001",
+          "rule_version": 1,
+          "manifest_sha256": "c9b1e61277b3801f2b5be9ede81662f8112b6d78610ee759a9a0cf6a410a33fd",
+          "status": "passed",
+          "diagnostics": []
+        }
+      ],
+      "confirmation": {
+        "kind": "plan",
+        "submitted_by": "claude-code",
+        "object_sha256": "aa118262b40c89a963403f48fd51039203dd71d85d3de0bd6a01113b7fe6f370"
+      },
+      "decision": "accepted",
+      "reason_codes": [],
+      "details": {},
+      "request_sha256": "1a4b9973d884822c73541dd9a3f20eda594994c3b73ccd55976a5540d205c523",
+      "projection_stale": false,
+      "recorded_at": "2026-12-06T14:40:47.695237Z"
+    },
+    {
+      "sequence": 3,
+      "event_id": "AGENT-002-submit-review-20261207",
+      "event_type": "submit-review",
+      "workflow_version": 1,
+      "workflow_sha256": "8687f0e184aa87ba4a483e3bbec47e8896d46f5c24ea11b1338087ff3dc00d80",
+      "actor": "claude-code",
+      "expected_revision": 2,
+      "result_revision": 3,
+      "from_phase": "调研中",
+      "requested_phase": "调研审查",
+      "object_versions": {
+        "plan_sha256": "aa118262b40c89a963403f48fd51039203dd71d85d3de0bd6a01113b7fe6f370",
+        "research_sha256": "af77bc391b7397107e788ecd1fbedbe3d2bf9c0729b53da0555d4bf296d694bf"
+      },
+      "input_manifest": [
+        {
+          "path": ".claude/settings.json",
+          "sha256": "036266595f49acd616b903c23077bd80731540ab6e35d69057125e388d339c19"
+        },
+        {
+          "path": ".claude/skills/research-workflow/SKILL.md",
+          "sha256": "c78ac47db329e93f4c73308817dd1b4688688e5f616cf15c0a00bc479b33a8cc"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "sha256": "355b469b6f3d39d305d646f0571fbd81763ec5e01895f698c586026718d3dd0d"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "690d3b35d109b5f770012180bc9a41fe52ba6478d678fa2651e9e3b718dded7f"
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "4ac288f53fb618b8b05de19f677ec87a27f9445173bdf70936a6fc3026b174fc"
+        },
+        {
+          "path": "Cargo.lock",
+          "sha256": "4d5b950d8025f5de2bf72d1c9262f3f9c08ea3ff84fa915c55638b9e8eb94423"
+        },
+        {
+          "path": "Cargo.toml",
+          "sha256": "002b33277977d74fdb0494993c33bcb59fe5c6e5dc76b0f8c4aa891fe25ba068"
+        },
+        {
+          "path": "README.md",
+          "sha256": "7b2b64d2b119583b3e0a8d2e31bfebeb79a1159db40058546692e5b96cc3a431"
+        },
+        {
+          "path": "crates/README.md",
+          "sha256": "acd3a8b287beefbe3712db3db034322a4b8d5b24459517707df8e6e6e953d2c9"
+        },
+        {
+          "path": "crates/agent-cli/Cargo.toml",
+          "sha256": "062eaac7ccb6f3eef46c2719245a1788f9e91c619789f1801f3c6899a6252e9d"
+        },
+        {
+          "path": "crates/agent-cli/src/main.rs",
+          "sha256": "9dced5a0eac533c01aea96896c5204b26bafd69cb0ba5d78eb23e1ebfd23f1f7"
+        },
+        {
+          "path": "crates/agent-context/Cargo.toml",
+          "sha256": "52b9a17b8a006b6ca55ba063407afbc293f91dd4a9d54ec3c035e05af8d7f19a"
+        },
+        {
+          "path": "crates/agent-context/src/lib.rs",
+          "sha256": "a9ec615828d5726b93197968153bd71bae641a918366528966088277fe875892"
+        },
+        {
+          "path": "crates/agent-core/Cargo.toml",
+          "sha256": "86c5c10ea7d2b034b25547c09011a3e3c40a3efa568d02da4ec70aaddd4bb33b"
+        },
+        {
+          "path": "crates/agent-core/src/lib.rs",
+          "sha256": "5f4c37ee8e4771c2540dbd747f0bbecf97f33cd07083a13b88c2631446786c91"
+        },
+        {
+          "path": "crates/agent-loop/Cargo.toml",
+          "sha256": "561736efa3147332d185cc3a8e2db4ae245ed700f9ee233193e163d2f85887a1"
+        },
+        {
+          "path": "crates/agent-loop/src/lib.rs",
+          "sha256": "8a5a3cd266d058c1242427421067c4fd9627224eb5fb64e36037b7cbb2416786"
+        },
+        {
+          "path": "crates/agent-model/Cargo.toml",
+          "sha256": "4495fd897cfd723baa261e6e20908dbb81f2ca1a9f0aba30b3cd1c03fa1fd19f"
+        },
+        {
+          "path": "crates/agent-model/src/lib.rs",
+          "sha256": "58bc6e83ece1f6e81ccc523d7dcef28b3c3e7d9e1c3ed8d7594eeaf5902cc3e2"
+        },
+        {
+          "path": "crates/agent-runtime/Cargo.toml",
+          "sha256": "433fbd1fb4ce1f78d7b512af5c94794ed4fb6387b3d547b525277ca7f39b16e5"
+        },
+        {
+          "path": "crates/agent-runtime/src/lib.rs",
+          "sha256": "6712c891d83e0192c3aa568c0de64c19e9b51439be6d7e153096edd4d8e5ec70"
+        },
+        {
+          "path": "crates/agent-session/Cargo.toml",
+          "sha256": "48d8c075f88cd8ba09b439e73ebc265c8aa0a8c5d52bab0bd08e728d1232a2cd"
+        },
+        {
+          "path": "crates/agent-session/src/lib.rs",
+          "sha256": "4de277528b4f9d42dcfa8550be59e7e0560a1f4a9bb09e46dbd792df73dffd1b"
+        },
+        {
+          "path": "crates/agent-tools/Cargo.toml",
+          "sha256": "39fe715d37d2da180cdd953a3c7cca084580260c94255375b6c7e0e11108db11"
+        },
+        {
+          "path": "crates/agent-tools/src/lib.rs",
+          "sha256": "02063f6d4a6e93b63d03214075f6ef358a540c818832684612c123018615ac7e"
+        },
+        {
+          "path": "docs/CURRENT_STATUS.md",
+          "sha256": "7963aaa6b4b9cb92eb666aac47cf123c8c7b8543c41d307c6abf72dfbc9d280c"
+        },
+        {
+          "path": "docs/README.md",
+          "sha256": "94e21d95d9bcfec7060b45e29a64ae4c86e9168c9c5f22cb055c528f6b42af3d"
+        },
+        {
+          "path": "docs/WORKFLOW.md",
+          "sha256": "8687f0e184aa87ba4a483e3bbec47e8896d46f5c24ea11b1338087ff3dc00d80"
+        },
+        {
+          "path": "docs/architecture/adr/0001-capability-workspace.md",
+          "sha256": "ebe8ea6d6c8a42f158e1f75d4495fde805bd68291232eb45561a29e414bd8fe0"
+        },
+        {
+          "path": "docs/architecture/adr/0002-cordis-inspired-interaction.md",
+          "sha256": "d03128822d24baf84fa5a995882ad2e667ea48c74eae594511722afd24d465dc"
+        },
+        {
+          "path": "docs/architecture/adr/0003-multi-surface-host.md",
+          "sha256": "0c20dd55fb6286b95a175dd3a2f02ae924911f17aae5b95d40d4c37b58243fce"
+        },
+        {
+          "path": "docs/architecture/adr/README.md",
+          "sha256": "270b37d4d74f39c7b89e26d7a0389b82362c087918f3383a4574d9fd868ce2e0"
+        },
+        {
+          "path": "docs/architecture/overview.md",
+          "sha256": "c23f7f5b2d57bcd090e034bd061b7698878a8eab965711b1c6d1a030cad27b28"
+        },
+        {
+          "path": "docs/research/README.md",
+          "sha256": "d17bcadd695342c195cad9376259a95b1cdc366abce98268622af3afcab8f14f"
+        },
+        {
+          "path": "docs/research/_template/case-study.md",
+          "sha256": "399c3b643c60267c1fc1f14a981e16d85eebb1c5494cd8e9ac130e8b91baa601"
+        },
+        {
+          "path": "docs/research/implementations/claude-code/README.md",
+          "sha256": "9d930fd123b3196d304ef2e0146f79a08817705647bccd52db686830979fa027"
+        },
+        {
+          "path": "docs/research/implementations/claude-code/agent-session.md",
+          "sha256": "0fd89388d2016695e09e4552f88a79472d1ec4f5f15e605b77240b783ae39861"
+        },
+        {
+          "path": "docs/research/implementations/codex/README.md",
+          "sha256": "6a5b0b879d973005d930eaabb09dbc78b9b73c2bebca41a837a5252bad9f0c3b"
+        },
+        {
+          "path": "docs/research/implementations/codex/agent-session.md",
+          "sha256": "8ef9bef88f98e2381dbb9b45d68ea9d449f25abed03ec3645e0bef90bb060d25"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/README.md",
+          "sha256": "9f0e99c98275befd8b6f3b3d0e30ee1ba775b457c2d3cb0be6b8aaa6d623becc"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/agent-loop.md",
+          "sha256": "ed162d63008b1ae1c31ff7ebea343f4af39ed34da1158a2abd54b40ebc7e3c2c"
+        },
+        {
+          "path": "docs/research/implementations/deepseek-harness/agent-session.md",
+          "sha256": "043d801efde7bd3bae471b8df94a836a1ae6d232c5dcc13c38dd8245a4a4fb23"
+        },
+        {
+          "path": "docs/research/implementations/opencode/README.md",
+          "sha256": "12e1b3d9dcd327c2cfe9813d00f313544531c24b39dda4789c981206dcba73fe"
+        },
+        {
+          "path": "docs/research/implementations/opencode/agent-session.md",
+          "sha256": "dcfbc65fd719bb9ba4c7256ac32f409171c003645e955b03441f87b2665a52cf"
+        },
+        {
+          "path": "docs/research/implementations/pi-agent/README.md",
+          "sha256": "6b2a58ab24d088c0039ee1c3ebfa3ea5540636b49f0bc323a6ec45c2da36d0c1"
+        },
+        {
+          "path": "docs/research/implementations/pi-agent/agent-session.md",
+          "sha256": "95f499b3dc23b130222f0485f9e0aea06b4aa0410afbba1f5191601099c0c5b7"
+        },
+        {
+          "path": "docs/research/sources.md",
+          "sha256": "7656783eb4d8c1e07f01595f38cfc8081aa5f40ac7b120465a240e4e1f34925a"
+        },
+        {
+          "path": "docs/roadmap.md",
+          "sha256": "a0cc90764ff6a8386babde7d35cd299a213b7a13e454089b066e5b82b8aa38c9"
+        },
+        {
+          "path": "docs/tooling/README.md",
+          "sha256": "46853d56ab0dbfff4fa408277545d613bb3205bc230751a56dceb13f536b76be"
+        },
+        {
+          "path": "docs/tooling/research-workflow/README.md",
+          "sha256": "95050c46ecff58aa6cfabe178d9322c876e9932df0002d54add7d24568b111e3"
+        },
+        {
+          "path": "docs/tooling/research-workflow/design.md",
+          "sha256": "6281a066d586a78a515ba8e938f5131621995b70ee7c5c1ea6b3dc3d4fde5f69"
+        },
+        {
+          "path": "docs/tooling/research-workflow/development-workflow.md",
+          "sha256": "826ac097933ffc395c691a8ffe04091de1532639e6885c75fa6bab6b85703a31"
+        },
+        {
+          "path": "docs/tooling/research-workflow/rule-catalog.md",
+          "sha256": "b88d82a4a0737557134c39fe3106246088abb927c6439e12cbb841a19fa83d4d"
+        },
+        {
+          "path": "docs/tooling/research-workflow/state-machines.md",
+          "sha256": "989bf35b3f0668c9be2a01c01b915bcadd6488b16c81b38163de3ed607a96b63"
+        },
+        {
+          "path": "docs/topics/AGENT-001-agent-loop-requirements/00-research-plan.md",
+          "sha256": "4b471fd8dd9074794dbdbce401100573ba708e7b48dc2a4a09751d4cdb1bd79a"
+        },
+        {
+          "path": "docs/topics/AGENT-001-agent-loop-requirements/01-research.md",
+          "sha256": "19c2540013504b8d67327afe7c85d9f0a385392bc0d983c3fda653f395f7bd30"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/00-research-plan.md",
+          "sha256": "aa118262b40c89a963403f48fd51039203dd71d85d3de0bd6a01113b7fe6f370"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/01-research.md",
+          "sha256": "286c7690777cf5eb927b0ec45a2f853b8816f61e6674d0e0d540fc835550414f"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/STATUS.md",
+          "sha256": "5d5c5f65ff2b01933ee4b2ddc59852c9f5e4132d48cb491aca14fa5a5ae54d65"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/sources.json",
+          "sha256": "bbce00cbe40608f8398a87478bf837d1da098e49deb49403eb7bcf1242ba8701"
+        },
+        {
+          "path": "docs/topics/AGENT-002-SESSION-REQUIREMENTS/control/state.json",
+          "sha256": "3ac79ad9902d5dc126b0974fe12ac3d11fff13c2db6419c671b452e4d8574589"
+        },
+        {
+          "path": "docs/topics/README.md",
+          "sha256": "4cf60fb32d1938f0b1484ba8b447b2a0d76929e400aa0df9eeb8cc713409e280"
+        },
+        {
+          "path": "docs/topics/_template/00-research-plan.md",
+          "sha256": "6413239060a6decbc8c2aaae1c27e6c1b2049f7ab8a1078bfa01f09adcf488b6"
+        },
+        {
+          "path": "docs/topics/_template/01-research.md",
+          "sha256": "0d456cfe95a372fe992bb3e4965a7bf5558e356603246c12ee824dcff9eac116"
+        },
+        {
+          "path": "docs/topics/_template/02-design.md",
+          "sha256": "dd1264f35e76d03181c1e860224d3e24d2b7b428098fa74e7681d09a591c61c6"
+        },
+        {
+          "path": "docs/topics/_template/03-validation.md",
+          "sha256": "bc27b0915848784438aa9b7c471e6d4c388bb806d3aa4b969c302d0a274ab328"
+        },
+        {
+          "path": "docs/topics/_template/04-delivery.md",
+          "sha256": "e2e648cff8eef05dc31fd309131cce266b6323f07fa26ae52204449904102bb1"
+        },
+        {
+          "path": "evals/README.md",
+          "sha256": "ff8eaa1aa99f42c031fe128e6fde6e56cef0eec055127eaadf531b9cd8167fe3"
+        },
+        {
+          "path": "experiments/README.md",
+          "sha256": "b1a61cb4d86fc284195946bd9501e30173e9cdbd9b230546ec8f66812aa54c5b"
+        },
+        {
+          "path": "justfile",
+          "sha256": "c76200d390be9e22fafb710f9f65052640266c8fbb1b54dfafd86eff58530c7c"
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "sha256": "ff969a0bfc49d99dccf1d0b206f0301c7b66c3caa9a7948f3c4754962b6e367d"
+        },
+        {
+          "path": "rustfmt.toml",
+          "sha256": "a72f230180ccfaf10db0b4e339b9d9066d2a678174b3da29cd9c905ee92f2cc3"
+        },
+        {
+          "path": "tools/research-workflow/Cargo.toml",
+          "sha256": "ecb98257a314d75176b93370d2f2981e63d8245eba12a489ac5a14dad5691171"
+        },
+        {
+          "path": "tools/research-workflow/src/cli.rs",
+          "sha256": "e8d4dd35b452295e4b5d98282492b6a839ba0cc7b4dd2d45a28636cbbbce4ee7"
+        },
+        {
+          "path": "tools/research-workflow/src/host.rs",
+          "sha256": "529b18e4b28cd3885903e1a5a4787e63bb98d8478e713982016b254ec1dc98e5"
+        },
+        {
+          "path": "tools/research-workflow/src/lib.rs",
+          "sha256": "ef04a08dd89495d849db9f8a3cf83b25e462ad01c144a3df3b747ed179dcab8e"
+        },
+        {
+          "path": "tools/research-workflow/src/main.rs",
+          "sha256": "240686bd05e8261fc92f23df5372504227e82b5e2113f37011b3cd89029888aa"
+        },
+        {
+          "path": "tools/research-workflow/src/model.rs",
+          "sha256": "2eebe94736bf24207438866f16871dfb6e86883ed9fc4c86d6ef9e4b3759dfc2"
+        },
+        {
+          "path": "tools/research-workflow/src/projection.rs",
+          "sha256": "8b43c56e247ad6500240aa7214af92b06937e6e89fc9742a9b79218746f463de"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/doc.rs",
+          "sha256": "debcb27d5d78167430c9d788beffe96f316d94e8790501f7f496c058d66bc76f"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/markdown.rs",
+          "sha256": "27c0b80c887f55fc9b94fb90d96a832f6f035c0f6c144c484a0fe1899cdf3a0a"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/mod.rs",
+          "sha256": "17c5f010e25d76a4af65aecaf0e84cc50e2a8f5f577bcd0f929c5162c7796620"
+        },
+        {
+          "path": "tools/research-workflow/src/rules/research.rs",
+          "sha256": "a0358f470413ae1185fefe3beac333fd4fadbd0aa2f00eb93803009416c7f5da"
+        },
+        {
+          "path": "tools/research-workflow/src/snapshot.rs",
+          "sha256": "dfd580659bf59c26774685fc3ed5f3840d8c6abf06430f64e347b5f03cffff35"
+        },
+        {
+          "path": "tools/research-workflow/src/store.rs",
+          "sha256": "40240a9c8761f74c0f114052168f9dade79a5e3f3d50eca2c832f05f1f8d35a4"
+        },
+        {
+          "path": "tools/research-workflow/src/workflow.rs",
+          "sha256": "3fbbb708b65cbb098ff1b96e9bf25ad77f96c2a5919cabcfcdb7c5d75a594d9a"
+        },
+        {
+          "path": "tools/research-workflow/tests/cli.rs",
+          "sha256": "218dda07da691e694d14da34314c2f02b868375251dad3245a1dc6bd6811a89d"
+        },
+        {
+          "path": "tools/research-workflow/tests/common/mod.rs",
+          "sha256": "51bded4b30bf8aa6b93bfa876de5ec74b37eea6196ef0fe5a2a795495adb1b85"
+        },
+        {
+          "path": "tools/research-workflow/tests/host.rs",
+          "sha256": "ad3095e6d15003ce35f505f47dd2aa663a10ce513f1d1055128e1b40a8a0fb95"
+        },
+        {
+          "path": "tools/research-workflow/tests/workflow.rs",
+          "sha256": "17af115343f52c7ce4ef0d0036fce53eeec6c442db5f3cb66b41430c58f66186"
+        }
+      ],
+      "rule_results": [
+        {
+          "rule_id": "DOC-001",
+          "rule_version": 1,
+          "manifest_sha256": "0a254e40df6ee217789b82a85030b4b9d93f1b09c00721fd64ca05046c076de1",
+          "status": "passed",
+          "diagnostics": []
+        },
+        {
+          "rule_id": "GATE-001",
+          "rule_version": 1,
+          "manifest_sha256": "9e4ed4ebf25add6706a560bc4018773e62aea7ae0614c386875b86991a74e06d",
+          "status": "passed",
+          "diagnostics": []
+        },
+        {
+          "rule_id": "SRC-001",
+          "rule_version": 1,
+          "manifest_sha256": "ea587c958f3150893ef55da38bdc5729f9c751dbc32312267f7cbec311949b88",
+          "status": "passed",
+          "diagnostics": []
+        },
+        {
+          "rule_id": "SRC-002",
+          "rule_version": 1,
+          "manifest_sha256": "ac1d2e67714faa5abb96f463939022fcc14f99cb6c44e8068d7bdaf5cda0fb32",
+          "status": "passed",
+          "diagnostics": []
+        },
+        {
+          "rule_id": "EVD-001",
+          "rule_version": 1,
+          "manifest_sha256": "7bdc0fbf193b175bfce43cec311f61f424a3a32f758ff4fc3d9282ed21aa6056",
+          "status": "passed",
+          "diagnostics": []
+        },
+        {
+          "rule_id": "REQ-001",
+          "rule_version": 1,
+          "manifest_sha256": "16f1c9437d109dc94c92117f9828e6998752c9598fbae2605e359ba9ae9c3faf",
+          "status": "passed",
+          "diagnostics": []
+        }
+      ],
+      "confirmation": null,
+      "decision": "accepted",
+      "reason_codes": [],
+      "details": {},
+      "request_sha256": "e17810e414a657f88c75c3b400a2756265111433d64bc4bef95100f81a00dfdd",
+      "projection_stale": false,
+      "recorded_at": "2026-12-07T07:09:17.25003Z"
+    }
+  ]
+}
