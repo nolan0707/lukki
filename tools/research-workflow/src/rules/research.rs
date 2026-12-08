@@ -564,6 +564,7 @@ pub struct Requirement {
     pub description: String,
     pub examples: String,
     pub basis: String,
+    pub limitations: String,
     pub line: usize,
 }
 
@@ -584,20 +585,60 @@ pub fn requirements(context: &RuleContext<'_>) -> Evaluation<(Vec<Requirement>, 
     };
     let mut diagnostics = Vec::new();
     let mut requirements = Vec::new();
+    const REQUIREMENT_HEADER: [&str; 7] = [
+        "编号",
+        "需求名称",
+        "初步分类",
+        "候选需求",
+        "实例化示例",
+        "主要依据",
+        "限定",
+    ];
     for table in tables(text) {
+        let is_requirement_table = table.rows.iter().any(|row| {
+            let id = row.cells.first().map(String::as_str).unwrap_or_default();
+            is_prefixed_id(id, 'F') || is_prefixed_id(id, 'N')
+        }) || (table.header.first().map(String::as_str) == Some("编号")
+            && table.header.iter().any(|cell| cell == "需求名称"));
+        if is_requirement_table
+            && !table
+                .header
+                .iter()
+                .map(String::as_str)
+                .eq(REQUIREMENT_HEADER)
+        {
+            diagnostics.push(research_diagnostic(
+                context,
+                "REQ-001",
+                &path,
+                Some(table.line),
+                &format!("需求表头不是标准的七列：{}", table.header.join("、")),
+                "使用编号、需求名称、初步分类、候选需求、实例化示例、主要依据、限定七个独立表头",
+            ));
+        }
+        if is_requirement_table && table.separator.len() != 7 {
+            diagnostics.push(research_diagnostic(
+                context,
+                "REQ-001",
+                &path,
+                Some(table.line + 1),
+                &format!("需求表分隔行不是七列，实际为 {} 列", table.separator.len()),
+                "为七个表头分别提供独立的 --- 分隔单元格",
+            ));
+        }
         for row in table.rows {
             let id = row.cells.first().map(String::as_str).unwrap_or_default();
             if !is_prefixed_id(id, 'F') && !is_prefixed_id(id, 'N') {
                 continue;
             }
-            if row.cells.len() != 6 {
+            if row.cells.len() != 7 {
                 diagnostics.push(research_diagnostic(
                     context,
                     "REQ-001",
                     &path,
                     Some(row.line),
-                    &format!("需求 {id} 不是六列"),
-                    "使用编号、名称、分类、正文、示例和依据六列",
+                    &format!("需求 {id} 不是七列"),
+                    "使用编号、需求名称、初步分类、候选需求、实例化示例、主要依据和限定七列",
                 ));
                 continue;
             }
@@ -608,6 +649,7 @@ pub fn requirements(context: &RuleContext<'_>) -> Evaluation<(Vec<Requirement>, 
                 description: row.cells[3].clone(),
                 examples: row.cells[4].clone(),
                 basis: row.cells[5].clone(),
+                limitations: row.cells[6].clone(),
                 line: row.line,
             });
         }
@@ -619,7 +661,7 @@ pub fn requirements(context: &RuleContext<'_>) -> Evaluation<(Vec<Requirement>, 
             &path,
             None,
             "没有功能或非功能需求",
-            "按六列表格登记 F/N 需求",
+            "按七列表格登记 F/N 需求",
         ));
     }
     let mut ids = BTreeSet::new();
@@ -657,7 +699,15 @@ pub fn requirements(context: &RuleContext<'_>) -> Evaluation<(Vec<Requirement>, 
             requirement_diagnostic(
                 context,
                 requirement,
-                "需求依据为空或仍是占位符",
+                "需求主要依据为空或仍是占位符",
+                &mut diagnostics,
+            );
+        }
+        if is_placeholder(&requirement.limitations) {
+            requirement_diagnostic(
+                context,
+                requirement,
+                "需求限定为空或仍是占位符；无额外限定时填写“无补充限定”",
                 &mut diagnostics,
             );
         }

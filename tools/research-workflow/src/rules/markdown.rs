@@ -2,7 +2,9 @@ use std::collections::BTreeMap;
 
 #[derive(Debug, Clone)]
 pub struct Table {
+    pub line: usize,
     pub header: Vec<String>,
+    pub separator: Vec<String>,
     pub rows: Vec<TableRow>,
 }
 
@@ -44,6 +46,7 @@ pub fn tables(text: &str) -> Vec<Table> {
 fn finish_table(lines: &mut Vec<(usize, &str)>, result: &mut Vec<Table>) {
     if lines.len() >= 2 && is_separator(lines[1].1) {
         let header = split_row(lines[0].1);
+        let separator = split_row(lines[1].1);
         let rows = lines[2..]
             .iter()
             .map(|(line, text)| TableRow {
@@ -51,7 +54,12 @@ fn finish_table(lines: &mut Vec<(usize, &str)>, result: &mut Vec<Table>) {
                 cells: split_row(text),
             })
             .collect();
-        result.push(Table { header, rows });
+        result.push(Table {
+            line: lines[0].0,
+            header,
+            separator,
+            rows,
+        });
     }
     lines.clear();
 }

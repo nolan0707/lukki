@@ -344,9 +344,53 @@ fn ordinary_commands_and_outside_files_are_not_mistaken_for_control_operations()
 }
 
 #[test]
+fn shared_guides_and_pending_source_preparation_have_distinct_controls() {
+    let fixture = Fixture::new();
+    fixture.init();
+    for path in [
+        "docs/topics/README.md",
+        "docs/topics/_template/00-research-plan.md",
+        "docs/topics/_template/01-research.md",
+        "docs/research/README.md",
+        "docs/research/_template/case-study.md",
+        "docs/research/sources.md",
+    ] {
+        let result = pre(
+            &fixture,
+            "Write",
+            json!({"file_path": absolute(&fixture, path), "content": "updated"}),
+        );
+        assert!(result.is_none(), "{path}: {result:?}");
+    }
+    assert!(
+        denied(pre(
+            &fixture,
+            "Write",
+            json!({"file_path": absolute(&fixture, common::CASE_PATH), "content": "unrelated"})
+        ))
+        .contains("无法唯一关联")
+    );
+    assert!(
+        call(
+            &fixture,
+            "PostToolUse",
+            "Write",
+            json!({"file_path": absolute(&fixture, "docs/research/_template/case-study.md")}),
+            Some(json!({"success": true})),
+        )
+        .is_none()
+    );
+}
+
+#[test]
 fn post_hook_returns_local_diagnostics_without_writing_state() {
     let fixture = Fixture::new();
     fixture.init();
+    fixture.write(
+        "docs/WORKFLOW.md",
+        "# 工作流\n\n规范版本：1\n\n[当前状态](../CURRENT_STATUS.md)\n",
+    );
+    fixture.write("CURRENT_STATUS.md", "# 当前状态\n");
     let before = fs::read(fixture.root().join(state_path(TOPIC))).unwrap();
     let output = call(
         &fixture,

@@ -8,9 +8,9 @@ use crate::cli;
 use crate::model::{Diagnostic, Phase, SCHEMA_VERSION, SUPPORTED_WORKFLOW_VERSIONS, State};
 use crate::rules::{self, RuleContext, RuleId};
 use crate::snapshot::{
-    Snapshot, capture_for_topic, ensure_supported_spec, global_source_index_path, normalize_path,
-    plan_path, read_spec, relative_path, research_path, resolve_topic_relative, sources_path,
-    spec_path, state_path, status_path,
+    capture_for_topic, ensure_supported_spec, global_source_index_path, normalize_path, plan_path,
+    read_spec, relative_path, research_path, resolve_topic_relative, sources_path, state_path,
+    status_path,
 };
 use crate::store::read_state;
 use crate::workflow::Request;
@@ -155,6 +155,9 @@ fn check_relative_write(root: &Path, relative: &str) -> Result<(), String> {
     if let Some(topic) = topic_from_path(relative) {
         return check_topic_write(root, &topic, relative);
     }
+    if is_research_shared_document(relative) {
+        return Ok(());
+    }
     if relative.starts_with("docs/research/") {
         let topics = research_path_topics(root, relative)?;
         let [topic] = topics.as_slice() else {
@@ -162,7 +165,7 @@ fn check_relative_write(root: &Path, relative: &str) -> Result<(), String> {
                 "{relative} 无法唯一关联 Topic；先在对应 sources.json 登记 case_path"
             ));
         };
-        return check_research_write(root, topic);
+        return check_research_write(root, topic, relative);
     }
     Ok(())
 }
@@ -178,7 +181,14 @@ fn topic_from_path(path: &str) -> Option<String> {
         return None;
     }
     let topic = segments.next()?.to_owned();
+    if topic == "_template" || topic == "README.md" {
+        return None;
+    }
     (!topic.is_empty()).then_some(topic)
+}
+
+fn is_research_shared_document(path: &str) -> bool {
+    path == "docs/research/README.md" || path.starts_with("docs/research/_template/")
 }
 
 fn check_topic_write(root: &Path, topic: &str, relative: &str) -> Result<(), String> {
@@ -227,9 +237,12 @@ fn check_topic_write(root: &Path, topic: &str, relative: &str) -> Result<(), Str
     Err(format!("{relative} 不属于当前阶段允许修改的研究材料"))
 }
 
-fn check_research_write(root: &Path, topic: &str) -> Result<(), String> {
+fn check_research_write(root: &Path, topic: &str, relative: &str) -> Result<(), String> {
     let state = read_state(root, topic).map_err(|error| error.message)?;
     ensure_state_compatible(root, &state)?;
+    if state.phase == Phase::PendingConfirmation && relative == global_source_index_path() {
+        return Ok(());
+    }
     if state.phase != Phase::Researching {
         return Err(format!(
             "{topic} 当前为 {}，不能修改研究案例或索引",
@@ -244,7 +257,10 @@ fn research_path_topics(root: &Path, relative: &str) -> Result<Vec<String>, Stri
         let mut topics = Vec::new();
         for topic in controlled_topics(root)? {
             let state = read_state(root, &topic).map_err(|error| error.message)?;
-            if state.phase == Phase::Researching && plan_is_valid(root, &state).unwrap_or(false) {
+            if state.phase == Phase::PendingConfirmation
+                || (state.phase == Phase::Researching
+                    && plan_is_valid(root, &state).unwrap_or(false))
+            {
                 topics.push(topic);
             }
         }
@@ -703,6 +719,9 @@ fn changed_paths(root: &Path, input: &HookInput) -> Result<Vec<String>, String> 
 }
 
 fn post_check_path(root: &Path, path: &str) -> Result<Vec<String>, String> {
+    if is_research_shared_document(path) {
+        return Ok(Vec::new());
+    }
     let topic = if let Some(topic) = topic_from_path(path) {
         topic
     } else if path.starts_with("docs/research/") {
@@ -729,25 +748,7 @@ fn post_check_path(root: &Path, path: &str) -> Result<Vec<String>, String> {
         },
         Err(error) => return Err(error.message),
     };
-    let full = capture_for_topic(root, &topic).map_err(|error| error.message)?;
-    let mut paths = BTreeSet::from([spec_path(), plan_path(&topic), path.to_owned()]);
-    if state.phase != Phase::PendingConfirmation {
-        paths.insert(research_path(&topic));
-        paths.insert(sources_path(&topic));
-        paths.insert(global_source_index_path());
-        for source in crate::snapshot::parse_sources(&full, &topic)
-            .map(|sources| sources.sources)
-            .unwrap_or_default()
-        {
-            if let Some(case) = source
-                .case_path
-                .and_then(|path| resolve_topic_relative(&topic, &path).ok())
-            {
-                paths.insert(case);
-            }
-        }
-    }
-    let snapshot = Snapshot::capture(root, paths).map_err(|error| error.message)?;
+    let snapshot = capture_for_topic(root, &topic).map_err(|error| error.message)?;
     let objects = snapshot.object_versions(&topic, state.phase != Phase::PendingConfirmation);
     let spec = read_spec(root).map_err(|error| error.message)?;
     let ids = post_rules(&state, path);
@@ -762,7 +763,12 @@ fn post_check_path(root: &Path, path: &str) -> Result<Vec<String>, String> {
         },
         &ids,
     );
-    let diagnostics = rules::diagnostics(&results);
+    let diagnostics = rules::diagnostics(&results)
+        .into_iter()
+        .filter(|diagnostic| {
+            diagnostic.code != "DOC-001" || diagnostic.path.as_deref() == Some(path)
+        })
+        .collect::<Vec<_>>();
     let scope = ids
         .iter()
         .map(|id| id.as_str())

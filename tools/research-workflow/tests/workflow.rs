@@ -170,6 +170,65 @@ fn incomplete_coverage_empty_examples_and_unknown_references_block_review() {
 }
 
 #[test]
+fn requirement_tables_require_seven_named_columns_and_nonempty_limitations() {
+    let fixture = Fixture::new();
+    fixture.init();
+    fixture.confirm_plan("plan-1");
+    fixture.add_valid_research();
+    let prefix = valid_research().split("## 需求\n\n").next().unwrap();
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &(prefix.to_owned()
+            + "## 需求\n\n| 编号 | 需求名称 | 初步分类 | 候选需求 | 实例化示例 | 主要依据与限定 |\n| --- | --- | --- | --- | --- | --- |\n| F01 | 核对当前计划版本后接受确认 | 最小必需 | 当用户确认计划时，工具核对当前计划哈希并记录结果。 | 输入当前哈希和状态版本，执行确认后可观察到调研阶段。 | [案例](../../research/implementations/example/README.md#实际阅读记录) |\n"),
+    );
+    let legacy = fixture.submit_review("review-legacy-requirements");
+    assert!(legacy.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "REQ-001" && diagnostic.message.contains("需求表头不是标准的七列")
+    }));
+    assert!(legacy.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "REQ-001" && diagnostic.message.contains("不是七列")
+    }));
+
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &valid_research().replace(
+            "| --- | --- | --- | --- | --- | --- | --- |\n| F01",
+            "| --- | --- | --- | --- | --- | --- --- |\n| F01",
+        ),
+    );
+    let separator = fixture.submit_review("review-six-cell-separator");
+    assert!(separator.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "REQ-001" && diagnostic.message.contains("需求表分隔行不是七列")
+    }));
+
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &valid_research().replace(" | 无补充限定 |\n", " |  |\n"),
+    );
+    let empty = fixture.submit_review("review-empty-limitation");
+    assert!(empty.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "REQ-001" && diagnostic.message.contains("需求限定为空")
+    }));
+
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &valid_research()
+            .replace(
+                "[案例](../../research/implementations/example/README.md#实际阅读记录) | 无补充限定",
+                "没有证据分类标记的依据 | [案例](../../research/implementations/example/README.md#实际阅读记录)",
+            ),
+    );
+    let misplaced = fixture.submit_review("review-evidence-in-limitations");
+    assert!(misplaced.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "EVD-001" && diagnostic.message.contains("必须链接到当前 Topic 的案例")
+    }));
+
+    fixture.write("docs/topics/TEST-001/01-research.md", valid_research());
+    let accepted = fixture.submit_review("review-seven-columns");
+    assert_eq!(accepted.result, "accepted", "{accepted:?}");
+}
+
+#[test]
 fn coverage_modes_validate_their_own_required_fields() {
     for (coverage, outcome) in [
         ("official_catalog", "complete"),

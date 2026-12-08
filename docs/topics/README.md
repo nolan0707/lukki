@@ -13,9 +13,17 @@ topics/
 │   ├── 02-design.md
 │   ├── 03-validation.md
 │   └── 04-delivery.md
-└── AGENT-xxx-<short-name>/
-    └── 按专题进度创建对应文档
+└── AGENT-XXX-SHORT-NAME/
+    ├── 按专题进度创建对应文档
+    └── control/                 # 仅受控 Topic 使用
+        ├── state.json           # 工具维护的权威状态
+        ├── sources.json         # 结构化来源覆盖输入
+        └── STATUS.md            # 工具生成的阅读投影
 ```
+
+受控 Topic 的标识只能包含大写字母、数字和连字符。`control/state.json` 和 `control/STATUS.md` 只能由 `research-workflow` 写入；文档和本页索引不代替权威状态。未接入工具的既有 Topic 继续按 [`../WORKFLOW.md`](../WORKFLOW.md) 的人工确认关卡推进。
+
+`control/sources.json` 记录覆盖方式、候选处置、缺口和完成结论，案例 Markdown 保存实际阅读证据与技术分析，[`../research/sources.md`](../research/sources.md) 保存跨专题索引。三者通过 `source_id` 和案例路径关联，不能相互代替。结构化字段和覆盖判定见 [`../tooling/research-workflow/design.md`](../tooling/research-workflow/design.md#55-来源覆盖输入-sourcesjson)。
 
 状态流转：
 
@@ -45,7 +53,7 @@ topics/
 ## 五份文档的分工
 
 - `00-research-plan.md`：决策目标、研究与设计问题、范围、来源与资料类型、覆盖方式、证据要求和停止条件。
-- `01-research.md`：使用场景、失效分析、术语说明、外部证据与覆盖缺口、抽象模型、不变量、需求名称、需求描述、实例化示例、候选方案和未决问题。
+- `01-research.md`：使用场景、失效分析、术语说明、外部证据与覆盖缺口、抽象模型、不变量、需求清单、候选方案和未决问题。正式需求表分别记录编号、语义完整的名称、初步分类、候选需求、实例化示例、主要依据和限定；依据说明需求从何而来，限定说明证据和结论的适用边界。
 - `02-design.md`：本项目的设计、问题与需求追踪、适用示例核对、取舍、接口边界和验收标准。
 - `03-validation.md`：实验环境、基线、适用示例、正常与失效路径、结果、失败案例和结论。
 - `04-delivery.md`：代码位置、测试、评测、未解决限制和后续工作。
