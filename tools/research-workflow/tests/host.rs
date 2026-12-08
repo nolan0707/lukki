@@ -344,6 +344,45 @@ fn ordinary_commands_and_outside_files_are_not_mistaken_for_control_operations()
 }
 
 #[test]
+fn git_index_operations_are_distinct_from_worktree_writes() {
+    let fixture = Fixture::new();
+    fixture.init();
+    let research = format!("docs/topics/{TOPIC}/01-research.md");
+    for command in [
+        format!("git add -- {research}"),
+        format!("git restore --staged -- {research}"),
+        format!("git reset --mixed -- {research}"),
+        format!("git rm --cached -- {research}"),
+        format!("git add -- {}", state_path(TOPIC)),
+    ] {
+        let result = pre(&fixture, "Bash", json!({"command": command}));
+        assert!(result.is_none(), "{command}: {result:?}");
+    }
+    for command in [
+        format!("git restore -- {research}"),
+        format!("git restore --staged --worktree -- {research}"),
+        format!("git reset --hard -- {research}"),
+        format!("git rm -- {research}"),
+    ] {
+        let reason = denied(pre(&fixture, "Bash", json!({"command": command})));
+        assert!(reason.contains("不能写入调研正文"), "{command}: {reason}");
+    }
+    let compound = format!("git add -- {research} && git restore -- {research}");
+    let reason = denied(pre(&fixture, "Bash", json!({"command": compound})));
+    assert!(reason.contains("无法可靠分类"), "{reason}");
+    assert!(
+        call(
+            &fixture,
+            "PostToolUse",
+            "Bash",
+            json!({"command": format!("git add -- {research}")}),
+            Some(json!({"success": true})),
+        )
+        .is_none()
+    );
+}
+
+#[test]
 fn shared_guides_and_pending_source_preparation_have_distinct_controls() {
     let fixture = Fixture::new();
     fixture.init();

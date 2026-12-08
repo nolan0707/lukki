@@ -439,7 +439,11 @@ fn check_bash(root: &Path, command: &str) -> Result<(), String> {
         require_valid_plan(root, &state)?;
     }
     let controlled_paths = bash_controlled_paths(root, &tokens)?;
+    let index_only = bash_is_index_only(&tokens);
     for path in controlled_paths {
+        if index_only {
+            continue;
+        }
         if bash_writes(command, &tokens) {
             if let Some(topic) = topic.as_deref()
                 && topic_from_path(&path)
@@ -607,6 +611,62 @@ fn bash_writes(command: &str, tokens: &[String]) -> bool {
         || command.contains("obsidian rename")
         || command.contains("obsidian move")
         || command.contains("obsidian delete")
+        || bash_is_git_worktree_write(tokens)
+}
+
+fn bash_git_arguments(tokens: &[String]) -> Option<(&str, Vec<&str>)> {
+    if tokens.iter().any(|token| is_shell_operator(token)) {
+        return None;
+    }
+    let mut words = tokens.iter().skip_while(|token| is_env_assignment(token));
+    if words.next().map(String::as_str) != Some("git") {
+        return None;
+    }
+    let subcommand = words.next().map(String::as_str)?;
+    Some((subcommand, words.map(String::as_str).collect()))
+}
+
+fn bash_is_git_worktree_write(tokens: &[String]) -> bool {
+    let Some((subcommand, arguments)) = bash_git_arguments(tokens) else {
+        return false;
+    };
+    match subcommand {
+        "restore" => {
+            !arguments
+                .iter()
+                .any(|argument| matches!(*argument, "--staged" | "-S"))
+                || arguments
+                    .iter()
+                    .any(|argument| matches!(*argument, "--worktree" | "-W"))
+        }
+        "reset" => arguments
+            .iter()
+            .any(|argument| matches!(*argument, "--hard" | "--merge" | "--keep")),
+        "rm" => !arguments.contains(&"--cached"),
+        _ => false,
+    }
+}
+
+fn bash_is_index_only(tokens: &[String]) -> bool {
+    let Some((subcommand, arguments)) = bash_git_arguments(tokens) else {
+        return false;
+    };
+    match subcommand {
+        "add" => true,
+        "restore" => {
+            arguments
+                .iter()
+                .any(|argument| matches!(*argument, "--staged" | "-S"))
+                && !arguments
+                    .iter()
+                    .any(|argument| matches!(*argument, "--worktree" | "-W"))
+        }
+        "reset" => !arguments
+            .iter()
+            .any(|argument| matches!(*argument, "--hard" | "--merge" | "--keep")),
+        "rm" => arguments.contains(&"--cached"),
+        _ => false,
+    }
 }
 
 fn bash_is_readonly(tokens: &[String]) -> bool {

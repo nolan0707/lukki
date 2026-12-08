@@ -330,6 +330,8 @@ tools/research-workflow/
 
 缺少必要字段、路径无法规范化、受控命令无法解析或状态不可读时默认拒绝。任何工具调用都不能直接写 `state.json` 或 `STATUS.md`。Bash 涉及受控路径时，必须识别重定向、常见写入命令以及 `obsidian create`、`append`、`prepend` 等变更操作，并应用同一阶段表；纯读取可以执行，访问 `external/` 仍需有效 Topic。工具不声称理解任意 Shell 混淆，无法可靠分类的受控命令按拒绝处理。
 
+Git 命令还要区分作用对象，不能把所有非只读命令都当成研究材料写入。`git add`、`git restore --staged`、不带工作区改写模式的 `git reset` 和 `git rm --cached` 只修改 Git 索引或相关仓库元数据，不改变研究正文，因此即使参数包含受控路径也不应用阶段写入限制；它们也不触发 `PostToolUse` 的研究材料检查。默认 `git restore`、同时指定 `--worktree` 的形式、`git reset --hard`、`--merge` 或 `--keep`，以及普通 `git rm` 仍会改写工作区，必须按受控路径检查。只放行单独、可解析的索引命令；包含 Shell 操作符的复合命令、无法确认的选项形式和其他 Git 写操作仍按无法可靠分类拒绝，不能借索引操作夹带工作区修改。提交和推送本身不是 Topic 阶段迁移，仍须由用户另行明确要求，工具不自动生成或授权这些操作。
+
 `PostToolUse` 与 `check` 使用同一个只读规则执行器，但只返回本次诊断，不保存检查记录。它不能因为一次写入成功就修改 `revision` 或阶段。
 
 ### 5.2 Hook 输出

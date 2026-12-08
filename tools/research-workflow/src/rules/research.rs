@@ -968,10 +968,25 @@ fn plan_ids_from_text(text: &str) -> Vec<String> {
 }
 
 fn research_ids_from_text(text: &str) -> Vec<String> {
+    const RESEARCH_SOURCE_HEADER: [&str; 9] = [
+        "来源",
+        "固定源码版本",
+        "动态资料读取日期",
+        "覆盖方式",
+        "覆盖结论",
+        "覆盖缺口",
+        "实际阅读范围",
+        "证据类型",
+        "支持的结论",
+    ];
     tables(text)
         .into_iter()
         .find(|table| {
-            table.header.first().map(String::as_str) == Some("来源") && table.header.len() == 6
+            table
+                .header
+                .iter()
+                .map(String::as_str)
+                .eq(RESEARCH_SOURCE_HEADER)
         })
         .into_iter()
         .flat_map(|table| table.rows)

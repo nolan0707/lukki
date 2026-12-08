@@ -229,6 +229,26 @@ fn requirement_tables_require_seven_named_columns_and_nonempty_limitations() {
 }
 
 #[test]
+fn research_source_links_require_the_standard_nine_column_table() {
+    let fixture = Fixture::new();
+    fixture.init();
+    fixture.confirm_plan("plan-1");
+    fixture.add_valid_research();
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &valid_research().replace("固定源码版本", "版本"),
+    );
+    let unrecognized = fixture.submit_review("review-nonstandard-source-table");
+    assert!(unrecognized.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "SRC-002" && diagnostic.message.contains("调研资料表没有来源标识")
+    }));
+
+    fixture.write("docs/topics/TEST-001/01-research.md", valid_research());
+    let accepted = fixture.submit_review("review-standard-source-table");
+    assert_eq!(accepted.result, "accepted", "{accepted:?}");
+}
+
+#[test]
 fn coverage_modes_validate_their_own_required_fields() {
     for (coverage, outcome) in [
         ("official_catalog", "complete"),
