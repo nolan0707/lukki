@@ -48,15 +48,15 @@ Loop 负责何时推进：领取输入，固定本 Step 的模型与工具，准
 
 ## 领域模型
 
-| 术语 | 源码事实 |
-| --- | --- |
-| Agent / Session | `ReactLoopAgent` 驱动一个 Session，两者共用 `SessionId`；实例持有 Session、模型、Inbox、scope 和内部 phase（[`agent.ts` 109–151](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L109-L151)）。 |
-| Turn | 首次领取输入前写入 `turn/start`，包含零个或多个 Step；不再欠模型响应且没有 next-step 输入时关闭。 |
-| Step | 一次模型请求及其工具执行；重试留在同一 Step 的循环内，因此一个逻辑 Step 可有多个顺序 Attempt（[`agent.ts` 422–590](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L422-L590)）。 |
-| Attempt | 一次实际模型请求尝试。`AssistantStreamAttempt` 持有 Agent 生命周期内唯一的 attemptId、Turn/Step 位置、递增 revision、累积流和终态（[`assistant-stream.ts` 18–47](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/assistant-stream.ts#L18-L47)）。 |
-| Inbox | `next-turn` 是普通后续轮次，`next-step` 是最近 Step 边界的 steering/inject；首轮和后续 Step 的领取规则不同（[`agent.ts` 167–186](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L167-L186)）。 |
-| ToolStep | pre-step 捕获本 Step 可见的工具声明；模型响应期间的注册变化留到下一 Step，重试沿用原捕获（[`tools/step.ts` 7–36](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/tools/src/step.ts#L7-L36)）。 |
-| Phase | 内部为 `idle`、`maintenance`、`running`；公共状态只有 `idle/running`，maintenance 对外为 idle，但 `whenIdle()` 会等待它（[`agent.ts` 51–60](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L51-L60)）。本范围没有独立 Run 实体。 |
+| 术语              | 源码事实                                                                                                                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent / Session | `ReactLoopAgent` 驱动一个 Session，两者共用 `SessionId`；实例持有 Session、模型、Inbox、scope 和内部 phase（[`agent.ts` 109–151](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L109-L151)）。                              |
+| Turn            | 首次领取输入前写入 `turn/start`，包含零个或多个 Step；不再欠模型响应且没有 next-step 输入时关闭。                                                                                                                                                                                                                         |
+| Step            | 一次模型请求及其工具执行；重试留在同一 Step 的循环内，因此一个逻辑 Step 可有多个顺序 Attempt（[`agent.ts` 422–590](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L422-L590)）。                                                          |
+| Attempt         | 一次实际模型请求尝试。`AssistantStreamAttempt` 持有 Agent 生命周期内唯一的 attemptId、Turn/Step 位置、递增 revision、累积流和终态（[`assistant-stream.ts` 18–47](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/assistant-stream.ts#L18-L47)）。 |
+| Inbox           | `next-turn` 是普通后续轮次，`next-step` 是最近 Step 边界的 steering/inject；首轮和后续 Step 的领取规则不同（[`agent.ts` 167–186](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L167-L186)）。                                   |
+| ToolStep        | pre-step 捕获本 Step 可见的工具声明；模型响应期间的注册变化留到下一 Step，重试沿用原捕获（[`tools/step.ts` 7–36](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/tools/src/step.ts#L7-L36)）。                                                                   |
+| Phase           | 内部为 `idle`、`maintenance`、`running`；公共状态只有 `idle/running`，maintenance 对外为 idle，但 `whenIdle()` 会等待它（[`agent.ts` 51–60](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/agent.ts#L51-L60)）。本范围没有独立 Run 实体。      |
 
 AgentHandle 的持有调用方和 AgentLoop 的服务注册项（provider）都是结构所有者。销毁先取消并等待静止，再释放资源作用域（scope）、关闭会话写句柄并等待其中数据排空（drain）、移出注册表；各阶段失败被收集，但不跳过其他清理（[`agent-loop/index.ts` 490–555](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/src/index.ts#L490-L555)）。
 

@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "topic": "AGENT-003-TOOLS-REQUIREMENTS",
+  "sources": [
+    {
+      "source_id": "deepseek-harness",
+      "case_path": "../../research/implementations/deepseek-harness/agent-tools.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+      "tree_paths": [
+        "packages/core/tools/",
+        "packages/core/agent-loop/",
+        "packages/core/session/",
+        "packages/guard/timeout-policy/",
+        "docs/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "packages/core/tools/src/contracts.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/registry.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/step.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/entries.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/index.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/pipeline.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/batch.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/schema.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "定向选读 1–100、420–650，未逐行阅读全部类型推导和编译器实现"},
+        {"locator": "packages/core/tools/src/json-schema.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "定向选读 1–100、370–529、640–657，未读全部中间遍历细节"},
+        {"locator": "packages/core/tools/src/events.ts 与 error-codes.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/native-registry.ts 与 agent-tools.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/package.json", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/README.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "docs/subsystems/tools.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "定向选读 9–139、196–655"},
+        {"locator": "docs/tool-execution-pipeline.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/tests/execution-mode.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/core/tools/tests/registry-composition.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "静态定向阅读，未运行"},
+        {"locator": "packages/core/tools/tests/tools.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "静态定向阅读，未运行"},
+        {"locator": "packages/core/tools/tests/json-schema.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "静态定向阅读，未运行"},
+        {"locator": "packages/core/tools/tests/properties.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "属性测试声明的静态阅读，未执行"},
+        {"locator": "packages/core/tools/tests/scoped.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "静态定向阅读，未运行"},
+        {"locator": "packages/core/agent-loop/src/agent.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "仅采用 ToolStep、批次调用和部分结果交界"},
+        {"locator": "packages/core/session/src/repair.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": "仅采用未开始与结果未知的恢复分类"},
+        {"locator": "packages/core/session/src/tool-history.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/guard/timeout-policy/src/index.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/tools/src/presentation.ts", "disposition": "excluded", "reading_ref": null, "reason": "UI 展示词汇超出核心执行范围；未读全文，不作 UI 证据"},
+        {"locator": "三份中文官方文档的英文版", "disposition": "excluded", "reading_ref": null, "reason": "固定版本重复语言资料，不声称逐行等价"},
+        {"locator": "README.i18n.yaml 与 locale/*.json（Tools 和 timeout-policy）", "disposition": "excluded", "reading_ref": null, "reason": "翻译资源，无独立机制证据"},
+        {"locator": "tsconfig.json、tsdown.config.ts 和 timeout-policy 构建及包配置", "disposition": "excluded", "reading_ref": null, "reason": "构建发布配置，未运行构建；Tools 包清单单独采用"},
+        {"locator": "packages/core/tools/tests/execution-signal-types.spec.ts", "disposition": "excluded", "reading_ref": null, "reason": "只定位未读；核心信号语义已有契约、流水线和测试证据，不声称覆盖其类型断言"},
+        {"locator": "packages/core/tools/tests/exports.built.e2e.ts 与 fixtures/literal-sdk.ts", "disposition": "excluded", "reading_ref": null, "reason": "构建出口和 fixture 验证超出本次静态核心契约范围"},
+        {"locator": "packages/core/tools/tests/gen-tool-catalog.spec.ts 与 guidance.spec.ts", "disposition": "excluded", "reading_ref": null, "reason": "目录生成和引导文案外围投影，未读正文"},
+        {"locator": "packages/core/tools/tests/schema.spec.ts", "disposition": "excluded", "reading_ref": null, "reason": "未读；现有 schema 源码、json-schema 测试和 properties 测试已覆盖本案例所需边界，不声称 DSL 全分支覆盖"},
+        {"locator": "packages/guard/timeout-policy/README.zh.md", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 blob 缺失，promisor fetch 网络失败，保留缺口"},
+        {"locator": "packages/guard/timeout-policy/tests/timeout-policy.spec.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 blob 缺失，网络失败，未读标题或正文，保留缺口"},
+        {"locator": "timeout-policy 英文 README", "disposition": "excluded", "reading_ref": null, "reason": "重复语言补充资料，未再触发对象获取；超时行为仅以源码为据"},
+        {"locator": "PTC、MCP、具体工具、完整 Cordis 和权限产品资料", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，只保留核心内部交界"}
+      ],
+      "gaps": [
+        {
+          "evidence": "超时策略中文 README 和直接测试因部分克隆缺对象、网络失败而未读，不能声称其官方使用说明或测试预期已覆盖。",
+          "questions": ["问题3：超时语义", "问题5：超时非功能保证"],
+          "required_condition": "在不更换固定 SHA 的前提下取得这两份 blob 并补记实际阅读范围；当前超时结论仅来自 src/index.ts。"
+        },
+        {
+          "evidence": "schema.ts、json-schema.ts 和若干测试为定向选读，未读范围已逐份列明。",
+          "questions": ["问题2：完整 Schema 编译和校验分支", "问题5：兼容性"],
+          "required_condition": "如需声称 DSL 全分支或完整嵌套遍历覆盖，补读同一固定版本未读段；当前只采用已读入口和测试支持的子集。"
+        },
+        {
+          "evidence": "未展开 PTC/MCP、模型服务已执行工具和具体工具生态，不能外推其远程取消、校验、副作用和资源清理语义。",
+          "questions": ["问题1：外部执行边界", "问题3：远程取消和资源清理", "问题4：本地与远程场景"],
+          "required_condition": "若这些路径影响内部契约决策，先登记所需证据和范围影响，再按确认规则补证。"
+        },
+        {
+          "evidence": "没有运行事实，不能给出通过率、性能、取消及时性、并行实际表现或资源释放保证；核心 Tools 未发现独立进度或部分规范输出协议。",
+          "questions": ["问题3：取消、超时和资源释放", "问题4：长任务和并行场景", "问题5：非功能保证"],
+          "required_condition": "如需运行时保证，另行确认固定环境、命令和故障注入；进度需求只能作为本质推导或其他来源证据，不归给该实现。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "claude-code",
+      "case_path": "../../research/implementations/claude-code/agent-tools.md",
+      "coverage": "official_catalog",
+      "material_types": ["official_document", "official_article"],
+      "commit": null,
+      "tree_paths": [],
+      "catalog_url": "https://code.claude.com/docs/llms.txt",
+      "catalog_read_at": "2026-12-09",
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "https://code.claude.com/docs/llms.txt", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#资料发现与覆盖记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/custom-tools.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/typescript.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/python.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/tool-search.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/mcp.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/mcp.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/permissions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/hooks.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/hooks.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/user-input.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/streaming-output.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/observability.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/monitoring-usage.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/errors.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/troubleshooting.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/how-claude-code-works.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/headless.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/interactive-mode.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/permissions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/code-mode.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": "experimental；仅作为替代调用路径"},
+        {"locator": "https://code.claude.com/docs/en/plugins/mods/overview.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/plugins/mods/events.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/plugins/mods/api.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "https://code.claude.com/docs/en/tools-reference.md", "disposition": "excluded", "reading_ref": null, "reason": "具体内置工具生态属于计划非目标"},
+        {"locator": "https://code.claude.com/docs/en/hooks-guide.md", "disposition": "excluded", "reading_ref": null, "reason": "SDK hooks 与 Hooks reference 已覆盖行为契约，使用示例不新增证据"},
+        {"locator": "https://code.claude.com/docs/en/permission-modes.md", "disposition": "excluded", "reading_ref": null, "reason": "直接交界已由 SDK permissions 和 CLI precedence 段覆盖，不展开完整权限产品"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md", "disposition": "excluded", "reading_ref": null, "reason": "当前 SDK reference、interactive 和 headless 已覆盖 Tools 所需 interrupt 边界"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/sessions.md 与 session-storage.md", "disposition": "excluded", "reading_ref": null, "reason": "完整 Session 持久化属于其他专题，只保留 deferred tool 和 MCP task 的直接交界"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md", "disposition": "excluded", "reading_ref": null, "reason": "Agent 最终结构化输出不是工具结果 schema"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/plugins.md 及插件分发资料", "disposition": "excluded", "reading_ref": null, "reason": "插件分发与加载为非目标，只保留 mods 的工具注册和拦截"},
+        {"locator": "https://code.claude.com/docs/en/plugins/mods/reference.md", "disposition": "excluded", "reading_ref": null, "reason": "mods overview、events、API 已回答本案例问题，生成类型和完整产品限制不新增内部 Tools 抽象"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/typescript-v2-preview.md", "disposition": "excluded", "reading_ref": null, "reason": "目录明确标记 removed，使用当前 Query API，避免混用废弃 preview 模型"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/hosting.md 与 secure-deployment.md", "disposition": "excluded", "reading_ref": null, "reason": "部署、隔离和多租户不属于本案例，子进程边界已有直接证据"},
+        {"locator": "https://code.claude.com/docs/en/glossary.md", "disposition": "excluded", "reading_ref": null, "reason": "直接正文已给出所需术语定义"},
+        {"locator": "入门、配置、示例和 migration 页面", "disposition": "excluded", "reading_ref": null, "reason": "已有更直接的专题文档，不重复作为行为证据"},
+        {"locator": "平台、云、桌面、CI、编排、Skills、组织管理、沙箱、模型与前端、法律合规等类别", "disposition": "excluded", "reading_ref": null, "reason": "不直接回答内部 Tools 契约，或属于计划非目标"},
+        {"locator": "完整 MCP 部署、quickstart、managed MCP、组织连接器与传输配置", "disposition": "excluded", "reading_ref": null, "reason": "只保留影响工具声明、执行、错误和任务的直接交界"},
+        {"locator": "其他语言目录及页面", "disposition": "excluded", "reading_ref": null, "reason": "英文目录与正文已足够，未核对翻译同步状态"}
+      ],
+      "gaps": [
+        {
+          "evidence": "公开资料不包含 Tools 私有实现源码、固定 commit 或测试，无法证明内部分发器、状态机、事务边界和产品主路径结构。",
+          "questions": ["问题1：私有领域模型和模块边界", "问题2：内部分发与校验实现", "问题3：执行生命周期内部状态机"],
+          "required_condition": "取得可公开核对的固定版本实现，或另行确认相应官方实现资料；当前保留为公开资料证据边界。"
+        },
+        {
+          "evidence": "未做运行验证，无法确认实际并发上限、调度公平性、取消及时性、handler 或远程资源停止、资源释放和性能。",
+          "questions": ["问题3：取消、超时和资源清理", "问题4：并发与长任务场景", "问题5：非功能保证"],
+          "required_condition": "如需运行时保证，另行确认固定版本、环境、命令和故障注入范围。"
+        },
+        {
+          "evidence": "公开路径存在断线、重连、恢复后的重复执行、结果不确定或结果丢失可能，不能证明副作用恰好一次。",
+          "questions": ["问题3：副作用和恢复", "问题4：远程与无人值守场景"],
+          "required_condition": "需要具体外部执行记录、幂等查询、去重或对账协议证据；当前只保留不确定性处理要求。"
+        },
+        {
+          "evidence": "动态文档没有统一固定快照，未建立所有 SDK/CLI 组合的完整版本兼容矩阵；其他语言翻译未核对。",
+          "questions": ["问题2：公开契约的版本差异", "问题5：兼容性"],
+          "required_condition": "如需兼容保证，固定各组件版本并另行确认兼容性验证；当前结论只对应 2026-12-09 英文公开页面。"
+        },
+        {
+          "evidence": "Code Mode 为 experimental，OpenTelemetry tracing 为 beta，不能作为稳定核心契约。",
+          "questions": ["问题2：替代调用路径", "问题5：可观察性稳定性"],
+          "required_condition": "仅作为候选替代机制对照；若未来纳入稳定设计，需要重新核对当时状态和兼容承诺。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "pi-agent",
+      "case_path": "../../research/implementations/pi-agent/agent-tools.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "35690c6ded0c2f8bd5d53055694c794efd028dc0",
+      "tree_paths": [
+        "packages/agent/",
+        "packages/coding-agent/",
+        "packages/ai/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "packages/agent/src/types.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/src/agent-loop.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/src/agent.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/src/index.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/README.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/package.json", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/test/agent-loop.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/agent/test/agent.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/agent/test/agent-tool-typebox.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；不证明运行时结果校验"},
+        {"locator": "packages/ai/src/types.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/ai/src/utils/validation.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/ai/src/utils/transcript.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": "仅采用工具声明重放、投影和增删差异"},
+        {"locator": "packages/ai/test/validation.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/ai/test/transcript-tool-changes.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；不展开 Provider 行为"},
+        {"locator": "packages/coding-agent/src/core/agent-session.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/src/core/extensions/types.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/src/core/extensions/loader.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/src/core/extensions/runner.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/src/core/extensions/wrapper.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/src/core/tools/tool-definition-wrapper.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/docs/extensions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/docs/sdk.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/coding-agent/docs/how-pi-works.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "LICENSE", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/agent/src/proxy.ts、stream-fn.ts", "disposition": "excluded", "reading_ref": null, "reason": "模型传输与代理不增加本案例通用 Tools 执行语义；已从调用入口确认交界"},
+        {"locator": "packages/agent/examples/mcp-codemode/", "disposition": "excluded", "reading_ref": null, "reason": "完整外部协议和 codemode 生态属于计划非目标；通用 runToolCall 本体已直接阅读"},
+        {"locator": "packages/agent/test/e2e.test.ts、proxy.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "Provider、端到端和代理专项超出范围，且本案例不运行真实模型"},
+        {"locator": "packages/coding-agent/src/core/tools/index.ts", "disposition": "excluded", "reading_ref": null, "reason": "只用于筛查工厂和导出入口，不作为通用行为证据"},
+        {"locator": "packages/coding-agent/src/core/tools/ 下 bash、read、edit、write、grep、find、ls 等具体实现", "disposition": "excluded", "reading_ref": null, "reason": "具体内置工具生态属于计划非目标"},
+        {"locator": "完整 MCP、codemode、Session/Durable/Provider/UI 和权限产品资料", "disposition": "excluded", "reading_ref": null, "reason": "只保留已读文件中直接影响内部 Tools 契约的交界，不扩大到计划非目标"},
+        {"locator": "packages/coding-agent/src/core/nested-tool-calls.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本路径存在，但本地稀疏克隆缺 Blob，按需抓取网络失败；未读正文，保留嵌套 ID、记录上限和取消实现缺口"},
+        {"locator": "packages/coding-agent/test/nested-tool-calls.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本路径存在，但本地稀疏克隆缺 Blob，按需抓取网络失败；未读测试正文"},
+        {"locator": "packages/coding-agent/test/agent-session-dynamic-tools.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本路径存在，但本地稀疏克隆缺 Blob，按需抓取网络失败；动态工具结论只依据已读实现和文档"},
+        {"locator": "packages/coding-agent/test/tools-manager.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本路径存在，但本地稀疏克隆缺 Blob，按需抓取网络失败；未读测试正文"},
+        {"locator": "packages/coding-agent/package.json", "disposition": "excluded", "reading_ref": null, "reason": "固定版本路径存在，但本地稀疏克隆缺 Blob，按需抓取网络失败；不从旧 Session 案例继承包版本事实"}
+      ],
+      "gaps": [
+        {
+          "evidence": "nested-tool-calls 源码及测试、agent-session-dynamic-tools 测试、tools-manager 测试和 coding-agent package.json 的固定版本路径存在，但本地缺 Blob，按需抓取出现连接超时、HTTP/2 framing 或 SSL 网络失败。",
+          "questions": ["问题2：嵌套调用和动态注册细节", "问题3：嵌套取消与记录边界"],
+          "required_condition": "保持同一 SHA，取得对应 Blob 后补读正文和测试；不得切换最新版本替代。"
+        },
+        {
+          "evidence": "未运行第三方测试、构建或故障注入，静态测试源码不构成运行事实。",
+          "questions": ["问题3：取消及时性和资源清理", "问题4：并发与长任务", "问题5：性能及运行时保证"],
+          "required_condition": "如需运行保证，另行确认固定环境、命令、故障注入、费用和清理范围。"
+        },
+        {
+          "evidence": "已读路径没有证明副作用恰好一次、崩溃恢复或结果不确定后的对账；replay 字段未在已读低层执行中消费，coding wrapper 未复制它。",
+          "questions": ["问题3：副作用与恢复", "问题4：无人值守和恢复场景"],
+          "required_condition": "取得持久执行器、幂等、去重或对账实现及运行证据；当前不得由字段注释推断能力存在。"
+        },
+        {
+          "evidence": "本案例未展开模型服务已执行工具及完整远程协议服务端生命周期。",
+          "questions": ["问题1：执行方边界", "问题4：本地与远程差异"],
+          "required_condition": "若专题综合需要这些分支的实现保证，按工作流另行确认范围；当前仅保留明确适用限制。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "codex",
+      "case_path": "../../research/implementations/codex/agent-tools.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "bbf8782c142d4b2718eb78bdb55d5ec3ba751d05",
+      "tree_paths": [
+        "codex-rs/core/",
+        "codex-rs/protocol/",
+        "codex-rs/tools/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "codex-rs/tools/src/tool_definition.rs、tool_spec.rs、tool_executor.rs、tool_payload.rs、function_call_error.rs、tool_output.rs、dynamic_tool.rs、mcp_tool.rs、lib.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "共享声明、输入、执行、输出和错误契约，见 R01"},
+        {"locator": "codex-rs/core/src/tools/mod.rs、registry.rs、router.rs、context.rs、parallel.rs、lifecycle.rs、orchestrator.rs、approvals.rs、sandboxing.rs、executed_tool_calls.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "只采用 R02—R10 的模块边界、调用链和结果归属；sandboxing.rs 仅用于类型定位"},
+        {"locator": "codex-rs/core/src/tools/handlers/mod.rs、dynamic.rs、mcp.rs、extension_tools.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "参数解析和外部执行器适配的直接交界，见 R11—R14"},
+        {"locator": "codex-rs/core/src/function_tool.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "取消到工具错误的转换，见 R15"},
+        {"locator": "codex-rs/protocol/src/tool_name.rs、models.rs、dynamic_tools.rs、mcp.rs、models/executed_tool_calls.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "调用标识、协议调用和输出形状、外部结果字段，见 R16—R20"},
+        {"locator": "codex-rs/core/src/stream_events_utils.rs、session/turn.rs、session/step_context.rs、tasks/mod.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "只读 Tools 与采样、历史和任务取消的交界，见 R21—R23"},
+        {"locator": "codex-rs/core/src/tools/router_tests.rs、spec_plan_tests.rs、approvals_tests.rs、parallel.rs 内联测试、handlers/dynamic_tests.rs、handlers/extension_tools.rs 内联测试", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "R24—R28 的静态测试断言，未运行；spec_plan_tests.rs 只采用已列出的定向范围"},
+        {"locator": "codex-rs/core/tests/suite/tool_parallelism.rs、dynamic_tool_cancellation.rs、tool_lifecycle.rs、tools.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-tools.md#实际阅读记录", "reason": "R29—R32 的静态集成测试断言，未运行；tools.rs 只读未知 Custom 工具测试"},
+        {"locator": "codex-rs/core/src/tools/spec_plan.rs", "disposition": "excluded", "reading_ref": null, "reason": "固定树确认存在，但 blob 取件失败；规格构造只能引用 router、调用交界和测试，不能声称读完规格规划实现"},
+        {"locator": "codex-rs/core/src/tools/registry_tests.rs", "disposition": "excluded", "reading_ref": null, "reason": "固定树确认存在，但 blob 取件失败；注册行为以 registry 正文和其他已读测试为证，不补写该文件断言"},
+        {"locator": "codex-rs/core/src/mcp_tool_call.rs", "disposition": "excluded", "reading_ref": null, "reason": "mcp.rs 的直接下层调用入口，blob 取件失败；MCP 审批、传输、恢复和原始结果处理细节不作正文事实"},
+        {"locator": "codex-rs/core/src/tools/events.rs", "disposition": "excluded", "reading_ref": null, "reason": "只完成定位，未采用正文；结果归属已由 context、lifecycle、协议类型和直接测试回答，完整事件产品不在范围内"},
+        {"locator": "codex-rs/core/src/tools/parallel_observation_tests.rs、parallel_trace_tests.rs、tool_dispatch_trace_tests.rs、metadata_metrics_tests.rs", "disposition": "excluded", "reading_ref": null, "reason": "遥测和追踪细节不改变本次调用、并行、取消和结果归属模型；未读正文，不声称覆盖可观察性实现"},
+        {"locator": "codex-rs/core/src/tools/handlers/ 下具体 Shell、文件、计划、用户输入、多代理等实现与测试", "disposition": "excluded", "reading_ref": null, "reason": "属于计划排除的具体工具生态，只保留 handlers/mod.rs 的共享参数解析及外部边界"},
+        {"locator": "codex-rs/core/src/tools/code_mode/、runtimes/、multi_agent* 及对应 suite 场景", "disposition": "excluded", "reading_ref": null, "reason": "完整 Code Mode、多代理和具体运行时超出范围，只保留共享调用来源、结果转换或测试中的直接接口事实"},
+        {"locator": "MCP 传输、服务发现、客户端 SDK、缓存、资源和完整权限产品资料", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，没有为追求完整协议扩大范围"}
+      ],
+      "gaps": [
+        {
+          "evidence": "spec_plan.rs、registry_tests.rs 和 mcp_tool_call.rs 的固定 blob 不在本地，promisor remote 取件因网络连接失败而未取得正文。",
+          "questions": ["问题2：完整规格规划和注册专门测试", "问题3：MCP 下层审批、取消和恢复"],
+          "required_condition": "保持同一 SHA 取得对应 Blob 后补读正文；规格构造和注册行为当前只引用已读实现与测试，MCP 下层细节不作事实断言。"
+        },
+        {
+          "evidence": "未执行 Codex 构建、脚本、测试、安装、网络服务或真实模型，固定版本测试只提供静态断言和测试意图。",
+          "questions": ["问题3：取消及时性和资源清理", "问题4：并发与长任务", "问题5：性能及运行时保证"],
+          "required_condition": "如需运行时保证，另行确认固定环境、命令、故障注入、费用和清理范围。"
+        },
+        {
+          "evidence": "本次所读路径分别证明声明 schema、Serde 参数解析和结果协议存在，但未证明所有工具在每次执行前后统一做 JSON Schema 校验。",
+          "questions": ["问题2：统一参数与结果校验", "问题5：契约一致性"],
+          "required_condition": "若需统一校验保证，需补读所有适用执行路径或增加明确的统一准入机制及验证；当前不得由 schema 字段推断运行时校验。"
+        },
+        {
+          "evidence": "ExecutedToolCalls 是 best-effort、有界且可缺失的观察器，不分发或等待工具；取消、结果拒绝和现有记录均不证明外部副作用恰好一次或可安全恢复。",
+          "questions": ["问题3：副作用与恢复", "问题4：无人值守和恢复场景"],
+          "required_condition": "如需恢复或重放保证，另取持久执行事实、幂等、去重或对账机制及运行证据；当前只保留不确定性处理要求。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "opencode",
+      "case_path": "../../research/implementations/opencode/agent-tools.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "ba9db8e75524c7f8fa9306582dc3ca1805aec6fa",
+      "tree_paths": [
+        "packages/ai/",
+        "packages/core/",
+        "packages/plugin/",
+        "packages/schema/",
+        "specs/v2/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "specs/v2/tools.md", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/ai/src/tool.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/ai/src/tool-runtime.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/ai/src/loop.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "仅采用 pending calls、Provider 已执行过滤和结果历史回写"},
+        {"locator": "packages/ai/test/tool-runtime.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/ai/test/tool-standard-schema.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/core/src/tool.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/tool/runtime.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/plugin/src/effect/tool.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/schema/src/tool.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/schema/src/session-message.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/schema/src/session-event.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/session/model-request.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/session/runner/step.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/session/runner/publish-stream-event.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/session/runner/llm.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "仅采用遗留工具调用清理"},
+        {"locator": "packages/core/src/session/execution/restart.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/src/tool-output.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": null},
+        {"locator": "packages/core/test/tool-registry.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/core/test/tool-schema.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/core/test/session-runner-tool-events.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/core/test/session-tool-progress.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行"},
+        {"locator": "packages/core/test/session-step.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/core/test/session-permission-decline.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/core/test/durable-tool-restart.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/core/test/session-step-duplicate-tool-id.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/agent-tools.md#实际阅读记录", "reason": "静态阅读，未运行；范围以案例实际阅读记录为准"},
+        {"locator": "packages/ai/test/tool-schema-projection.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 blob 缺失，未用于行为证据"},
+        {"locator": "packages/ai/test/tool-stream.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 blob 缺失，未用于行为证据"},
+        {"locator": "packages/ai/test/tool-history.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 blob 缺失，未用于行为证据"},
+        {"locator": "packages/core/test/tool-output.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "补充测试未读；输出限界只引用已读实现，不声称覆盖该测试全部边界"},
+        {"locator": "packages/core/src/session/projector.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 promisor blob 缺失，未登记投影内部实现事实"},
+        {"locator": "packages/core/src/session/runner/to-llm-message.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 promisor blob 缺失，未登记模型历史转换内部实现事实"},
+        {"locator": "packages/core/src/session/history.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定版本 promisor blob 缺失，未登记历史读取内部实现事实"},
+        {"locator": "Provider 专属实现和测试", "disposition": "excluded", "reading_ref": null, "reason": "完整 Provider 是非目标，只保留 providerExecuted 和 hosted result 交界"},
+        {"locator": "packages/core/src/tool/ 中具体内置工具及其测试", "disposition": "excluded", "reading_ref": null, "reason": "具体工具生态属于计划非目标"},
+        {"locator": "完整 MCP、权限产品、UI 和部署资料", "disposition": "excluded", "reading_ref": null, "reason": "超出已确认范围"},
+        {"locator": "01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd", "disposition": "excluded", "reading_ref": null, "reason": "主要版本已有权限、取消和恢复直接测试，本次不需要补充版本"}
+      ],
+      "gaps": [
+        {
+          "evidence": "projector.ts、to-llm-message.ts、history.ts 及三份 AI 测试的固定版本 blob 无法取得；Git 尝试访问 promisor 远端失败，本次未继续联网补取。",
+          "questions": ["问题1：Session 投影内部事实所有权", "问题2：部分 Schema 投影测试", "问题3：模型历史转换内部实现"],
+          "required_condition": "取得同一 commit 的缺失 Git 对象后定点补读；当前结论只使用已读事件 Schema、Publisher、Runner 和测试，不推测缺失实现。"
+        },
+        {
+          "evidence": "没有执行第三方测试或受控运行，取消及时性、外部资源停止、实际并发性能、崩溃恢复、文件清理和副作用次数均无运行事实。",
+          "questions": ["问题3：取消、清理和恢复", "问题4：并发与跨进程场景", "问题5：非功能保证"],
+          "required_condition": "如需运行时保证，另行确认固定环境、命令、故障注入和清理范围。"
+        },
+        {
+          "evidence": "已读直接工具入口没有形成通用互斥、业务超时、重试和背压的完整策略；具体工具、完整 Loop/Provider 和权限产品按计划未展开。",
+          "questions": ["问题3：通用超时和互斥", "问题4：资源控制", "问题5：可替换策略边界"],
+          "required_condition": "若这些策略影响后续抽象或需求，登记所需证据和范围影响后补证；当前保留为未决边界。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    }
+  ]
+}
