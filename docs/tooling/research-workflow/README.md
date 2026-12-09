@@ -4,7 +4,7 @@
 
 - 名称：研究工作流控制与自动检查工具
 - 状态：完整控制方案和第一阶段范围已于 2026-12-06 获得确认；实际交付与验证状态见 [`CURRENT_STATUS.md`](../../CURRENT_STATUS.md)
-- 更新时间：2026-12-06
+- 更新时间：2026-12-09
 - 文档性质：工程工具规划，不属于 `docs/topics/` 中的技术研究专题
 
 ## 目标
@@ -150,12 +150,14 @@ docs/tooling/research-workflow/
 ├── README.md
 ├── design.md
 ├── rule-catalog.md
+├── research-output-evaluation.md
 ├── state-machines.md
 └── development-workflow.md
 ```
 
 - [`design.md`](design.md)：已确认的完整控制方案，包括 Topic 生命周期、三类系统组件、Claude Code 接入边界、关键流程、工具实现、接口 Schema，以及分阶段实施范围。
 - [`rule-catalog.md`](rule-catalog.md)：第一阶段控制链的规则、后续候选和各阶段使用方式。
+- [`research-output-evaluation.md`](research-output-evaluation.md)：待工作项，记录研究输出的语义评价维度、否决性问题、返工路径及其与候选 LLM 规则的关系，不属于现行检查规则。
 - [`state-machines.md`](state-machines.md)：唯一 Topic 生命周期、迁移条件、检查结果和异常语义。
 - [`development-workflow.md`](development-workflow.md)：四阶段开发流程、第一阶段实施及测试要求。
 
@@ -207,3 +209,4 @@ docs/tooling/research-workflow/
 - 2026-12-06：用户指出 `minimal-design` 容易让人误以为只需实现最小部分。文档更名为 [`design.md`](design.md)，明确方案覆盖完整生命周期，第一阶段只决定先行交付的控制链和规则。
 - 2026-12-06：用户要求系统复审方案。设计补充规范与运行状态的权威边界、`workflow_version` 和规范迁移，补齐设计修订及实现阶段的退回路径，并将设计、验证、交付对象纳入统一版本协议；复审还明确了绑定版本不一致时的失败关闭，以及工具不自动判断文本语义变化的边界。
 - 2026-12-06：用户确认完整控制方案和第一阶段范围，并要求 Rust 依赖 Crate 使用最新版本。第一阶段开始实施；交付结果见 [`CURRENT_STATUS.md`](../../CURRENT_STATUS.md)。
+- 2026-12-09：用户要求把研究输出评价标准记录为待工作项，供后续 LLM 检查设计参考。新增[研究输出语义评价标准](research-output-evaluation.md)及规则目录入口；本次只记录评价框架，未批准实现、模型调用或工作流变更。
