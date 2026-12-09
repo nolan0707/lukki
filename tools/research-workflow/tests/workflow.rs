@@ -229,22 +229,27 @@ fn requirement_tables_require_seven_named_columns_and_nonempty_limitations() {
 }
 
 #[test]
-fn research_source_links_require_the_standard_nine_column_table() {
+fn research_source_links_use_role_marker_instead_of_display_headers() {
     let fixture = Fixture::new();
     fixture.init();
     fixture.confirm_plan("plan-1");
     fixture.add_valid_research();
     fixture.write(
         "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace("固定源码版本", "版本"),
+        &valid_research().replace("<!-- research-workflow: research-sources -->\n", ""),
     );
-    let unrecognized = fixture.submit_review("review-nonstandard-source-table");
+    let unrecognized = fixture.submit_review("review-unmarked-source-table");
     assert!(unrecognized.diagnostics.iter().any(|diagnostic| {
         diagnostic.code == "SRC-002" && diagnostic.message.contains("调研资料表没有来源标识")
     }));
 
-    fixture.write("docs/topics/TEST-001/01-research.md", valid_research());
-    let accepted = fixture.submit_review("review-standard-source-table");
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &valid_research()
+            .replace("固定源码版本", "版本说明")
+            .replace("覆盖方式", "阅读方法"),
+    );
+    let accepted = fixture.submit_review("review-custom-source-headers");
     assert_eq!(accepted.result, "accepted", "{accepted:?}");
 }
 

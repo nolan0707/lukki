@@ -113,6 +113,7 @@ Session 要解决的不是“把消息放进数组”，而是让一段可持续
 
 以下来源已完成计划内取证和案例审查。表中的来源标识与 `control/sources.json`、案例正文保持一致；明确缺口不因案例完成而消失。
 
+<!-- research-workflow: research-sources -->
 | 来源 | 固定源码版本 | 动态资料读取日期 | 覆盖方式 | 覆盖结论 | 覆盖缺口 | 实际阅读范围 | 证据类型 | 支持的结论 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [deepseek-harness](../../research/implementations/deepseek-harness/agent-session.md) | `841f76d3c51966375ebed9b25512ebce4ac02079` | 不适用：固定源码版本定位 | 固定版本路径核对 | 已完成计划内覆盖 | SQLite 物理实现等排除范围保留 | 核心 Session、持久化契约、JSONL、检查点、Agent/Loop 交界及直接测试和文档 | 源码事实、文档事实、调研推断 | 仅追加事实与派生投影、连续序号、恢复修复、分支、单写者和显式持久化边界 |

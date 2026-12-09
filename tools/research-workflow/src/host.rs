@@ -191,6 +191,26 @@ fn is_research_shared_document(path: &str) -> bool {
     path == "docs/research/README.md" || path.starts_with("docs/research/_template/")
 }
 
+fn historical_adoption_allows(
+    root: &Path,
+    state: &crate::model::State,
+    topic: &str,
+    relative: &str,
+) -> bool {
+    state.records.iter().any(|record| {
+        record.event_type == "initialize"
+            && record.decision == "accepted"
+            && record
+                .input_manifest
+                .iter()
+                .any(|file| file.path == research_path(topic) && file.sha256.is_some())
+            && record
+                .input_manifest
+                .iter()
+                .any(|file| file.path == relative && file.sha256.is_some())
+    }) && root.join(relative).is_file()
+}
+
 fn check_topic_write(root: &Path, topic: &str, relative: &str) -> Result<(), String> {
     let state = match read_state(root, topic) {
         Ok(state) => state,
@@ -206,7 +226,9 @@ fn check_topic_write(root: &Path, topic: &str, relative: &str) -> Result<(), Str
     if phase == Phase::Paused {
         return Err(format!("Topic {topic} 已暂停，恢复前不能修改研究材料"));
     }
-    if relative == plan_path(topic) {
+    if relative == plan_path(topic)
+        || relative == format!("docs/topics/{topic}/00-research-plan.tmp.md")
+    {
         return match phase {
             Phase::PendingConfirmation | Phase::Researching => Ok(()),
             _ => Err(format!("{topic} 当前为 {phase}，不能修改研究计划")),
@@ -221,6 +243,11 @@ fn check_topic_write(root: &Path, topic: &str, relative: &str) -> Result<(), Str
     }
     if relative == research_path(topic) {
         return match phase {
+            Phase::PendingConfirmation
+                if historical_adoption_allows(root, &state, topic, relative) =>
+            {
+                Ok(())
+            }
             Phase::Researching => require_valid_plan(root, &state),
             Phase::ResearchReview if root.join(relative).is_file() => Ok(()),
             Phase::ResearchReview => Err("调研审查只能修订既有调研正文".to_owned()),
@@ -240,8 +267,13 @@ fn check_topic_write(root: &Path, topic: &str, relative: &str) -> Result<(), Str
 fn check_research_write(root: &Path, topic: &str, relative: &str) -> Result<(), String> {
     let state = read_state(root, topic).map_err(|error| error.message)?;
     ensure_state_compatible(root, &state)?;
-    if state.phase == Phase::PendingConfirmation && relative == global_source_index_path() {
-        return Ok(());
+    if state.phase == Phase::PendingConfirmation {
+        if relative == global_source_index_path() {
+            return Ok(());
+        }
+        if historical_adoption_allows(root, &state, topic, relative) {
+            return Ok(());
+        }
     }
     if state.phase != Phase::Researching {
         return Err(format!(

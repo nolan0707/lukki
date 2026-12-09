@@ -59,6 +59,22 @@ fn pending_topic_allows_only_planning_and_blocks_unconfirmed_research() {
         .is_none()
     );
     assert!(
+        pre(
+            &fixture,
+            "Write",
+            json!({"file_path": absolute(&fixture, "docs/topics/TEST-001/00-research-plan.tmp.md"), "content": "temporary plan for Obsidian rename"})
+        )
+        .is_none()
+    );
+    assert!(
+        denied(pre(
+            &fixture,
+            "Write",
+            json!({"file_path": absolute(&fixture, "docs/topics/TEST-001/00-research-plan.other.md"), "content": "not a supported temporary plan"})
+        ))
+        .contains("不属于当前阶段允许修改")
+    );
+    assert!(
         denied(pre(
             &fixture,
             "Write",
@@ -140,6 +156,41 @@ fn pending_topic_allows_only_planning_and_blocks_unconfirmed_research() {
             json!({"command": format!("{}/target/debug/research-workflow host-hook", fixture.root().display())})
         ))
         .contains("只能由项目 Hook")
+    );
+}
+
+#[test]
+fn historical_adoption_allows_only_registered_existing_case_repairs() {
+    let historical = Fixture::new();
+    historical.add_valid_research();
+    historical.init();
+    assert!(
+        pre(
+            &historical,
+            "Edit",
+            json!({"file_path": absolute(&historical, "docs/topics/TEST-001/01-research.md"), "old_string": "old-link", "new_string": "new-link"})
+        )
+        .is_none()
+    );
+    assert!(
+        pre(
+            &historical,
+            "Edit",
+            json!({"file_path": absolute(&historical, common::CASE_PATH), "old_string": "old-link", "new_string": "new-link"})
+        )
+        .is_none()
+    );
+
+    let new_topic = Fixture::new();
+    new_topic.init();
+    new_topic.add_valid_research();
+    assert!(
+        denied(pre(
+            &new_topic,
+            "Edit",
+            json!({"file_path": absolute(&new_topic, common::CASE_PATH), "old_string": "old-link", "new_string": "new-link"})
+        ))
+        .contains("不能修改研究案例或索引")
     );
 }
 

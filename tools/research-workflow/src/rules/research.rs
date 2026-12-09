@@ -218,13 +218,6 @@ pub fn check_source_coverage(context: &RuleContext<'_>) -> Evaluation<Vec<Diagno
     let Some(sources) = load_sources(context, &mut diagnostics)? else {
         return Ok(diagnostics);
     };
-    let plan_ids = match plan_source_ids(context) {
-        Ok(ids) => ids,
-        Err(diagnostic) => {
-            diagnostics.push(*diagnostic);
-            Vec::new()
-        }
-    };
     if sources.schema_version != 1 || sources.topic != context.topic {
         diagnostics.push(research_diagnostic(
             context,
@@ -380,18 +373,6 @@ pub fn check_source_coverage(context: &RuleContext<'_>) -> Evaluation<Vec<Diagno
             }
         }
     }
-    for id in plan_ids {
-        if !sources.sources.iter().any(|source| source.source_id == id) {
-            diagnostics.push(research_diagnostic(
-                context,
-                "SRC-001",
-                &sources_path(context.topic),
-                None,
-                &format!("计划来源 {id} 没有结构化覆盖记录"),
-                "在 sources.json 中登记该来源",
-            ));
-        }
-    }
     Ok(diagnostics)
 }
 
@@ -440,34 +421,25 @@ pub fn check_source_links(context: &RuleContext<'_>) -> Evaluation<Vec<Diagnosti
     let Some(sources) = load_sources(context, &mut diagnostics)? else {
         return Ok(diagnostics);
     };
-    let plan_ids = required_text(
-        context,
-        &plan_path(context.topic),
-        "SRC-002",
-        &mut diagnostics,
-    )
-    .map(plan_ids_from_text)
-    .unwrap_or_default();
-    let research_ids = required_text(
-        context,
-        &research_path(context.topic),
-        "SRC-002",
-        &mut diagnostics,
-    )
-    .map(|text| {
-        research_ids_from_text(text)
-            .into_iter()
-            .collect::<BTreeSet<_>>()
-    })
-    .unwrap_or_default();
+    let plan_path = plan_path(context.topic);
+    let plan_text =
+        required_text(context, &plan_path, "SRC-002", &mut diagnostics).unwrap_or_default();
+    let research_path = research_path(context.topic);
+    let research_ids = required_text(context, &research_path, "SRC-002", &mut diagnostics)
+        .map(|text| {
+            research_ids_from_text(text)
+                .into_iter()
+                .collect::<BTreeSet<_>>()
+        })
+        .unwrap_or_default();
     if research_ids.is_empty() {
         diagnostics.push(research_diagnostic(
             context,
             "SRC-002",
-            &research_path(context.topic),
+            &research_path,
             None,
             "调研资料表没有来源标识",
-            "在资料与证据表中登记计划来源",
+            "在带 research-sources 标识的资料表首列登记 source_id",
         ));
     }
     let index_path = global_source_index_path();
@@ -478,15 +450,25 @@ pub fn check_source_links(context: &RuleContext<'_>) -> Evaluation<Vec<Diagnosti
         .iter()
         .map(|source| source.source_id.clone())
         .collect::<BTreeSet<_>>();
-    for id in &plan_ids {
-        if !structured_ids.contains(id) || !research_ids.contains(id) {
+    for id in &structured_ids {
+        if !contains_source_id(plan_text, id) {
             diagnostics.push(research_diagnostic(
                 context,
                 "SRC-002",
-                &research_path(context.topic),
+                &plan_path,
                 None,
-                &format!("计划来源 {id} 在覆盖记录或调研资料表中缺失"),
-                "用同一 source_id 补齐关联",
+                &format!("结构化来源 {id} 未登记在当前计划"),
+                "在计划中登记该 source_id，或移除未获计划批准的来源",
+            ));
+        }
+        if !research_ids.contains(id) {
+            diagnostics.push(research_diagnostic(
+                context,
+                "SRC-002",
+                &research_path,
+                None,
+                &format!("结构化来源 {id} 在调研资料表中缺失"),
+                "在带 research-sources 标识的资料表中登记同一 source_id",
             ));
         }
         if !index.contains(id) {
@@ -500,17 +482,15 @@ pub fn check_source_links(context: &RuleContext<'_>) -> Evaluation<Vec<Diagnosti
             ));
         }
     }
-    for id in structured_ids.union(&research_ids) {
-        if !plan_ids.contains(id) {
-            diagnostics.push(research_diagnostic(
-                context,
-                "SRC-002",
-                &research_path(context.topic),
-                None,
-                &format!("来源 {id} 未登记在当前计划"),
-                "移除孤立关联或先修订并确认计划",
-            ));
-        }
+    for id in research_ids.difference(&structured_ids) {
+        diagnostics.push(research_diagnostic(
+            context,
+            "SRC-002",
+            &research_path,
+            None,
+            &format!("调研资料表来源 {id} 没有结构化覆盖记录"),
+            "在 sources.json 中登记该来源，或移除孤立关联",
+        ));
     }
     for source in &sources.sources {
         let Some(case_path) = &source.case_path else {
@@ -923,76 +903,37 @@ fn load_sources(
         })
 }
 
-fn plan_source_ids(context: &RuleContext<'_>) -> Evaluation<Vec<String>> {
-    let path = plan_path(context.topic);
-    let text = context
-        .snapshot
-        .text(&path)
-        .and_then(|text| text.ok())
-        .ok_or_else(|| {
-            research_diagnostic(
-                context,
-                "SRC-001",
-                &path,
-                None,
-                "研究计划不存在或编码无效",
-                "创建有效的 00-research-plan.md",
-            )
-        })?;
-    let ids = plan_ids_from_text(text);
-    if ids.is_empty() {
-        Err(Box::new(research_diagnostic(
-            context,
-            "SRC-001",
-            &path,
-            None,
-            "计划来源表没有来源",
-            "在来源与选择理由表中登记 source_id",
-        )))
-    } else {
-        Ok(ids)
-    }
-}
-
-fn plan_ids_from_text(text: &str) -> Vec<String> {
-    tables(text)
-        .into_iter()
-        .find(|table| {
-            table.header.first().map(String::as_str) == Some("来源") && table.header.len() == 6
-        })
-        .into_iter()
-        .flat_map(|table| table.rows)
-        .filter_map(|row| row.cells.first().map(|cell| source_id(cell)))
-        .filter(|id| !is_placeholder(id))
-        .collect()
-}
-
 fn research_ids_from_text(text: &str) -> Vec<String> {
-    const RESEARCH_SOURCE_HEADER: [&str; 9] = [
-        "来源",
-        "固定源码版本",
-        "动态资料读取日期",
-        "覆盖方式",
-        "覆盖结论",
-        "覆盖缺口",
-        "实际阅读范围",
-        "证据类型",
-        "支持的结论",
-    ];
+    const RESEARCH_SOURCE_MARKER: &str = "<!-- research-workflow: research-sources -->";
     tables(text)
         .into_iter()
-        .find(|table| {
-            table
-                .header
-                .iter()
-                .map(String::as_str)
-                .eq(RESEARCH_SOURCE_HEADER)
-        })
+        .find(|table| table_has_marker(text, table.line, RESEARCH_SOURCE_MARKER))
         .into_iter()
         .flat_map(|table| table.rows)
         .filter_map(|row| row.cells.first().map(|cell| source_id(cell)))
         .filter(|id| !is_placeholder(id))
         .collect()
+}
+
+fn table_has_marker(text: &str, table_line: usize, marker: &str) -> bool {
+    table_line
+        .checked_sub(2)
+        .and_then(|index| text.lines().nth(index))
+        .is_some_and(|line| line.trim() == marker)
+}
+
+fn contains_source_id(text: &str, source_id: &str) -> bool {
+    !source_id.is_empty()
+        && text.match_indices(source_id).any(|(start, matched)| {
+            let before = text[..start].chars().next_back();
+            let after = text[start + matched.len()..].chars().next();
+            !before.is_some_and(is_source_id_character)
+                && !after.is_some_and(is_source_id_character)
+        })
+}
+
+fn is_source_id_character(character: char) -> bool {
+    character.is_alphanumeric() || matches!(character, '-' | '_')
 }
 
 fn case_has_source_id(text: &str, expected: &str) -> bool {
@@ -1164,6 +1105,23 @@ mod tests {
         assert!(!is_commit("main"));
         assert!(is_prefixed_id("F01", 'F'));
         assert!(!is_prefixed_id("F1", 'F'));
+    }
+
+    #[test]
+    fn reads_only_marked_research_source_tables_without_requiring_display_headers() {
+        let marked = "<!-- research-workflow: research-sources -->\n| 项目 | 证据摘要 |\n| --- | --- |\n| source-one | 阅读记录链接 |\n";
+        let unmarked = "| 来源 | 固定源码版本 | 动态资料读取日期 | 覆盖方式 | 覆盖结论 | 覆盖缺口 | 实际阅读范围 | 证据类型 | 支持的结论 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| source-two | v1 | 不适用 | 定向选读 | 明确缺口 | 未读 | src/ | 源码 | Loop |\n";
+        assert_eq!(research_ids_from_text(marked), ["source-one"]);
+        assert!(research_ids_from_text(unmarked).is_empty());
+    }
+
+    #[test]
+    fn matches_whole_source_ids_in_plan_text() {
+        let plan = "| source-one |\n| prefixed-source-one-suffix |\n| source_one |\n";
+        assert!(contains_source_id(plan, "source-one"));
+        assert!(contains_source_id(plan, "source_one"));
+        assert!(!contains_source_id(plan, "source"));
+        assert!(!contains_source_id(plan, "source-two"));
     }
 
     #[test]
