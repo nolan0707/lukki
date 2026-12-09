@@ -916,9 +916,10 @@ fn research_ids_from_text(text: &str) -> Vec<String> {
 }
 
 fn table_has_marker(text: &str, table_line: usize, marker: &str) -> bool {
-    table_line
-        .checked_sub(2)
-        .and_then(|index| text.lines().nth(index))
+    text.lines()
+        .take(table_line.saturating_sub(1))
+        .filter(|line| !line.trim().is_empty())
+        .last()
         .is_some_and(|line| line.trim() == marker)
 }
 
@@ -1113,6 +1114,18 @@ mod tests {
         let unmarked = "| 来源 | 固定源码版本 | 动态资料读取日期 | 覆盖方式 | 覆盖结论 | 覆盖缺口 | 实际阅读范围 | 证据类型 | 支持的结论 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| source-two | v1 | 不适用 | 定向选读 | 明确缺口 | 未读 | src/ | 源码 | Loop |\n";
         assert_eq!(research_ids_from_text(marked), ["source-one"]);
         assert!(research_ids_from_text(unmarked).is_empty());
+    }
+
+    #[test]
+    fn reads_marked_research_source_table_after_blank_lines() {
+        let marked = "<!-- research-workflow: research-sources -->\n\n\n| 项目 | 证据摘要 |\n| --- | --- |\n| source-one | 阅读记录链接 |\n";
+        assert_eq!(research_ids_from_text(marked), ["source-one"]);
+    }
+
+    #[test]
+    fn does_not_cross_non_empty_content_to_find_research_source_marker() {
+        let separated = "<!-- research-workflow: research-sources -->\n\n这里还有一段说明。\n\n| 项目 | 证据摘要 |\n| --- | --- |\n| source-one | 阅读记录链接 |\n";
+        assert!(research_ids_from_text(separated).is_empty());
     }
 
     #[test]

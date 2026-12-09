@@ -245,11 +245,41 @@ fn research_source_links_use_role_marker_instead_of_display_headers() {
 
     fixture.write(
         "docs/topics/TEST-001/01-research.md",
+        &valid_research().replace(
+            "<!-- research-workflow: research-sources -->\n",
+            "<!-- research-workflow: research-sources -->\n\n这里还有一段说明。\n\n",
+        ),
+    );
+    let separated = fixture.submit_review("review-separated-source-table");
+    assert!(separated.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "SRC-002" && diagnostic.message.contains("调研资料表没有来源标识")
+    }));
+
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
         &valid_research()
             .replace("固定源码版本", "版本说明")
             .replace("覆盖方式", "阅读方法"),
     );
     let accepted = fixture.submit_review("review-custom-source-headers");
+    assert_eq!(accepted.result, "accepted", "{accepted:?}");
+}
+
+#[test]
+fn research_source_marker_allows_blank_lines_before_table() {
+    let fixture = Fixture::new();
+    fixture.init();
+    fixture.confirm_plan("plan-1");
+    fixture.add_valid_research();
+    fixture.write(
+        "docs/topics/TEST-001/01-research.md",
+        &valid_research().replace(
+            "<!-- research-workflow: research-sources -->\n",
+            "<!-- research-workflow: research-sources -->\n\n\n",
+        ),
+    );
+
+    let accepted = fixture.submit_review("review-blank-lines-after-source-marker");
     assert_eq!(accepted.result, "accepted", "{accepted:?}");
 }
 
