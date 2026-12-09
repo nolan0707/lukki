@@ -2,12 +2,13 @@
 
 ## 基本信息
 
+- source_id：claude-code
 - 项目名称：Claude Code
 - 仓库地址：[anthropics/claude-code](https://github.com/anthropics/claude-code)
 - 许可证：仓库声明 `All rights reserved`，使用受 Anthropic Commercial Terms of Service 约束；未声明标准开源许可证，见 [`LICENSE.md`](https://github.com/anthropics/claude-code/blob/310ef75bcc816862fb61543c309ac7a5ebdb15eb/LICENSE.md)
 - commit SHA：`310ef75bcc816862fb61543c309ac7a5ebdb15eb`
 - 调研日期：2026-12-04 至 2026-12-05
-- 关联 Topic 与研究计划：[`AGENT-001`](../../../topics/AGENT-001-agent-loop-requirements/00-research-plan.md)
+- 关联 Topic 与研究计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
 - 状态：已完成（源码适用性核验和官方资料补充筛查均已完成，仍未取得 Loop 源码实现证据）
 
 ## 研究问题与范围
@@ -16,7 +17,7 @@
 
 ## 实际阅读记录
 
-| 文件或目录 | 阅读范围 | 证据类型 | 支持的事实 |
+| 文件或文档 | 阅读范围 | 证据类型 | 支持的事实 |
 | --- | --- | --- | --- |
 | [`README.md`](https://github.com/anthropics/claude-code/blob/310ef75bcc816862fb61543c309ac7a5ebdb15eb/README.md) | 仓库定位和发布入口 | 文档事实 | 用于确认官方仓库，不支持 Loop 实现结论 |
 | [`LICENSE.md`](https://github.com/anthropics/claude-code/blob/310ef75bcc816862fb61543c309ac7a5ebdb15eb/LICENSE.md) | 全文 | 文档事实 | 仓库保留所有权利，适用商业服务条款 |

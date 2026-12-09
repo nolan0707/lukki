@@ -2,12 +2,13 @@
 
 ## 基本信息
 
+- source_id：pi-agent
 - 项目：Pi Agent，原 `badlogic/pi-mono` 已重定向到 [earendil-works/pi](https://github.com/earendil-works/pi)
 - 核心包：`@earendil-works/pi-agent-core`，固定版本中的包版本为 `1.8.0`
 - 许可证：MIT，见 [`LICENSE`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/LICENSE#L1-L21)
 - commit SHA：`35690c6ded0c2f8bd5d53055694c794efd028dc0`
 - 调研日期：2026-12-04
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-agent-loop-requirements/00-research-plan.md)
+- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
 - 状态：已完成源码阅读，未运行构建或测试
 
 包清单记录了作者、包名和当前仓库地址（[`packages/agent/package.json`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/package.json#L1-L50)）。本地 `external/pi-mono` 是同一 commit 的干净过滤稀疏克隆，只检出根 README 和 LICENSE；Loop、类型和测试通过同一 SHA 的 GitHub Contents API 阅读。主要入口、截断保护、取消和包装器清理已按源码复核。
@@ -22,20 +23,20 @@
 
 ## 实际阅读记录
 
-| 文件 | 实际范围 |
-| --- | --- |
-| [`README.md`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/README.md) | 全文；采用 13–21、72–84、198–200 行 |
-| [`LICENSE`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/LICENSE) | 1–21 |
-| [`packages/agent/package.json`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/package.json) | 1–50 |
-| [`packages/agent/README.md`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/README.md) | 1–571，重点为概念、事件、控制、低层 API 和错误说明 |
-| [`src/index.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/index.ts)、[`stream-fn.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/stream-fn.ts) | 全部 |
-| [`src/types.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/types.ts) | 1–551 |
-| [`src/agent-loop.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/agent-loop.ts) | 全部 |
-| [`src/agent.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/agent.ts) | 1–623 |
-| [`test/agent-loop.test.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/test/agent-loop.test.ts) | 1–80、160–579、700–918、990–1070、1215–1526、1850–2254、2280–2357；另索引测试名 |
-| [`test/agent.test.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/test/agent.test.ts) | 1–70、325–613、660–784；另索引测试名 |
-| [`packages/ai/src/types.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/ai/src/types.ts) | 仅 Loop 直接引用类型：1–70、170–239、390–529、555–694、795–879 |
-| [`packages/ai/src/utils/event-stream.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/ai/src/utils/event-stream.ts) | 1–135 |
+| 文件或文档 | 阅读范围 | 证据类型 | 事实 |
+| --- | --- | --- | --- |
+| [`README.md`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/README.md) | 全文；采用 13–21、72–84、198–200 行 | 文档事实 | 仓库定位与说明 |
+| [`LICENSE`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/LICENSE) | 1–21 | 文档事实 | 许可证 |
+| [`packages/agent/package.json`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/package.json) | 1–50 | 源码事实 | 核心包身份与版本 |
+| [`packages/agent/README.md`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/README.md) | 1–571，重点为概念、事件、控制、低层 API 和错误说明 | 文档事实 | 概念、事件、控制、低层 API 和错误说明 |
+| [`src/index.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/index.ts)、[`stream-fn.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/stream-fn.ts) | 全部 | 源码事实 | 公共入口与模型流函数 |
+| [`src/types.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/types.ts) | 1–551 | 源码事实 | Loop 直接类型与事件契约 |
+| [`src/agent-loop.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/agent-loop.ts) | 全部 | 源码事实 | 低层 Loop 实现 |
+| [`src/agent.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/src/agent.ts) | 1–623 | 源码事实 | 有状态包装器实现 |
+| [`test/agent-loop.test.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/test/agent-loop.test.ts) | 1–80、160–579、700–918、990–1070、1215–1526、1850–2254、2280–2357；另索引测试名 | 源码事实 | 低层 Loop 测试断言 |
+| [`test/agent.test.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/test/agent.test.ts) | 1–70、325–613、660–784；另索引测试名 | 源码事实 | 有状态包装器测试断言 |
+| [`packages/ai/src/types.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/ai/src/types.ts) | 仅 Loop 直接引用类型：1–70、170–239、390–529、555–694、795–879 | 源码事实 | Loop 直接引用的模型类型 |
+| [`packages/ai/src/utils/event-stream.ts`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/ai/src/utils/event-stream.ts) | 1–135 | 源码事实 | 事件流实现 |
 
 下文提到测试时指阅读测试源码，不表示本次执行通过。
 

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "topic": "AGENT-001-AGENT-LOOP-REQUIREMENTS",
+  "sources": [
+    {
+      "source_id": "deepseek-harness",
+      "case_path": "../../research/implementations/deepseek-harness/agent-loop.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+      "tree_paths": [
+        "packages/core/agent-loop/",
+        "packages/core/agent/",
+        "packages/core/session/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "agent-loop 源码、类型、README 与直接相关测试", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-loop.md#实际阅读记录", "reason": "测试只作为源码事实，未执行"},
+        {"locator": "Agent、Session 及持久化交界的直接相关源码", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-loop.md#实际阅读记录", "reason": "只采用 Loop 生命周期、事实和清理交界"},
+        {"locator": "Cordis 内部、Provider、Tools、SystemPrompt、多 Agent、Workflow 和接入协议", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标或相邻能力内部实现"}
+      ],
+      "gaps": [
+        {
+          "evidence": "未执行测试、构建、基准或真实模型调用；未阅读事件分发内部，取消及时性、背压、资源占用、延迟、吞吐和成本没有运行事实。",
+          "questions": ["问题3：失败、取消和并发时的正确性", "问题3：非功能保证与运行验证"],
+          "required_condition": "如需把这些内容提升为实现保证，另行确认运行取证或补读直接相关实现；当前保留静态证据边界。"
+        },
+        {
+          "evidence": "Session 存储与投影内部未展开，逻辑追加、写句柄 drain 和 checkpoint flush 不能证明物理持久化。",
+          "questions": ["问题2：状态、事实和恢复边界", "问题3：持久性保证"],
+          "required_condition": "取得 Session 持久化和投影的直接固定版本证据；当前不据此承诺物理介质持久性。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "claude-code",
+      "case_path": "../../research/implementations/claude-code/README.md",
+      "coverage": "official_catalog",
+      "material_types": ["source", "official_document", "official_article"],
+      "commit": null,
+      "tree_paths": [],
+      "catalog_url": "https://code.claude.com/docs/llms.txt",
+      "catalog_read_at": "2026-12-05",
+      "selection_reason": "先核对固定提交公开仓库的源码适用性，再按 Loop、工具控制、输入取消和恢复问题筛查官方目录并定向选读。",
+      "candidates": [
+        {"locator": "固定提交 310ef75bcc816862fb61543c309ac7a5ebdb15eb 的 README、LICENSE、mods 说明和完整路径清单", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/README.md#来源核验结果", "reason": "只用于确认公开源码适用性，不形成私有 Loop 实现证据"},
+        {"locator": "Building effective agents 与 Effective harnesses for long-running agents", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/README.md#首轮文章阅读", "reason": "采用 Agent/Workflow、停止条件、测试与长时运行边界"},
+        {"locator": "官方目录筛查后采用的 Agent SDK、Hooks、会话、输入和中断文档", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/README.md#官方文章与文档补充", "reason": "只采用公开 Loop、工具权限、输入取消和会话恢复交界"},
+        {"locator": "错误参考、交互模式、检查点、SDK 存储和流式输出等其余目录页面", "disposition": "excluded", "reading_ref": null, "reason": "已登记问题由采用页面覆盖，继续展开主要增加接入端、存储或产品细节"},
+        {"locator": "发布、插件、Skills、MCP、多 Agent、定价和工具生态资料", "disposition": "excluded", "reading_ref": null, "reason": "超出计划范围"}
+      ],
+      "gaps": [
+        {
+          "evidence": "公开资料没有提供私有 Loop 的固定实现源码、领域类型、完整状态机、异常回送、背压、恢复和确定性测试实现。",
+          "questions": ["问题1：私有领域模型和模块边界", "问题2：输入、执行和恢复的内部实现", "问题3：非功能保证与运行验证"],
+          "required_condition": "取得可公开核对的固定版本实现，或另行确认运行取证；当前只保留概念、公开产品行为和 SDK 控制交界证据。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "codex",
+      "case_path": "../../research/implementations/codex/README.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "bbf8782c142d4b2718eb78bdb55d5ec3ba751d05",
+      "tree_paths": ["codex-rs/core/"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "codex.rs、Session、Turn、StepContext、采样循环和任务控制", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/README.md#实际阅读记录", "reason": null},
+        {"locator": "模型重试、工具结果、取消、终态、事件及直接相关测试", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/README.md#实际阅读记录", "reason": "测试只作为源码事实，未执行"},
+        {"locator": "Responses API、WebSocket 传输和 Provider 特有策略", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/README.md#实际阅读记录", "reason": "只用于划分 Loop 与 Provider 策略边界"},
+        {"locator": "Review/Compact、MCP、审批、配置、多 Agent、UI 和完整 ToolRouter", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标或完整工具内部实现"}
+      ],
+      "gaps": [
+        {
+          "evidence": "未执行测试或测量取消时延、并发竞争、资源释放、性能和成本；未展开所有 ToolRouter 与工具实现。",
+          "questions": ["问题3：失败、取消和工具副作用", "问题3：非功能保证与运行验证"],
+          "required_condition": "如需运行保证或工具副作用结论，另行确认对应运行取证和工具范围。"
+        },
+        {
+          "evidence": "ThreadStore 与 Rollout 内部未展开，不能承诺崩溃恢复、原子性或副作用恰好只执行一次。",
+          "questions": ["问题2：状态、事实和恢复边界", "问题3：持久性和故障保证"],
+          "required_condition": "取得持久化和恢复实现的直接固定版本证据；当前保留边界。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "pi-agent",
+      "case_path": "../../research/implementations/pi-agent/README.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "35690c6ded0c2f8bd5d53055694c794efd028dc0",
+      "tree_paths": ["packages/agent/"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "低层 agentLoop、Agent 包装器、消息与工具类型", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/README.md#实际阅读记录", "reason": null},
+        {"locator": "多轮、排队、工具批次、截断、取消、重入和清理测试", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/README.md#实际阅读记录", "reason": "测试只作为源码事实，未执行"},
+        {"locator": "Provider 选项和 sessionId 透传", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/README.md#实际阅读记录", "reason": "只用于证明交界，不推断 Loop 自带重试、超时或 Session"},
+        {"locator": "Durable、Session、完整 Provider、Tools、Runtime 和接入端", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标或本来源未读的相邻能力"}
+      ],
+      "gaps": [
+        {
+          "evidence": "未执行测试；永不 settle 的模型或工具、AbortSignal 响应和清理及时性没有故障运行验证。",
+          "questions": ["问题3：失败、取消和资源释放", "问题3：非功能保证与运行验证"],
+          "required_condition": "如需取消及时性和资源保证，另行确认故障注入与运行验证。"
+        },
+        {
+          "evidence": "未读取 Durable 和 Session，continue 不等于崩溃恢复，不能推断持久化、回放或多实例并发。",
+          "questions": ["问题2：状态、事实和恢复边界", "问题3：并发和持久性保证"],
+          "required_condition": "取得相邻能力的直接证据；当前只确认低层 Loop 与有状态包装器边界。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "opencode",
+      "case_path": "../../research/implementations/opencode/README.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "ba9db8e75524c7f8fa9306582dc3ca1805aec6fa",
+      "tree_paths": ["packages/core/src/session/"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": null,
+      "candidates": [
+        {"locator": "通用 Loop、持久化 Runner、Execution、Inbox 和事件定义", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/README.md#实际阅读记录", "reason": null},
+        {"locator": "工具批次、取消、wake、claim、终态和恢复的直接相关实现与测试", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/README.md#实际阅读记录", "reason": "两个补充测试固定在 01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd；测试未执行"},
+        {"locator": "WebSocket chunk timeout 与 Provider native replay", "disposition": "adopted", "reading_ref": "../../research/implementations/opencode/README.md#实际阅读记录", "reason": "只用于划分 Provider 策略，不据此推断统一 Turn deadline"},
+        {"locator": "完整 Provider transport、Tool、SessionRestart、Compaction、存储投影、插件、UI 和接入协议", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标或未展开的相邻实现"}
+      ],
+      "gaps": [
+        {
+          "evidence": "未构建、运行测试或调用模型，未测量性能、背压、资源占用和取消时延；高负载稳定性没有运行事实。",
+          "questions": ["问题3：失败、取消和并发时的正确性", "问题3：非功能保证与运行验证"],
+          "required_condition": "如需整体稳定性和时延保证，另行确认高负载、取消和故障运行取证。"
+        },
+        {
+          "evidence": "session/execution/restart.ts 完整算法未读，不能给出所有崩溃窗口、重复执行或副作用恰好只执行一次的保证。",
+          "questions": ["问题2：状态、事实和恢复边界", "问题3：恢复与副作用保证"],
+          "required_condition": "补读同一固定版本的完整恢复算法和直接测试，或另行确认故障运行范围。"
+        },
+        {
+          "evidence": "主要正文通过固定 SHA 的 Contents API 阅读，本地 sparse clone 不是完整干净快照；后续 d9c34f24e78a2ceb8b437ad4ab46057bcc740921 未通读。",
+          "questions": ["问题1：固定版本适用范围", "问题2：恢复实现的阅读范围"],
+          "required_condition": "结论只适用于案例记录的实际版本和文件，不外推到后续提交。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    }
+  ]
+}

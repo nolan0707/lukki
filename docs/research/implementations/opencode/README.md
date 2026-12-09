@@ -2,13 +2,14 @@
 
 ## 基本信息
 
+- source_id：opencode
 - 项目：OpenCode
 - 当前官方仓库：[anomalyco/opencode](https://github.com/anomalyco/opencode)，旧地址 `sst/opencode` 已迁移
 - 许可证：MIT，见 [`LICENSE`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/LICENSE#L1-L21)
 - 主要实际阅读版本：`ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`
 - 补充测试版本：`01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd`
 - 调研日期：2026-12-04 至 2026-12-05
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-agent-loop-requirements/00-research-plan.md)
+- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
 - 状态：已完成源码阅读，未运行构建或测试
 
 主要源码和测试固定在 `ba9db8e…`；`session-run-coordinator.test.ts` 与 `session-step.test.ts` 的选定段落在 `01c3c3f…` 阅读。版本比较显示，主要 Loop、领域类型和其余引用文件在这两个版本间未变。后来观察到的远端 `d9c34f24e78a2ceb8b437ad4ab46057bcc740921` 没有作为通读版本，本文不把结论改标到该提交。
@@ -29,25 +30,25 @@
 
 除特别标注外，以下永久链接均使用主要版本 `ba9db8e…`。
 
-| 文件或范围 | 实际阅读内容 |
-| --- | --- |
-| [`README.md`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/README.md)、[`LICENSE`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/LICENSE) | 仓库身份与许可证 |
-| [`packages/ai/src/text.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/src/text.ts) | 219–410；通用 Loop 输入、流式 Step、工具执行、继续与停止 |
-| [`packages/ai/src/loop.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/src/loop.ts) | 20–98、156–258；待处理调用、下一请求消息、Usage 汇总与收集结果 |
-| [`packages/ai/src/tool-runtime.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/src/tool-runtime.ts) | 1–113；工具查找、参数和结果校验、错误结果、并发与结果顺序 |
-| [`packages/ai/test/loop.test.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/test/loop.test.ts) | 38–222、225–367；消息回送、错误、停止和输出上限测试 |
-| [`packages/core/src/session/runner/index.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/index.ts) | 12–63；drain 契约、Position、DrainResult、RunError |
-| [`runner/llm.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/llm.ts) | 44–237、248–427、429–516；持久化 Session 主 Loop、逻辑 Step、实际请求重试、恢复与清理 |
-| [`runner/step.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/step.ts) | 32–178、180–400、420–477；单次模型请求、工具 fiber、错误、取消与工具结算 |
-| [`runner/publish-stream-event.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/publish-stream-event.ts) | 94–180、451–644；流事件持久化、顺序、继续条件和重复事件防护 |
-| [`runner/retry.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/retry.ts)、[`model-retry.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/model-retry.ts) | retry 15–76；model-retry 6–90；重试决策、事件、退避和上限 |
-| [`session/execution.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/execution.ts)、[`session/run-coordinator.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/run-coordinator.ts) | execution 20–237；run-coordinator 7–72、77–207；Execution 生命周期、claim、串行执行、取消和空闲等待 |
-| Session Schema | [`session.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session.ts) 19–63；[`session-message.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session-message.ts) 136–254、300–338；[`session-inbox.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session-inbox.ts) 11–22、48–102；[`session-event.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session-event.ts) 244–264、333–405、484–610 |
-| [`session/inbox.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/inbox.ts) | 66–78、493–561；Reach、Boundary 和输入提升规则 |
-| [`session/context.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/context.ts)、[`session/model-request.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/model-request.ts) | context 45–89、242–260；model-request 68–115、390–459；Loop 所需快照、模型请求、chunk timeout 和审批拒绝边界 |
-| [`session/session.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/session.ts)、[`session/prompt.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/prompt.ts) | session 36–50、145–206、299–314；prompt 25–93；prompt、wake、resume、wait 和 interrupt |
-| 主要版本测试 | `session-runner.test.ts` 4433–4568、4844–4953、5686–5707、6330–6403、6845–6920、7478–7527；`session-execution.test.ts` 139–270、462–584；`session-runner-retry.test.ts` 45–137，均位于 [`packages/core/test`](https://github.com/anomalyco/opencode/tree/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/test) |
-| 补充版本测试 | [`session-run-coordinator.test.ts`](https://github.com/anomalyco/opencode/blob/01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd/packages/core/test/session-run-coordinator.test.ts) 9–63、161–224、283–341、529–663、690–710；[`session-step.test.ts`](https://github.com/anomalyco/opencode/blob/01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd/packages/core/test/session-step.test.ts) 345–440、500–635 |
+| 文件或文档 | 阅读范围 | 证据类型 | 事实 |
+| --- | --- | --- | --- |
+| [`README.md`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/README.md)、[`LICENSE`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/LICENSE) | 仓库身份与许可证部分 | 文档事实 | 仓库身份与许可证 |
+| [`packages/ai/src/text.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/src/text.ts) | 219–410 | 源码事实 | 通用 Loop 输入、流式 Step、工具执行、继续与停止 |
+| [`packages/ai/src/loop.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/src/loop.ts) | 20–98、156–258 | 源码事实 | 待处理调用、下一请求消息、Usage 汇总与收集结果 |
+| [`packages/ai/src/tool-runtime.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/src/tool-runtime.ts) | 1–113 | 源码事实 | 工具查找、参数和结果校验、错误结果、并发与结果顺序 |
+| [`packages/ai/test/loop.test.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/ai/test/loop.test.ts) | 38–222、225–367 | 源码事实 | 消息回送、错误、停止和输出上限测试 |
+| [`packages/core/src/session/runner/index.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/index.ts) | 12–63 | 源码事实 | drain 契约、Position、DrainResult、RunError |
+| [`runner/llm.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/llm.ts) | 44–237、248–427、429–516 | 源码事实 | 持久化 Session 主 Loop、逻辑 Step、实际请求重试、恢复与清理 |
+| [`runner/step.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/step.ts) | 32–178、180–400、420–477 | 源码事实 | 单次模型请求、工具 fiber、错误、取消与工具结算 |
+| [`runner/publish-stream-event.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/publish-stream-event.ts) | 94–180、451–644 | 源码事实 | 流事件持久化、顺序、继续条件和重复事件防护 |
+| [`runner/retry.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/runner/retry.ts)、[`model-retry.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/model-retry.ts) | retry 15–76；model-retry 6–90 | 源码事实 | 重试决策、事件、退避和上限 |
+| [`session/execution.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/execution.ts)、[`session/run-coordinator.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/run-coordinator.ts) | execution 20–237；run-coordinator 7–72、77–207 | 源码事实 | Execution 生命周期、claim、串行执行、取消和空闲等待 |
+| Session Schema：[`session.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session.ts)、[`session-message.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session-message.ts)、[`session-inbox.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session-inbox.ts)、[`session-event.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/schema/src/session-event.ts) | session 19–63；session-message 136–254、300–338；session-inbox 11–22、48–102；session-event 244–264、333–405、484–610 | 源码事实 | Session、消息、输入和事件 Schema |
+| [`session/inbox.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/inbox.ts) | 66–78、493–561 | 源码事实 | Reach、Boundary 和输入提升规则 |
+| [`session/context.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/context.ts)、[`session/model-request.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/model-request.ts) | context 45–89、242–260；model-request 68–115、390–459 | 源码事实 | Loop 所需快照、模型请求、chunk timeout 和审批拒绝边界 |
+| [`session/session.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/session.ts)、[`session/prompt.ts`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/src/session/prompt.ts) | session 36–50、145–206、299–314；prompt 25–93 | 源码事实 | prompt、wake、resume、wait 和 interrupt |
+| 主要版本测试，均位于 [`packages/core/test`](https://github.com/anomalyco/opencode/tree/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/packages/core/test) | `session-runner.test.ts` 4433–4568、4844–4953、5686–5707、6330–6403、6845–6920、7478–7527；`session-execution.test.ts` 139–270、462–584；`session-runner-retry.test.ts` 45–137 | 源码事实 | Runner、Execution 和重试测试断言 |
+| 补充版本测试：[`session-run-coordinator.test.ts`](https://github.com/anomalyco/opencode/blob/01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd/packages/core/test/session-run-coordinator.test.ts)、[`session-step.test.ts`](https://github.com/anomalyco/opencode/blob/01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd/packages/core/test/session-step.test.ts) | run-coordinator 9–63、161–224、283–341、529–663、690–710；step 345–440、500–635 | 源码事实 | 补充版本中的协调与 Step 测试断言 |
 
 ## 两层 Loop 与职责边界
 

@@ -2,11 +2,12 @@
 
 ## 基本信息
 
+- source_id：deepseek-harness
 - 仓库：[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)
 - 许可证：MIT，见 [`LICENSE`](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/LICENSE#L1-L21)
 - commit SHA：`841f76d3c51966375ebed9b25512ebce4ac02079`
 - 调研日期：2026-12-04
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-agent-loop-requirements/00-research-plan.md)
+- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
 - 状态：已完成源码阅读，未运行构建或测试
 
 本地 `external/deepseek-harness` 的 HEAD 已核对为上述 commit，工作区无修改。`packages/core/agent-loop` 的包名为 `@deepseek-ai/dsh-agent-loop`，版本为 `0.2.3-alpha.3`（[`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/package.json#L1-L42)）。
@@ -21,17 +22,17 @@
 
 ## 实际阅读记录
 
-| 范围 | 文件与行范围 | 证据类型 |
-| --- | --- | --- |
-| 官方说明 | [`docs/architecture.zh.md` 55–144](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/architecture.zh.md#L55-L144)；[`agent-loop/README.md` 1–257](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/README.md#L1-L257) | 文档事实 |
-| Loop 全部实现 | `src/agent.ts` 1–726、`index.ts` 1–846、`assistant-stream.ts` 1–141、`inbox.ts` 1–318、`runtime-context.ts` 1–93、`constants.ts` 1–6，均位于 [`packages/core/agent-loop/`](https://github.com/deepseek-ai/deepseek-harness/tree/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop) | 源码事实 |
-| Agent 直接类型与生命周期 | `core/agent/src/types.ts` 1–123、`runtime-types.ts` 1–432、`index.ts` 1–225 | 源码事实 |
-| Session 直接类型与恢复 | `core/session/src/types.ts` 200–439、`repair.ts` 1–212 | 源码事实 |
-| Tools 直接交界 | `core/tools/src/step.ts` 1–47、`registry.ts` 1–111、`batch.ts` 1–285、`contracts.ts` 340–434 | 源码事实 |
-| LLM 直接交界 | `packages/llm/llm/src/types.ts` 140–219、450–608，`call-config.ts` 1–95，`index.ts` 130–199、940–1029、1155–1217 | 源码事实 |
-| 主流程与请求测试 | `tests/mock-adapter.ts` 1–140；`loop.spec.ts` 79–293、456–530、1226–1577、1658–1722、1854–1901；`request-error.spec.ts` 1–149 | 源码事实 |
-| 取消与工具测试 | `cancel.spec.ts` 168–227、607–712、749–829、1077–1126；`tool-calls.spec.ts` 124–168、240–412、510–684、685–803、861–934 | 源码事实 |
-| 其他针对测试 | `properties.spec.ts` 1–197、`model.spec.ts` 1–102、`resume.spec.ts` 520–584、`resource-lifecycle.spec.ts` 1–178、`shutdown-drain.spec.ts` 1–72 | 源码事实 |
+| 文件或文档 | 阅读范围 | 证据类型 | 事实 |
+| --- | --- | --- | --- |
+| [`docs/architecture.zh.md`](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/docs/architecture.zh.md#L55-L144)；[`agent-loop/README.md`](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/README.md#L1-L257) | 官方说明；分别为 55–144、1–257 | 文档事实 | 架构文档和 Loop 包说明中的职责与使用约束 |
+| [`packages/core/agent-loop/`](https://github.com/deepseek-ai/deepseek-harness/tree/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop) 下的 `src/agent.ts`、`index.ts`、`assistant-stream.ts`、`inbox.ts`、`runtime-context.ts`、`constants.ts` | Loop 全部实现；依次为 1–726、1–846、1–141、1–318、1–93、1–6 | 源码事实 | Loop 主流程、事件流、输入队列和运行上下文 |
+| `core/agent/src/types.ts`、`runtime-types.ts`、`index.ts` | Agent 直接类型与生命周期；1–123、1–432、1–225 | 源码事实 | Agent 类型和生命周期 |
+| `core/session/src/types.ts`、`repair.ts` | Session 直接类型与恢复；200–439、1–212 | 源码事实 | Session 类型与恢复修复 |
+| `core/tools/src/step.ts`、`registry.ts`、`batch.ts`、`contracts.ts` | Tools 直接交界；1–47、1–111、1–285、340–434 | 源码事实 | Tools 调用、注册、批次与契约 |
+| `packages/llm/llm/src/types.ts`、`call-config.ts`、`index.ts` | LLM 直接交界；types 140–219、450–608，call-config 1–95，index 130–199、940–1029、1155–1217 | 源码事实 | LLM 请求、配置与流交界 |
+| `tests/mock-adapter.ts`、`loop.spec.ts`、`request-error.spec.ts` | 主流程与请求测试；mock-adapter 1–140，loop 79–293、456–530、1226–1577、1658–1722、1854–1901，request-error 1–149 | 源码事实 | 主流程、请求错误及其测试断言 |
+| `cancel.spec.ts`、`tool-calls.spec.ts` | 取消与工具测试；cancel 168–227、607–712、749–829、1077–1126，tool-calls 124–168、240–412、510–684、685–803、861–934 | 源码事实 | 取消与工具行为测试断言 |
+| `properties.spec.ts`、`model.spec.ts`、`resume.spec.ts`、`resource-lifecycle.spec.ts`、`shutdown-drain.spec.ts` | 其他针对测试；依次为 1–197、1–102、520–584、1–178、1–72 | 源码事实 | 属性、模型、恢复和资源清理测试断言 |
 
 测试文件均位于 [`packages/core/agent-loop/tests/`](https://github.com/deepseek-ai/deepseek-harness/tree/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/tests)。下文提到测试时指固定源码中的断言，不表示本次执行了测试。
 
