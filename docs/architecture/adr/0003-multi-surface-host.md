@@ -1,4 +1,4 @@
-# ADR-0003：通过 AgentHost 支持多种接入端
+# ADR-0003：通过 AgentRuntime 支持多种接入端
 
 - 状态：Accepted
 - 日期：2026-12-02
@@ -11,7 +11,7 @@
 
 ## 决策
 
-在 `agent-runtime` 中提供前端无关的 `AgentHost` 外观。概念上的职责包括：
+在 `agent-runtime` 中提供前端无关的 `AgentRuntime` 外观。概念上的职责包括：
 
 - 提交和取消任务；
 - 查询运行状态；
@@ -19,9 +19,15 @@
 - 提交工具审批和用户补充输入；
 - 管理运行实例生命周期。
 
-CLI 在进程内调用 Host。Web 和手机端默认通过未来的 `agent-server` 与版本化外部协议访问 Host。桌面端可以复用服务端协议，只有明确的本地需求才考虑嵌入 Rust。
+CLI 在进程内调用 Runtime。Web 和手机端默认通过未来的 `agent-server` 与版本化外部协议访问 Runtime。桌面端可以复用服务端协议，只有明确的本地需求才考虑嵌入 Rust。
 
 CLI、Server 和未来的其他应用入口都是 Composition Root。
+
+## 命名说明
+
+2026-12-10 将原 `AgentHost` 统一更名为 `AgentRuntime`。新名称与 `agent-runtime` Crate 和 Agent Runtime 专题一致，直接表达完整 Agent 运行能力，避免 Host 被理解为插件宿主、容器宿主或网络主机。
+
+这里的 Runtime 指应用层的运行协调和生命周期管理，不是语言运行时、Tokio 等异步运行时或部署平台。此次更名不改变职责、依赖方向和接入边界。
 
 ## 核心约束
 
@@ -48,15 +54,15 @@ Web 和手机端依据公开协议接入，不依赖 Rust 内部 Crate。当前�
 
 ## 影响
 
-CLI 是 Host 的第一种接入方式，也是验证核心是否前端无关的测试消费者。新增 Web 接入时，理想情况是 Core、Model、Tools、Session、Context 和 Loop 不需要修改。
+CLI 是 Runtime 的第一种接入方式，也是验证核心是否前端无关的测试消费者。新增 Web 接入时，理想情况是 Core、Model、Tools、Session、Context 和 Loop 不需要修改。
 
-Host 的公共签名尚未定稿。它需要与 Session、Loop 的专题一起设计，避免把传输细节或过多内部状态暴露给接入端。
+Runtime 的公共签名尚未定稿。它需要与 Session、Loop 的专题一起设计，避免把传输细节或过多内部状态暴露给接入端。
 
 初期不同时实现 SSE 和 WebSocket，不引入 FFI，也不为每种客户端建立独立业务层。
 
 ## 重新审视的条件
 
 - 出现必须在设备本地运行模型的明确需求；
-- 单一 Host 无法表达不同接入端共有的大部分用例；
+- 单一 Runtime 无法表达不同接入端共有的大部分用例；
 - Runtime 开始承担过多的应用编排，确有独立应用服务层的必要；
 - 多用户、多租户或水平扩展要求改变运行状态边界。

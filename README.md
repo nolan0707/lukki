@@ -59,7 +59,7 @@ agent-cli
 | `agent-session` | 会话记录、历史投影、查询和存储边界 |
 | `agent-context` | 将会话历史、指令、工具信息和模型约束处理成模型上下文 |
 | `agent-loop` | 协调模型、上下文、工具和会话，负责 Turn/Step、停止、重试与取消 |
-| `agent-runtime` | 提供前端无关的 `AgentHost`，处理命令、运行事件、审批和生命周期 |
+| `agent-runtime` | 提供前端无关的 `AgentRuntime`，处理命令、运行事件、审批和生命周期 |
 | `agent-cli` | CLI 接入端和 Composition Root，选择并组装具体实现 |
 
 这些名称和边界是初始架构决策，不代表接口已经定稿。`ModelService`、`ContextService`、`AgentLoop`、`SessionService` 等公共契约要在对应专题完成设计后实现。
@@ -85,12 +85,12 @@ CLI ─────────────────────────�
 Web / Desktop / Mobile ──> 外部协议 ──> agent-server
                                │             │
                                ▼             ▼
-                         agent-runtime::AgentHost
+                         agent-runtime::AgentRuntime
 ```
 
-`agent-server` 是未来的接入 Crate，目前尚未创建。Web 和手机端默认通过版本化协议访问服务端；CLI 在进程内调用 `AgentHost`。内部领域类型不直接作为外部协议，避免内部重构破坏客户端兼容性。
+`agent-server` 是未来的接入 Crate，目前尚未创建。Web 和手机端默认通过版本化协议访问服务端；CLI 在进程内调用 `AgentRuntime`。内部领域类型不直接作为外部协议，避免内部重构破坏客户端兼容性。
 
-核心能力不得读取 stdin、打印 stdout、弹出终端审批或调用 `process::exit()`。用户审批和补充输入通过 Host 命令与事件表达。
+核心能力不得读取 stdin、打印 stdout、弹出终端审批或调用 `process::exit()`。用户审批和补充输入通过 Runtime 命令与事件表达。
 
 ## 仓库布局
 

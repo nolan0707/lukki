@@ -1,6 +1,6 @@
 //! Frontend-neutral application facade for agent runs.
 //!
-//! `AgentHost` will be introduced here after its command, event, approval, and
+//! `AgentRuntime` will be introduced here after its command, event, approval, and
 //! cancellation semantics have been designed. This crate contains no CLI,
 //! HTTP, terminal, or platform-specific interaction.
 

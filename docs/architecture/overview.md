@@ -73,13 +73,13 @@ Loop 可以使用 Context 构建模型输入，使用 Session 读取和记录事
 
 ### Runtime
 
-`agent-runtime` 提供前端无关的 `AgentHost`。它是调用方与 Agent 能力之间的应用外观，负责运行实例、命令、事件、审批和生命周期。
+`agent-runtime` 提供前端无关的 `AgentRuntime`。它是调用方与 Agent 能力之间的应用外观，负责运行实例、命令、事件、审批和生命周期。
 
-Runtime 不实现 Loop 算法，也不包含 CLI、HTTP 或平台专用交互。`AgentHost` 的正式接口需要经过专题设计，目前只有职责约定。
+Runtime 不实现 Loop 算法，也不包含 CLI、HTTP 或平台专用交互。`AgentRuntime` 的正式接口需要经过专题设计，目前只有职责约定。这里的 Runtime 指应用层运行协调，不是语言运行时或 Tokio 等异步运行时。
 
 ### CLI 与未来的 Server
 
-CLI 和未来的 Server 都是 Composition Root。它们选择 Provider、组装服务、启动 Runtime，并把外部输入转换成 Host 命令。
+CLI 和未来的 Server 都是 Composition Root。它们选择 Provider、组装服务、启动 Runtime，并把外部输入转换成 Runtime 命令。
 
 可复用业务逻辑不能留在接入 Crate 中，否则另一个接入端将无法复用。
 
@@ -120,14 +120,14 @@ CLI 和未来的 Server 都是 Composition Root。它们选择 Provider、组装
 ## 多接入端
 
 ```text
-CLI ───────────────> AgentHost
+CLI ───────────────> AgentRuntime
 
 Web ────────┐
-Desktop ────┼──> 外部协议 ──> agent-server ──> AgentHost
+Desktop ────┼──> 外部协议 ──> agent-server ──> AgentRuntime
 Mobile ─────┘
 ```
 
-核心层不能包含 stdin、stdout、终端确认或 `process::exit()`。审批和用户补充输入由 Host 命令与事件表达。
+核心层不能包含 stdin、stdout、终端确认或 `process::exit()`。审批和用户补充输入由 Runtime 命令与事件表达。
 
 外部协议与内部类型分开演进。Server 负责 DTO 转换、协议版本、认证授权和连接管理。Web 与手机端不依赖 Rust 内部 Crate。
 
