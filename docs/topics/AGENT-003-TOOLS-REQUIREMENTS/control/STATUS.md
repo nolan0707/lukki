@@ -1,11 +1,11 @@
 # AGENT-003-TOOLS-REQUIREMENTS 研究状态
 
 - 规范版本：1
-- 阶段：调研审查
-- 状态版本：3
-- 计划哈希：7dcdd424f78c2198bbd768575ec8e567c93612a89027c82609edfd92dad6426d
-- 调研哈希：8ce0c8bf260928241947a436ab9862ab084c2a809284d745407521fc5109c6af
+- 阶段：调研中
+- 状态版本：4
+- 计划哈希：c95fe6738d59f9a1a12938b669fff3ab339de71425410d1c55a80b2a1329261d
+- 调研哈希：c8644181212cee14478389f552cb96537c186b7ad765b2428ef27c98e6e3c2c7
 - 最近结果：accepted
 - 诊断摘要：无
 - 投影过期：否
-- 允许的下一步：confirm-research、return-for-evidence、pause、check
+- 允许的下一步：confirm-plan、pause、check

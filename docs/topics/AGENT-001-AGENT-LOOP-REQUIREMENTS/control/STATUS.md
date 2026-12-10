@@ -1,11 +1,11 @@
 # AGENT-001-AGENT-LOOP-REQUIREMENTS 研究状态
 
 - 规范版本：1
-- 阶段：调研审查
-- 状态版本：3
-- 计划哈希：2662a431f12107392b55b0e52be902eaa0dbc3bb697777947ee3d6b140088dc7
-- 调研哈希：c008e93d9673ef2ef5ec459e164d0c31ad8c5ca965188f6214e9763a9210eaec
+- 阶段：调研中
+- 状态版本：4
+- 计划哈希：4a42db83146e7f88ce2deec4fa0e5c9f8be0cfa5c41d0fed3e7ea3c164e6fb67
+- 调研哈希：394b780950c770fe3046e6150ff11da40a57a2dbf99cc2c391b76f16d85c8430
 - 最近结果：accepted
 - 诊断摘要：无
 - 投影过期：否
-- 允许的下一步：confirm-research、return-for-evidence、pause、check
+- 允许的下一步：confirm-plan、pause、check

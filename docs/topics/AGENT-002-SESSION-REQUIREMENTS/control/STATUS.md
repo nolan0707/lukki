@@ -1,11 +1,11 @@
 # AGENT-002-SESSION-REQUIREMENTS 研究状态
 
 - 规范版本：1
-- 阶段：调研审查
-- 状态版本：3
-- 计划哈希：aa118262b40c89a963403f48fd51039203dd71d85d3de0bd6a01113b7fe6f370
-- 调研哈希：a53a13a20f7e1a29072a166ec56869f22d440869f012d04ee71986133fe8179a
+- 阶段：调研中
+- 状态版本：4
+- 计划哈希：91a2a4a9aca6d5abddbd6d684cf5f4a061256bc4d930564ec3fc96ef5fbf4d57
+- 调研哈希：b6feac1563b89b5b79e55b1b1a330984f7cdb23d8c883c9bd8010224b8395d9c
 - 最近结果：accepted
 - 诊断摘要：无
 - 投影过期：否
-- 允许的下一步：confirm-research、return-for-evidence、pause、check
+- 允许的下一步：confirm-plan、pause、check
