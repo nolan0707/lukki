@@ -6,6 +6,7 @@
 
 AGENT-001、AGENT-002、AGENT-003、AGENT-004 和 AGENT-005 均已通过各自进入设计的确认关卡，当前全部为 `方案中`，`revision` 分别为 7、7、7、4、4。本轮以五个专题已经确认的调研成果为输入，不追加效果评价补证，也不扩大来源、资料类别或研究问题。
 
+通用研究工作流已调整为“研究对象与证据边界→共用领域模型→问题域／解决方案域→两域评价→追踪与审查”。八类问题分别覆盖研究对象与调用方、共用模型、场景与失效、承诺与需求、本质抽象与 I/C、候选机制、集成验证与诊断、两域评价。该调整只细化研究内容和语义审查，规范版本保持 1，不改变阶段、确认关卡、允许动作或迁移条件；已有专题不自动迁移。
 已形成 [Agent 统一领域模型与组件协作设计](architecture/agent-system-design.md)，以及 [Loop](topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/02-design.md)、[Session](topics/AGENT-002-SESSION-REQUIREMENTS/02-design.md)、[Tools](topics/AGENT-003-TOOLS-REQUIREMENTS/02-design.md)、[Context](topics/AGENT-004-CONTEXT-REQUIREMENTS/02-design.md) 和 [Runtime](topics/AGENT-005-RUNTIME-REQUIREMENTS/02-design.md) 五份组件候选设计。六份文档均尚未获得用户设计确认，文中的 Rust 风格接口不是已经存在的公共 API，也不授权编写实现或验证代码。
 
 共同设计统一了 Session、运行实例、Command、Run、RunExecution、Turn、Step、ModelAttempt、ToolCall、ToolAttempt、Interaction、WaitingPoint 和 ContextRevision 的身份、所有者及生命周期。Run 可以跨实例恢复；恢复、续跑和移交保留 RunId，新增 RunExecutionId 和当前实例世代。Run 终态固定为 Completed、Failed、Cancelled、Limited，Suspended 是可续跑或移交的非终态。工具未知结果通过 OutcomeKnowledge 和 EffectKnowledge 表达，不作为第四种 ToolCall 逻辑结果。
@@ -74,6 +75,8 @@ AGENT-001、AGENT-002、AGENT-003 的已确认调研没有正式 E/M 表，因�
 - 2026-12-11 用户明确确认 AGENT-005 当前调研并同意进入设计，`confirm-research` 接受并进入 `方案中`、`revision = 4`。确认的调研哈希为 `134cc888b1263e52cdce7c2c276e7a6899e365dd2a4fb03c7b43669e726bc889`；尚未创建设计文档或编写验证代码。
 - 2026-12-11 AGENT-001、AGENT-002、AGENT-003、AGENT-004 分别完成当前计划修订确认、调研确认和进入设计的受控迁移；AGENT-005 已在上一轮进入设计。五个组件的设计分析由用户授权的只读子代理完成，主流程形成统一领域模型、跨组件不变量、六条端到端流程和五份服务契约候选设计。所有设计仍待用户审查，未进入方案确认、验证或实现。
 - 2026-12-11 按用户对“方案阶段可以启动子代理”的明确要求，修正研究工具只放行 `调研中` 的过窄限制，同步项目 Skill、工具设计和回归测试。`方案中` 只允许设计子代理，仍禁止借此补充新取证；其他阶段不开放子代理。
+- 2026-12-11 将“共用领域模型＋问题域＋解决方案域＋两域评价”沉淀为通用研究工作流。研究计划使用八类问题和回答充分标准；调研正文以共用模型统一概念、身份、操作和结果语义，问题域推导 F/N，解决方案域组织 I/C 和候选机制，评价分别判断问题是否解决与方案质量。同步修订 00—04 模板、案例规范、Topic 索引说明、协作规则、项目 Skill 和工具语义评价规划；保留七列需求表、独立 C 编号、六类评价复盘及全部确认关卡，不新增确定性关键词规则或模型调用，不自动迁移历史专题。
+- 2026-12-11 完成上述通用工作流的系统评审修订。明确研究内容和人工语义审查细化不等于控制器机读迁移条件变化，规范版本保持 1；设计阶段需要改变已审查概念、承诺或暴露新场景时，受控 Topic 通过既有 `return-for-evidence` 路径回到 `调研中`；每项 F/N 至少关联一个 P，I 只能作为已有承诺的附加保护依据。案例先记录来源概念及其语义，已有候选共用模型时才记录映射，综合阶段统一建立或修订模型。项目 Skill 补齐两域评价、来源覆盖和范围边界审查；未来语义检查把输入不足统一归入“检查失败”；明确非目标单独作为范围边界，不混入未决问题、已知限制或后续工作。未改写 AGENT-006 或历史专题正文。
 
 ## 验证状态
 
@@ -177,6 +180,9 @@ AGENT-002 的实际宿主验收已完成初始接入部分：项目 Skill 由当
 
 同一轮工具变更重新通过 `cargo fmt --all -- --check`、`cargo check --workspace --all-targets --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings` 和 `cargo test --workspace --locked`。`research-workflow` 共 47 项测试通过，其中 Host 集成测试包含方案阶段设计子代理放行；八个 Agent Crate 仍无行为测试。这些结果只证明工具实现和文档检查，不证明任何 Agent 功能有效。本轮未运行真实模型、第三方项目或付费评测，未产生 API 费用，未编写 Agent 实现或验证代码，也未提交或推送 Git。
 
+2026-12-11 完成共用模型与两域研究工作流修订检查。AGENT-006 的完整 `check` 无诊断，实际读取的工作流哈希为 `61349c7bcb8057c5ae12e799ba5a78afd19ff4a665fd65a2627748fcfce51714`；该结果只代表现有确定性规则通过，不代替八类问题和两域语义审查。`status` 仍报告 `PROJECTION_STALE`，`verify` 仍报告 `PROJECTION_STALE` 和 `INPUT_CHANGED`，当前调研哈希保持为 `a4c5e450451a7b11feffb006dc112778f2e5b75579042711a27c5af5d3b165f9`；未执行 `project` 或任何阶段迁移。协作说明、工作流、研究规范、案例模板、Topic 索引说明、三份工具规则文档和五份 Topic 模板共 13 份文档均通过 Obsidian CLI 精确读取且与磁盘一致，本状态文档另行读取核对；项目 Skill 通过文件读取复核。`git diff --check` 通过，中文最终稿已按 `humanizer-zh` 规则复核。本轮未修改 Rust，未重复运行 Cargo 测试，未运行第三方项目或真实模型，未产生 API 费用，未改写 AGENT-006 或历史专题正文，也未提交或推送 Git。
+
+2026-12-11 完成通用工作流系统评审后的七项修订检查。AGENT-006 的完整 `check` 无诊断，实际读取的当前工作流哈希为 `7633c9619b4c7772478b5426bb503e14cad088a5580e926f4970f5a1c0ee20ff`；该结果不代替语义审查。`status` 仍报告 `PROJECTION_STALE`，`verify` 仍报告 `PROJECTION_STALE` 和 `INPUT_CHANGED`，当前调研哈希保持为 `a4c5e450451a7b11feffb006dc112778f2e5b75579042711a27c5af5d3b165f9`；未执行 `project`、`confirm-research` 或其他阶段迁移。修订文档和本状态文档通过 Obsidian CLI 精确读取且与磁盘一致，项目 Skill 通过文件读取复核；`git diff --check` 通过，中文最终稿已按 `humanizer-zh` 规则复核。本轮未修改 Rust，未运行 Cargo 测试、第三方项目或真实模型，未产生 API 费用，未改写 AGENT-006 或历史专题正文，也未提交或推送 Git。
 工程检查证明工具实现可以构建并通过上述测试，不证明任何 Agent 功能有效。八个 Agent Crate 仍为骨架，当前未启用 CI。
 
 ## 工具与限制
@@ -202,7 +208,7 @@ AGENT-002 的实际宿主验收已完成初始接入部分：项目 Skill 由当
 
 ## 待决问题
 
-- 研究输出语义评价如何转化为可复核、低误报且成本合理的 LLM 检查。已登记[待工作项](tooling/research-workflow/rule-catalog.md#九待工作项研究输出语义评价标准)和[评价框架](tooling/research-workflow/research-output-evaluation.md)，当前未批准实现、模型调用或工作流变更。
+- 研究输出语义评价如何转化为可复核、低误报且成本合理的 LLM 检查。已登记[待工作项](tooling/research-workflow/rule-catalog.md#九待工作项研究输出语义评价标准)和[评价框架](tooling/research-workflow/research-output-evaluation.md)，补充八类问题回答、共用模型一致性和两域评价标准；当前未批准实现或模型调用，通用工作流修订不等于授权自动语义检查。
 - AGENT-001、AGENT-002、AGENT-003 的设计新增 E/M 归属，以及如何与后续补充的调研评价口径建立映射。
 - RunExecution、Turn 和显式续跑的精确关系，以及 follow-up 合并策略；逻辑 Run 跨实例恢复不能由旧执行继续结算。
 - ProviderNeutralRequest 的最小消息、工具、媒体和模型设置词汇，流式响应的能力矩阵，以及 Provider 私有能力的显式降级边界。
