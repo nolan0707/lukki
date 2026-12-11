@@ -391,13 +391,14 @@ fn check_agent(root: &Path, input: &HookInput) -> Result<(), String> {
         })?;
     let state = read_state(root, topic).map_err(|error| error.message)?;
     ensure_state_compatible(root, &state)?;
-    if state.phase != Phase::Researching {
-        return Err(format!(
-            "{topic} 当前为 {}，不能启动研究子代理",
+    match state.phase {
+        Phase::Researching => require_valid_plan(root, &state),
+        Phase::Designing => Ok(()),
+        _ => Err(format!(
+            "{topic} 当前为 {}，不能启动研究或设计子代理",
             state.phase
-        ));
+        )),
     }
-    require_valid_plan(root, &state)
 }
 
 fn check_bash(root: &Path, command: &str) -> Result<(), String> {

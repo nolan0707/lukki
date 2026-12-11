@@ -139,7 +139,7 @@ fn pending_topic_allows_only_planning_and_blocks_unconfirmed_research() {
             "Agent",
             json!({"prompt": "Research-Topic: TEST-001\n研究循环"})
         ))
-        .contains("不能启动研究子代理")
+        .contains("不能启动研究或设计子代理")
     );
     assert!(
         denied(pre(
@@ -284,6 +284,14 @@ fn researching_requires_current_plan_and_design_requires_research_confirmation()
         },
     );
     assert_eq!(accepted.result, "accepted", "{accepted:?}");
+    assert!(
+        pre(
+            &fixture,
+            "Agent",
+            json!({"prompt": "Research-Topic: TEST-001\n设计服务契约", "description": "设计", "subagent_type": "Plan"})
+        )
+        .is_none()
+    );
     assert!(
         pre(
             &fixture,
