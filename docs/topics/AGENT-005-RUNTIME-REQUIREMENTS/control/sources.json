@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "topic": "AGENT-005-RUNTIME-REQUIREMENTS",
+  "sources": [
+    {
+      "source_id": "deepseek-harness",
+      "case_path": "../../research/implementations/deepseek-harness/agent-runtime.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+      "tree_paths": ["packages/core/agent/", "packages/core/agent-loop/", "packages/interaction/user-approval/", "packages/interaction/user-questions/", "packages/bundle/base/", "packages/bundle/sdk-minimal/", "apps/cli/src/", "docs/", "docs/subsystems/", "vendor/cordis/src/", "BENCHMARK.md", "LICENSE"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": "固定版本路径用于还原 Agent 运行外观、Loop/Session/Context/Tools/Model 组合、持久 inbox、实时事件、审批与补充输入、取消恢复及资源清理；只作 Runtime 交界定向选读，不继承相邻专题覆盖。",
+      "candidates": [
+        {"locator": "packages/core/agent/src/{index,runtime-types,types,dispatch,projection,archive-admission,consumed-work}.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "逐文件全文；公开 Agent/Registry/Factory/Handle、命令事件、turn 投影和输入结果分类。"},
+        {"locator": "packages/core/agent/README.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；创建恢复、所有权、取消和 whenIdle 公开约定。"},
+        {"locator": "packages/core/agent-loop/src/{index,agent,inbox}.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "index.ts 1—847、agent.ts 1—727、inbox.ts 1—319 行全文；创建恢复、单驱动、turn/step、持久 inbox 和 teardown。"},
+        {"locator": "packages/core/agent-loop/README.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；默认 Loop、恢复限制、无内置轮次预算及根关闭最终 turn/end 持久化限制。"},
+        {"locator": "packages/core/agent-loop/tests/{resource-lifecycle,shutdown-drain,input-lifecycle}.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "三份返回全文，均为未执行的测试静态预期；资源清理、两种卸载顺序 drain 和输入生命周期。"},
+        {"locator": "packages/core/agent-loop/tests/cancel.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "从开头定向读至约 1008 行，未读完全文、未执行；取消窗口、keepInbox、turn/step 平衡和工具未派发结果。"},
+        {"locator": "packages/core/agent-loop/tests/resume.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "从开头定向读至约 950 行，未读完全文、未执行；写所有权、interrupted closers、claim 恢复和不明工具结果。"},
+        {"locator": "packages/core/agent-loop/tests/scope-lifecycle.spec.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "从开头定向读至约 880 行，未读完全文、未执行；创建公告、回滚、同 ID 碰撞和共同所有权。"},
+        {"locator": "packages/interaction/user-approval/src/index.ts、docs/subsystems/approval.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "源码与文档返回全文；ApprovalRequestId、ToolCallId 关联、失败关闭、取消竞争和迟到决定。"},
+        {"locator": "packages/interaction/user-questions/src/index.ts、docs/subsystems/user-questions.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "源码与文档返回全文；live root、continued 回复、重复排队、超时和迟到输入。"},
+        {"locator": "packages/bundle/base/{src/index.ts,cordis.patch.yml}、packages/bundle/sdk-minimal/{src/index.ts,cordis.patch.yml}", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；两套独立组合树和服务可用性驱动激活，不展开 Provider 配置全集。"},
+        {"locator": "apps/cli/src/{process-shutdown,profile-boot}.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；组合根、5000ms 优雅关闭期限、错误聚合和强制退出。"},
+        {"locator": "apps/cli/src/bin.ts 及相邻入口输出", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "只读入口前 81 行及输出中相邻关闭、启动前缀；不覆盖 CLI 协议。"},
+        {"locator": "docs/subsystems/core.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "1—450 行，后续生成 API 区块未继续；无独立 Run 句柄、MessageId 和 whenIdle 边界。"},
+        {"locator": "docs/agent-lifecycle.zh.md、docs/cordis-primer.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；持久事实与实时事件、inject/effect 和 emit/serial/waterfall 语义。"},
+        {"locator": "docs/event-producer-consumer.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "1—155 行；事件 mode、生产者和消费者矩阵，不包含全部应用监听者。"},
+        {"locator": "docs/subsystems/session-telemetry.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；独立 telemetry 的非阻塞入队、丢失重复、去重和关闭限制。"},
+        {"locator": "docs/subsystems/boot.zh.md", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "1—130 行；只采用组合根背景，后续生成 API 未读。"},
+        {"locator": "BENCHMARK.md、LICENSE", "disposition": "adopted", "reading_ref": "../../research/implementations/deepseek-harness/agent-runtime.md#实际阅读记录", "reason": "返回全文；前者证明已读资料没有 Runtime 专用评价方案或结果，后者确认 MIT License。"},
+        {"locator": "vendor/cordis/src/{fiber,events,context}.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定树中定位到路径，但本地 partial clone 缺少 blob，禁止 lazy fetch 后仍无法读取；保留 Cordis 内部算法缺口。"},
+        {"locator": "英文配对 README 和英文子系统文档", "disposition": "excluded", "reading_ref": null, "reason": "中文页面已提供直接证据，未核对全部翻译同步状态，不计作独立覆盖。"},
+        {"locator": "完整 Provider adapter、Tools、Session、Context 内部算法", "disposition": "excluded", "reading_ref": null, "reason": "只保留解释 Runtime 组合和调用交界所需入口，完整算法属于相邻专题。"},
+        {"locator": "完整 CLI/HTTP/SDK 外部协议、Web 产品和分布式部署", "disposition": "excluded", "reading_ref": null, "reason": "属于计划非目标；只保留组合根和进程关闭边界。"},
+        {"locator": "既有 DeepSeek Harness Loop、Session、Context、Tools 案例", "disposition": "excluded", "reading_ref": null, "reason": "只用于定位，不继承覆盖或 Runtime 行为结论。"}
+      ],
+      "gaps": [
+        {"evidence": "未执行第三方构建、测试、受控运行、真实模型、取消、恢复、慢消费者、并发、公平性、背压或容量验证；所有测试内容仅为静态预期。", "questions": ["问题2：调度公平性与背压", "问题3：事件和慢消费者", "问题4：取消恢复与清理", "问题7：非功能需求", "问题8：效果评价"], "required_condition": "另行确认受控运行环境、命令、样本、费用和清理范围，并保存原始输出；当前不能给出运行时保证。"},
+        {"evidence": "BENCHMARK.md 和已读资料没有 Runtime 专用对照基线、样本规模、指标计算、阈值、统计方法或下游任务结果。", "questions": ["问题8：组合调度效果评价"], "required_condition": "需要单独确认评价设计、对照对象、负载样本和运行成本；当前只记录来源测量点与候选指标。"},
+        {"evidence": "本地 partial clone 缺少 vendor/cordis/src/fiber.ts、events.ts、context.ts 的 blob；一次固定树搜索触发 lazy fetch 并因网络失败，未形成搜索证据，后续禁止 lazy fetch 后仍无法读取。", "questions": ["问题2：Cordis 组合和调度内部", "问题3：事件分发内部", "问题4：dispose 内部算法"], "required_condition": "取得同一固定 SHA 的本地完整 blob 或经确认的官方固定版本资料后补读；当前仅采用 AgentLoop/CLI 源码和 Cordis primer 文档事实。"},
+        {"evidence": "cancel.spec.ts、resume.spec.ts、scope-lifecycle.spec.ts 只定向读取前缀范围，agent-loop 包内其他测试未系统补读；core、事件矩阵、boot 文档也只读指定前缀。", "questions": ["来源覆盖边界", "问题3：命令事件语义", "问题4：生命周期"], "required_condition": "只有补读相应文件和行段后才能扩大覆盖声明；当前不得写成包内测试或文档全文覆盖。"},
+        {"evidence": "官方 agent-loop README 保留根 Context 关闭时最终 turn/end 可能只在内存的限制；CLI 5000ms、关闭失败或第二次 interrupt 会强制退出。", "questions": ["问题4：关闭和持久化一致性", "问题6：关闭失效后果", "问题7：清理质量目标"], "required_condition": "需要按挂载顺序、活动状态和强制退出窗口做受控关闭及恢复验证；shutdown-drain 静态预期不能消除这些限制。"},
+        {"evidence": "公开 Agent/Registry/Loop 契约未见独立 Run 标识或逐提交 Run 句柄，MessageId、turn/step 和 whenIdle 不能直接替代 Run 关联。", "questions": ["问题1：Run 与 Session 基数", "问题3：命令终态关联", "问题7：运行外观需求"], "required_condition": "专题综合需从问题和其他来源判断是否需要额外 Run 模型；本案例不预先设计接口。"},
+        {"evidence": "完整 Provider、Tools、Session、Context 内部算法和 CLI/HTTP 外部协议未展开，其他版本与英文翻译同步状态未核对。", "questions": ["来源覆盖边界", "问题1：能力交界", "问题2：Provider 注入"], "required_condition": "只有研究问题无法由当前 Runtime 交界证据回答时才登记范围影响并确认补充；当前不外推相邻能力或外部协议行为。"}
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "claude-code",
+      "case_path": "../../research/implementations/claude-code/agent-runtime.md",
+      "coverage": "official_catalog",
+      "material_types": ["official_document", "official_article"],
+      "commit": null,
+      "tree_paths": [],
+      "catalog_url": "https://code.claude.com/docs/llms.txt",
+      "catalog_read_at": "2026-12-10",
+      "selection_reason": "完整筛查动态官方英文目录后，定向核对公开运行入口、输入排队与合并、事件关联、中断与结果、后台任务、审批、Session 恢复、可观察性和评价线索；公开产品或 SDK 行为不证明私有实现。",
+      "candidates": [
+        {"locator": "https://code.claude.com/docs/llms.txt", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#官方目录筛查和候选处置", "reason": "完整读取 446 行英文目录及多语言索引，共 223 个英文页面；非英文目录未核对翻译同步状态"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/overview.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文；SDK 进程形态和公开能力边界"},
+        {"locator": "https://code.claude.com/docs/en/headless.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文；非交互运行、后台等待、结果、SIGTERM 和恢复"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文，只采用 Runtime 与 Loop 的消息和结果交界"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文；持续输入、消息合并、response 和 interrupt"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/sessions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文；continue、resume、fork、Session ID 和恢复边界"},
+        {"locator": "https://code.claude.com/docs/en/sessions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 resume、后台 Session attach、恢复内容和多写者反例"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/user-input.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文；canUseTool、AskUserQuestion、等待和 deferred tool"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/permissions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 11–78、144–170、271–360 行；权限裁决顺序和模式边界"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/streaming-output.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文；完整消息、原始流事件和截断时的局部顺序"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/typescript.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 Query、initialize/reinitialize、interrupt、priority、result、task、session state 和 close；未读全集"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/python.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取客户端、drain、中断、任务和错误类型；未读全集"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/configuration.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 141–258 行；streaming 配置变更和 limits 交界"},
+        {"locator": "https://code.claude.com/docs/en/hooks.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取提示准入、权限、defer、Stop/StopFailure、SessionEnd 和异步 hook；未读全集"},
+        {"locator": "https://code.claude.com/docs/en/interactive-mode.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 Esc、queued messages 和 background Bash"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/observability.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 SDK/CLI 遥测分工、local pipe、traces、flush 和导出失败"},
+        {"locator": "https://code.claude.com/docs/en/monitoring-usage.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 traces、metrics、events、关联字段和解释限制；未读全集"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取 25–76、218–226、296–326 行；结果累计、错误结果和崩溃计量缺口"},
+        {"locator": "https://code.claude.com/docs/en/plugins/plugin-evals.md", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "定向读取重复运行、基线、grader、结果字段和异常处理；通用评价方法，非 Runtime 专用实测"},
+        {"locator": "https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文正文；反馈、验证和评价经验，未复现示例或实验"},
+        {"locator": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", "disposition": "adopted", "reading_ref": "../../research/implementations/claude-code/agent-runtime.md#实际阅读记录", "reason": "全文正文；特定 web app 实验中的长时运行、交接和恢复陈述，未独立复现"},
+        {"locator": "quickstart、SDK quickstart、migration-guide、examples", "disposition": "excluded", "reading_ref": null, "reason": "入门和迁移材料不增加本次运行语义，未读正文"},
+        {"locator": "SDK troubleshooting、CLI reference、commands、env-vars、tools-reference、error reference", "disposition": "excluded", "reading_ref": null, "reason": "采用页面已给出直接契约；命令、参数和故障全集不属于本案例"},
+        {"locator": "how-claude-code-works、glossary、best-practices、common-workflows", "disposition": "excluded", "reading_ref": null, "reason": "概念和使用建议不替代直接运行契约；未复用旧案例覆盖"},
+        {"locator": "SDK session-storage、SDK file-checkpointing、CLI checkpointing", "disposition": "excluded", "reading_ref": null, "reason": "外部存储和文件回滚算法属于相邻 Session/Tools 范围"},
+        {"locator": "SDK custom-tools、MCP、tool-search、subagents、skills、plugins、todo-tracking、structured-outputs", "disposition": "excluded", "reading_ref": null, "reason": "只保留已读页面中的运行交界，不展开工具、子代理或输出算法"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/hooks.md", "disposition": "excluded", "reading_ref": null, "reason": "采用通用 hooks reference 的 Runtime 交界；SDK hook 注册细节不重复展开"},
+        {"locator": "agent teams、dynamic workflows、channels、scheduled tasks、goal、cross-session messaging", "disposition": "excluded", "reading_ref": null, "reason": "相邻编排和外部输入产品，不用于证明核心调度算法"},
+        {"locator": "SDK hosting、secure-deployment、云、桌面、IDE、远程、网关和自托管环境", "disposition": "excluded", "reading_ref": null, "reason": "部署、传输、认证和多租户属于计划非目标"},
+        {"locator": "通用 permissions、permission-modes、auto-mode、sandboxing 和组织管理", "disposition": "excluded", "reading_ref": null, "reason": "采用 SDK 权限页的直接裁决链，不展开完整安全策略"},
+        {"locator": "https://code.claude.com/docs/en/agent-sdk/typescript-v2-preview.md", "disposition": "excluded", "reading_ref": null, "reason": "已移除的历史接口不用于证明当前行为"},
+        {"locator": "其他语言目录及页面", "disposition": "excluded", "reading_ref": null, "reason": "未核对翻译同步状态，不作为独立证据"},
+        {"locator": "既有 Claude Code Loop、Session、Context、Tools 案例", "disposition": "excluded", "reading_ref": null, "reason": "只用于定位，不继承覆盖范围或结论"}
+      ],
+      "gaps": [
+        {"evidence": "没有固定源码、私有 Runtime 模块、内部状态机、能力依赖、调度算法或资源管理实现；公开 SDK 和产品行为不能证明私有实现。", "questions": ["问题1：领域对象与私有实现边界", "问题2：能力组合与调度"], "required_condition": "取得可核对的固定实现资料；当前只保留公开运行交界。"},
+        {"evidence": "没有覆盖所有命令的已接收、已准入、已开始、已结束确认及持久化边界；局部 hook、init、result 和回执不能拼成通用状态机。", "questions": ["问题3：命令与事件语义"], "required_condition": "需要直接公开契约或另行确认受控运行取证，不能从局部事件推断通用四阶段保证。"},
+        {"evidence": "全事件丢失、重复、乱序、订阅滞后、重放和慢消费者规则未公开；局部顺序、result_index 和任务快照不能提升为 exactly-once。", "questions": ["问题3：事件可靠性与慢消费者"], "required_condition": "需要完整事件契约或受控故障注入；当前只记录局部保证。"},
+        {"evidence": "多 Query/Run、同 Session 并发、公平性、饥饿避免、容量限制、调度背压和资源配额没有通用公开契约。", "questions": ["问题2：并发、排队、公平性、背压和资源限制", "问题6：并发失效"], "required_condition": "取得直接调度契约或另行确认受控负载实验，不能从产品功能推断算法。"},
+        {"evidence": "取消及时性、外部副作用是否停止、迟到工具结果、SIGKILL、宿主崩溃和机器重启时的进程树清理与资源释放未完整公开。", "questions": ["问题4：取消、关闭、异常清理和迟到结果"], "required_condition": "需要直接生命周期契约或单独授权的故障注入、进程和资源检查。"},
+        {"evidence": "通用审批过期、重复和并发决定、迟到回答、跨进程恢复及工具副作用之间的完整算法未公开；PermissionRequest hook 与 callback 字段不同。", "questions": ["问题5：审批与补充输入"], "required_condition": "补充直接审批契约；当前只保留 request ID 重派发、幂等和局部竞争语义。"},
+        {"evidence": "恢复只覆盖公开对话和部分状态；后台工作、运行资源、多写者一致性和全部 pending 操作没有通用保证。", "questions": ["问题4：恢复一致性", "问题6：误恢复与跨运行干扰"], "required_condition": "需要恢复契约和受控恢复验证；不能把 transcript 恢复当成运行恢复。"},
+        {"evidence": "OTel exporter 可丢失缓冲数据，event.sequence 只按进程计数，transcript join 随版本变化，崩溃结果成本字段可归零。", "questions": ["问题3：事件观察", "问题8：测量数据质量"], "required_condition": "评价需独立核对测量完整性，不能用可能丢失的遥测导出替代权威运行事实。"},
+        {"evidence": "没有 Runtime 专用效果指标全集、阈值、基线、样本量或实测结果；plugin eval 和官方文章只提供通用方法及特定实验经验。", "questions": ["问题7：质量目标", "问题8：效果评价"], "required_condition": "如需量化结论，另行确认评价样本、基线、成本、阈值和运行范围；当前只形成候选测量线索。"},
+        {"evidence": "R09–R19 为定向阅读，排除页面及非英文目录未覆盖；动态文档后续可能变化。官方文章 HTML 由标准库提取，未采用无法辨认的链接、代码排版或图片细节。", "questions": ["来源覆盖边界"], "required_condition": "只有补读相应范围并复核动态页面后才能扩大覆盖声明。"},
+        {"evidence": "未执行任何构建、SDK、CLI Agent、测试、监控导出、恢复、性能、容量、真实模型或付费 eval。", "questions": ["问题2：调度行为", "问题4：生命周期", "问题6：失效后果", "问题8：效果评价"], "required_condition": "任何运行保证需另行确认受控运行范围并保存环境、命令和原始输出。"}
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "pi-agent",
+      "case_path": "../../research/implementations/pi-agent/agent-runtime.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "35690c6ded0c2f8bd5d53055694c794efd028dc0",
+      "tree_paths": ["packages/", "packages/agent/src/", "packages/agent/test/", "packages/coding-agent/src/core/", "packages/coding-agent/test/", "packages/coding-agent/docs/", "packages/durable/src/harness/", "packages/durable/test/", "packages/durable/docs/"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": "固定树核对低层 Agent、coding-agent 产品外观和 Durable 持久执行路径，研究能力组装、命令事件、并发、取消、恢复和清理；采用直接相关路径定向选读，不覆盖完整 Provider、存储算法、外部协议或分布式调度。",
+      "candidates": [
+        {"locator": "packages/agent/src/agent.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；低层状态、单 active run、异步订阅、取消和等待"},
+        {"locator": "packages/agent/src/agent-loop.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；模型工具闭环、顺序与并行工具、取消交界"},
+        {"locator": "packages/agent/test/agent.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "362—612、710—790 行附近；静态阅读，未执行"},
+        {"locator": "packages/agent/test/agent-loop.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "721—811、1003—1070 行；静态阅读，未执行"},
+        {"locator": "packages/coding-agent/src/core/sdk.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；组合根与 Session 恢复关联"},
+        {"locator": "packages/coding-agent/src/core/agent-session.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "定向阅读构造、工具 hook、事件、订阅、dispose、运行启动、prompt/continue、排队和 abort；不是全文覆盖"},
+        {"locator": "packages/coding-agent/src/core/agent-session-runtime.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；Session 替换、重绑与释放"},
+        {"locator": "packages/coding-agent/src/core/agent-session-services.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；cwd 绑定服务组装，不是 Session 调度器"},
+        {"locator": "packages/coding-agent/src/main.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "31—76、944—960 行；确认产品主入口，未展开 CLI"},
+        {"locator": "packages/coding-agent/src/core/extensions/runner.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "1262—1280 行；工具调用拦截的等待和阻断交界"},
+        {"locator": "packages/coding-agent/docs/sdk.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；公开外观和 agent_settled 语义"},
+        {"locator": "packages/coding-agent/docs/how-pi-works.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；turn/run、队列和取消产品语义"},
+        {"locator": "packages/coding-agent/docs/sessions.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；Session 恢复、fork 和 ephemeral 边界"},
+        {"locator": "packages/coding-agent/test/agent-session-concurrent.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "128—179、483—629 行；并发准入和慢扩展静态预期，未执行"},
+        {"locator": "packages/coding-agent/test/agent-session-retry.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "162—177、237—323 行；重试与完整运行结算静态预期，未执行"},
+        {"locator": "packages/coding-agent/test/agent-session-runtime-events.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "115—207、229—276 行；Session 切换、取消切换和重绑静态预期，未执行"},
+        {"locator": "packages/durable/README.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "全文；Experimental 持久执行外观、恢复、watch、busy 和取消"},
+        {"locator": "packages/durable/docs/spec.md", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "1—93、2485—2732、3093—3320 行；不变量、调度/取消/所有权、Submission/inbox，未声称全文覆盖"},
+        {"locator": "packages/durable/src/harness/harness.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "116—191、420—452 行；Conversation 委托和关闭资源顺序"},
+        {"locator": "packages/durable/src/harness/submissions.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "66—319 行；原子准入、requestId、撤回和 waiter"},
+        {"locator": "packages/durable/src/harness/scheduler.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "598—726、1948—1970、2080—2132、2284—2359、2732—2785 行；取消、idle、批量启动、调用结束和关闭"},
+        {"locator": "packages/durable/test/harness-submissions.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "57—247 行；静态阅读，未执行"},
+        {"locator": "packages/durable/test/harness-generation-recovery.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "42—212 行；静态阅读，未执行"},
+        {"locator": "packages/durable/test/harness-lifecycle.test.ts", "disposition": "adopted", "reading_ref": "../../research/implementations/pi-agent/agent-runtime.md#实际阅读记录", "reason": "161—345 行；静态阅读，未执行"},
+        {"locator": "packages/durable/test/harness-cancellation-barrier.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "固定树存在，Blob 2f59177c419521fa29d5c3b5227f494cc9ddd694 未物化，网络抓取失败；未读、未执行"},
+        {"locator": "packages/durable/test/harness-{ownership,signals,idle-scopes}.test.ts", "disposition": "excluded", "reading_ref": null, "reason": "只定位场景名，未逐段读取断言；不借测试名补行为结论"},
+        {"locator": "packages/durable/src/harness/live.ts", "disposition": "excluded", "reading_ref": null, "reason": "只定位 live 状态类型；未把类型名当成完整运行清理证据"},
+        {"locator": "packages/durable/src/harness/prompt.ts", "disposition": "excluded", "reading_ref": null, "reason": "主要是 prompt section 构建，不是 Conversation 提交入口"},
+        {"locator": "packages/durable/docs/suspendable/", "disposition": "excluded", "reading_ref": null, "reason": "固定树含 book.md、index.html、spec.md，本案例未读；额外可挂起语义不纳入覆盖"},
+        {"locator": "packages/agent/README.md", "disposition": "excluded", "reading_ref": null, "reason": "已定位；核心行为以源码和测试为直接证据"},
+        {"locator": "SessionManager 内部、压缩和存储算法", "disposition": "excluded", "reading_ref": null, "reason": "只读恢复交界，完整算法属于相邻专题"},
+        {"locator": "完整 Provider、工具、TUI、RPC、MCP 与外部协议资料", "disposition": "excluded", "reading_ref": null, "reason": "非目标；不据此推断外部传输可靠性"},
+        {"locator": "packages/evals/ 及其他包", "disposition": "excluded", "reading_ref": null, "reason": "本案例需要 Runtime 机制评价点，不展开下游任务评测框架或其他能力包"},
+        {"locator": "既有 pi-agent Loop、Session、Context、Tools 案例", "disposition": "excluded", "reading_ref": null, "reason": "只用于定位，不继承覆盖和行为结论"}
+      ],
+      "gaps": [
+        {"evidence": "harness-cancellation-barrier.test.ts 的固定 Blob 未物化，按需网络抓取失败；该测试的取消屏障预期未覆盖。", "questions": ["问题4：失败、取消、关闭和恢复", "问题8：效果评价", "来源覆盖边界"], "required_condition": "取得同一 commit 的 Blob 后补读；不改用其他版本，不把测试名当成行为证据。"},
+        {"evidence": "AgentSession、Durable 规范和 scheduler 为定向阅读；ownership、signals、idle-scopes 测试只定位场景，live.ts 和 generation/tool 内部算法未完整覆盖；已读 coding-agent 交界没有独立 Context 修订号或工具集版本随高层 Run 冻结的公共契约。", "questions": ["问题1：领域对象和能力边界", "问题2：能力修订和运行资源", "问题3：命令与事件", "问题4：生命周期", "来源覆盖边界"], "required_condition": "只有补读相应正文后才能扩大覆盖声明；当前结论限于已列行范围和公开交界。"},
+        {"evidence": "已 settle 工具的迟到 progress update 有直接忽略证据；迟到模型结果、跨 Session 迟到结果和所有外部工具副作用隔离没有同等级通用证据。", "questions": ["问题3：迟到、重复和乱序", "问题4：取消和迟到结果", "问题6：跨运行干扰"], "required_condition": "需要对应模型、Session 替换和外部效果实现与测试；不能由 update 或 invocation ended 机制推广。"},
+        {"evidence": "工具调用 ID、父调用 ID 和可等待/阻断的扩展交界已确认；完整权限 UI、前端无关审批命令、审批决定去重、过期、并发冲突和等待中 abort 协议未覆盖。", "questions": ["问题3：审批命令", "问题5：审批和补充输入"], "required_condition": "需要直接读取具体权限实现及其测试；当前不能把 TUI 审批当作通用 Runtime 契约。"},
+        {"evidence": "没有跨 Session 公平性、全局并发上限、队列容量和统一背压策略的直接证据。Durable 一轮可启动多个 reservation，不等于公平保证。", "questions": ["问题2：组合和调度", "问题6：多 Session 与无人值守", "问题8：调度评价"], "required_condition": "需要调度策略、容量配置和受控多 Session 运行证据；当前只保留单 Session 准入与 Task 批量启动机制。"},
+        {"evidence": "低层异步监听者、高层公共同步监听者和 Durable watch 合并语义不同；公共订阅没有重放保证，外部传输的断线、重复和乱序未研究。Durable deferred commit 窗口可能在崩溃时丢失可见增量。", "questions": ["问题3：命令与事件", "问题6：事件失效后果"], "required_condition": "外部传输另行研究；持久事件可靠性需区分已提交事实、实时通知和可合并 view，不能统一宣称无丢失。"},
+        {"evidence": "coding-agent 的 Session 历史恢复不证明中断 Run 自动续跑；Durable 的持久恢复机制不能代替低层 Agent 或 coding-agent 的进程崩溃恢复证据。", "questions": ["问题4：恢复", "问题6：单进程与恢复场景"], "required_condition": "每条运行路径需要各自的崩溃和重开验证；不能跨路径继承恢复保证。"},
+        {"evidence": "未执行第三方构建、测试、服务、恢复实验或真实模型；没有取消时延、资源清理时延、恢复一致性、调度公平性、性能容量、前端复用或下游任务结果的运行证据。", "questions": ["问题4：生命周期运行保证", "问题7：非功能需求证据", "问题8：效果评价"], "required_condition": "任何量化或运行保证都需要另行确认受控环境、命令、样本、基线和原始输出；当前只有静态机制、测试设计和候选评价指标。"}
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "codex",
+      "case_path": "../../research/implementations/codex/agent-runtime.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "bbf8782c142d4b2718eb78bdb55d5ec3ba751d05",
+      "tree_paths": ["codex-rs/", "codex-rs/core/src/", "codex-rs/core/src/session/", "codex-rs/core/src/tasks/", "codex-rs/core/src/thread_manager/", "codex-rs/core/tests/suite/", "codex-rs/core-api/", "codex-rs/core-api/src/", "codex-rs/protocol/src/", "codex-rs/app-server/src/", "codex-rs/app-server/src/request_processors/", "codex-rs/docs/"],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": "固定版本核心运行链用于还原 Runtime 外观、Submission/Event 关联、同 Session 调度、审批与补充输入、取消、关闭、恢复和清理；app-server 只读核心与传输适配边界，测试仅静态阅读。",
+      "candidates": [
+        {"locator": "codex-rs/core/src/lib.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "实读 1—322 行，公共导出和 core 输出边界"},
+        {"locator": "codex-rs/core-api/src/lib.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定 Blob 全文，确认 re-export 外观而非独立调度器"},
+        {"locator": "codex-rs/core/src/codex_thread.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "定向阅读 R3 所列范围，提交、准入、恢复、挂起和事件读取"},
+        {"locator": "codex-rs/core/src/thread_manager.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定 Blob 定向阅读 R4 所列范围，组合、注册表、恢复和有界关闭"},
+        {"locator": "codex-rs/core/src/thread_manager/registry.rs、shutdown.rs", "disposition": "excluded", "reading_ref": null, "reason": "固定树已发现，但 Blob 按需网络补取失败，未读辅助内部实现"},
+        {"locator": "codex-rs/core/src/session/submission.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "全文，Submission 信封和命令类别"},
+        {"locator": "codex-rs/core/src/session/mod.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "定向阅读 R6 所列范围，通道、提交回复、事件和交互等待者"},
+        {"locator": "codex-rs/core/src/session/session.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "定向阅读 65—225 行，Session 持有关系和单 running task"},
+        {"locator": "codex-rs/core/src/session/handlers.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "定向阅读 R8 所列范围，submission loop、命令分派和 Shutdown"},
+        {"locator": "codex-rs/core/src/state/turn.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "实读 1—300 行，活动 Turn、RunningTask 和一次性等待者"},
+        {"locator": "codex-rs/core/src/tasks/mod.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "定向阅读 R10 所列范围，任务准入、迟到完成、取消和终态"},
+        {"locator": "codex-rs/protocol/src/protocol.rs、turn_input.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "定向阅读 R11 所列范围，Op/Event、ID、终态和准入结果"},
+        {"locator": "codex-rs/app-server/src/request_processors/turn_processor.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定 Blob 定向阅读 709—855 行，仅 turn/start 到核心的转换"},
+        {"locator": "codex-rs/app-server/src/request_processors/thread_lifecycle.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定 Blob 定向阅读 525—664、900—984 行，仅事件消费和关闭边界"},
+        {"locator": "codex-rs/app-server/src/request_processors/thread_input.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定 Blob 全文，仅 direct input ownership 校验"},
+        {"locator": "app-server 其余协议、认证、连接、重放和多客户端实现", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标；listener 局部出现 replay 不构成传输恢复覆盖"},
+        {"locator": "codex-rs/core/tests/suite/turn_input_submission.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "静态阅读 R13 所列范围，未执行"},
+        {"locator": "codex-rs/core/tests/suite/abort_tasks.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "静态阅读 R14 所列范围，未执行"},
+        {"locator": "codex-rs/core/tests/suite/abort_lifecycle.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定 Blob 全文静态阅读，未执行"},
+        {"locator": "codex-rs/core/tests/suite/approvals.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "静态阅读 R16 所列范围，未执行；未覆盖全部工具策略矩阵"},
+        {"locator": "codex-rs/core/tests/suite/request_user_input_async.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "静态阅读 R17 所列范围，未执行；不代替重复回复测试"},
+        {"locator": "codex-rs/core/tests/suite/startup_cancellation.rs、managed_threads_tests.rs", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "静态阅读 R18 所列直接相关测试，未执行"},
+        {"locator": "codex-rs/core/tests/suite/resume.rs", "disposition": "excluded", "reading_ref": null, "reason": "主要是模型、指令和平台配置恢复，未增加本次 Runtime 生命周期交界证据"},
+        {"locator": "codex-rs/README.md、docs/protocol_v1.md", "disposition": "adopted", "reading_ref": "../../research/implementations/codex/agent-runtime.md#实际阅读记录", "reason": "固定官方文档全文；README 仅导航，旧协议仅术语和历史模型对照"},
+        {"locator": "codex-rs/docs/bazel.md", "disposition": "excluded", "reading_ref": null, "reason": "构建说明，不回答 Runtime 行为问题"},
+        {"locator": "Model、Tools、Context、rollout 内部算法及完整 Provider 协议", "disposition": "excluded", "reading_ref": null, "reason": "计划非目标，只保留解释 Runtime 交界所需的调用和持久化顺序"}
+      ],
+      "gaps": [
+        {"evidence": "thread_manager/registry.rs 和 shutdown.rs 固定 Blob 网络补取失败，辅助内部实现未读；thread_manager.rs 的公共行为已直接阅读。", "questions": ["问题1：注册表所有权", "问题2：组合调度", "问题4：关闭清理"], "required_condition": "取得同一 commit 的 Blob 后补读；当前不据文件名推断辅助算法。"},
+        {"evidence": "未执行构建、测试、服务、真实模型或受控实验，静态测试预期不构成运行事实。", "questions": ["问题2：公平性与背压", "问题3：事件可靠性", "问题4：取消和恢复", "问题6：失效后果", "问题8：效果评价"], "required_condition": "运行时保证需另行授权受控验证并保存环境、命令、样本和原始输出。"},
+        {"evidence": "没有全局公平性、消费者不丢不重、严格事件全序、取消实测时延、容量上限或进程崩溃自动恢复的直接证据。", "questions": ["问题2：调度公平性", "问题3：事件顺序与慢消费者", "问题4：取消和崩溃恢复", "问题8：评价指标"], "required_condition": "补充直接契约或受控故障与负载实验；当前只陈述静态机制和候选指标。"},
+        {"evidence": "app-server 仅读三个适配文件的指定段落，完整外部协议、重放、断线重连、认证和多客户端语义未展开。", "questions": ["问题1：核心与传输边界", "问题3：外部事件观察", "来源覆盖边界"], "required_condition": "只有另行扩大资料范围并补读后才能声明传输可靠性或重放语义。"},
+        {"evidence": "审批和补充输入有重复或未知回复的源码警告路径，但直接测试未覆盖所有重复、过期和跨 Turn 竞争组合；Tools、Session 存储、Context 和 Model 内部算法未展开。", "questions": ["问题4：迟到结果", "问题5：审批和补充输入", "来源覆盖边界"], "required_condition": "需要补充定向静态测试或受控竞争测试；相邻能力内部行为由对应专题处理。"}
+      ],
+      "outcome": "explicit_gap"
+    },
+    {
+      "source_id": "opencode",
+      "case_path": "../../research/implementations/opencode/agent-runtime.md",
+      "coverage": "fixed_version_tree",
+      "material_types": ["source", "test", "official_document"],
+      "commit": "ba9db8e75524c7f8fa9306582dc3ca1805aec6fa",
+      "tree_paths": [
+        "packages/",
+        "packages/core/",
+        "packages/core/src/",
+        "packages/core/src/session/",
+        "packages/core/src/session/execution/",
+        "packages/core/src/session/runner/",
+        "packages/core/test/",
+        "packages/core/perf/",
+        "packages/schema/src/",
+        "packages/server/src/",
+        "packages/server/test/",
+        "specs/v2/"
+      ],
+      "catalog_url": null,
+      "catalog_read_at": null,
+      "selection_reason": "固定版本核心运行链用于还原 Session 外观、持久输入准入、能力组合、同 Session 与跨 Session 调度、事件观察、审批、取消、关闭、恢复和清理；server 只读组合边界，测试仅静态阅读。主提交已有直接测试，未使用补充测试提交。",
+      "candidates": [
+        {
+          "locator": "packages/core/package.json、LICENSE",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "固定版本全文，确认包版本 2.4.4 和 MIT 许可证"
+        },
+        {
+          "locator": "packages/core/src/session/session.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "实读 1—429 行，Session 外观、prompt 准入、wait/resume/interrupt 和 inbox 命令"
+        },
+        {
+          "locator": "packages/core/src/session/execution.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，忙碌期执行、写前 claim、终态、取消接受和 shutdown 保留"
+        },
+        {
+          "locator": "packages/core/src/session/run-coordinator.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，每 Session key 串行、跨键并发、doorbell、successor 和 awaitIdle"
+        },
+        {
+          "locator": "packages/core/src/session/inbox.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，持久 pending、首次准入、delivery、plan/promote 和 wake 退役"
+        },
+        {
+          "locator": "packages/core/src/session/runner/index.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，仅 drain 位置、Reach 和 Runner 交界，不展开 Loop 算法"
+        },
+        {
+          "locator": "packages/core/src/bus.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，volatile subscribe、durable replay/follow、每 aggregate 序号、无界 PubSub 和 sliding wake"
+        },
+        {
+          "locator": "packages/core/src/instance.ts、instance/service.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "两文件全文，Location 能力图、replacements、Session 能力提供交界和 finalizer"
+        },
+        {
+          "locator": "packages/core/src/location-lifecycle.ts、session/interaction-settlement.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "两文件全文，move/delete/close 的交互结算和 permission/forms/rpc 关闭顺序"
+        },
+        {
+          "locator": "packages/core/src/form.ts、permission.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "两文件全文，Location 内存等待点、重复回复、批量拒绝、保存规则和 close"
+        },
+        {
+          "locator": "packages/core/src/session/execution/restart.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "定向实读 100—329、620—911 行，至少一次恢复、恢复预算、后台扫描和父子顺序"
+        },
+        {
+          "locator": "packages/core/src/session/background.ts、store.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "background 全文；store 83—104、263—325 行，仅 outstanding 和 claim 交界"
+        },
+        {
+          "locator": "packages/schema/src/session-event.ts、session-inbox.ts、event.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，输入类型、Execution/Step/Tool 事件、durable/ephemeral 分类和事件信封"
+        },
+        {
+          "locator": "packages/server/src/routes.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文，仅应用服务组合、Bus persist 配置入口和嵌入边界"
+        },
+        {
+          "locator": "packages/core/src/session.ts",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "固定树已发现，但 Blob 未物化且同 SHA 官方 raw 补取连接重置；上层公共组合未读"
+        },
+        {
+          "locator": "packages/core/src/location.ts、location-services.ts、location-service-map.ts",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "固定树已发现，但 Blob 未取得；不推断生产缓存、获取、逐出和完整关闭算法"
+        },
+        {
+          "locator": "packages/server/src/options.ts",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "固定 Blob 未取得；生产事件 payload 持久化默认值未确认"
+        },
+        {
+          "locator": "packages/core/perf/session.bench.ts",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "固定树已发现，但 Blob 与同 SHA 网络正文均未取得；未读基准场景，没有结果"
+        },
+        {
+          "locator": "packages/core/README.md、specs/v2/README.md、session.md、event-stream-architecture.md",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "固定 Blob 与同 SHA 官方 raw 正文均未取得；不以文档名推断设计承诺"
+        },
+        {
+          "locator": "packages/core/test/session-run-coordinator.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文静态阅读，同键 join、跨键并发、wake 合并、取消清理窗口和一次忙碌期终态；未执行"
+        },
+        {
+          "locator": "packages/core/test/session-execution.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "静态实读 60—243、462—644、1686—1794、2191—2330 行，claim、恢复、迟到子结果和 continue；未执行"
+        },
+        {
+          "locator": "packages/core/test/session-prompt.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "静态实读 338—391、938—1124、1246—1272、1362—1415、1474—1548 行，准入去重和 inbox 边界；未执行"
+        },
+        {
+          "locator": "packages/core/test/session-inbox-plan.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "全文静态阅读，steer 优先、queued input 单条提升、control/move 边界和 reach；未执行"
+        },
+        {
+          "locator": "packages/core/test/bus.test.ts、bus-unpersisted.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "bus 定向实读 651—741、1282—1408 行，unpersisted 全文；replay/follow、synced、wake 和 payload 配置；未执行"
+        },
+        {
+          "locator": "packages/core/test/permission.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "静态实读 755—892 行，单次解决、重复 pending ID、拒绝和 sibling 结算；未执行"
+        },
+        {
+          "locator": "packages/core/test/session-background.test.ts、session-decline-restart.test.ts",
+          "disposition": "adopted",
+          "reading_ref": "../../research/implementations/opencode/agent-runtime.md#实际阅读记录",
+          "reason": "两文件全文静态阅读，outstanding 去重、取消后代排除和用户拒绝不误恢复；未执行"
+        },
+        {
+          "locator": "packages/server/test/event-feed.test.ts、permission-duplicate-id.test.ts、session-delete-interactions.test.ts",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "固定 Blob 未取得，且完整外部协议属于非目标；核心语义由 core 源码和测试支撑"
+        },
+        {
+          "locator": "其余 Session、Loop、Tools、Context、Model Provider 实现和测试",
+          "disposition": "excluded",
+          "reading_ref": null,
+          "reason": "计划非目标或重复证据；只保留解释 Runtime 交界所需的源码，不将文件名列表当成正文覆盖"
+        }
+      ],
+      "gaps": [
+        {
+          "evidence": "上层 packages/core/src/session.ts、Location 生产组合文件和 server/options.ts 固定 Blob 未物化；同 SHA 官方 raw 补取连接重置，WebFetch 也受网络限制。",
+          "questions": ["问题1：完整公共外观", "问题2：生产能力组合与缓存", "问题3：事件持久化默认值", "问题4：完整关闭组合"],
+          "required_condition": "取得同一 commit 的 Blob 或官方静态正文后补读；当前不据文件名推断缓存、逐出、持久化默认值或全量关闭等待。"
+        },
+        {
+          "evidence": "packages/core/README.md、specs/v2 直接文档和 packages/core/perf/session.bench.ts 未取得；restart.ts 仅定向读 100—329、620—911 行。",
+          "questions": ["问题1—4：官方设计解释", "问题4：恢复辅助细节", "问题8：基准场景"],
+          "required_condition": "在同一固定版本补读缺失文档、性能文件和 restart 未读区段；当前没有官方设计正文或基准结果。"
+        },
+        {
+          "evidence": "未执行构建、脚本、测试、服务、基准、真实模型或受控实验，静态测试预期不构成运行事实。",
+          "questions": ["问题2：公平性与背压", "问题3：慢消费者", "问题4：取消恢复时延", "问题6：失效后果", "问题8：效果评价"],
+          "required_condition": "运行保证需另行授权受控验证并保存环境、命令、样本和原始输出。"
+        },
+        {
+          "evidence": "没有跨 Session 公平性、统一背压、全局容量、可靠外部传输、取消实测时延或外部副作用 exactly-once 的直接证据。",
+          "questions": ["问题2：调度公平性", "问题3：事件可靠性与慢消费者", "问题4：恢复副作用", "问题8：评价指标"],
+          "required_condition": "补充直接契约或受控故障与负载实验；当前只陈述静态机制、至少一次恢复边界和候选指标。"
+        },
+        {
+          "evidence": "server 仅读 routes.ts，事件传输、认证、多客户端、断线重连和完整外部协议未展开；若干部件 Blob 未取得。",
+          "questions": ["问题1：核心与传输边界", "问题3：外部事件观察", "来源覆盖边界"],
+          "required_condition": "只有另行扩大资料范围并补读后才能声明传输可靠性或重连语义。"
+        },
+        {
+          "evidence": "主提交已有直接测试源码，补充测试提交 01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd 未使用；本记录不表示整个 OpenCode 来源完整覆盖。",
+          "questions": ["来源版本边界", "覆盖完成条件"],
+          "required_condition": "若主流程发现主版本缺少特定直接测试，需单独登记问题后读取补充提交，并与主提交证据分开记录。"
+        }
+      ],
+      "outcome": "explicit_gap"
+    }
+  ]
+}
