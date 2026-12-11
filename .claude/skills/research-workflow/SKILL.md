@@ -32,7 +32,7 @@ description: 创建、继续、审查或确认技术专题研究时使用。通�
 
 ## 研究材料
 
-受控文件由 Hook 按阶段保护。直接读取 `external/` 不能关联专题时，改用带 `RESEARCH_TOPIC=<TOPIC>` 的明确只读 Bash 命令。第一阶段启动研究子代理时，在 prompt 首行写 `Research-Topic: <TOPIC>`，并确保计划确认仍有效。
+受控文件由 Hook 按阶段保护。直接读取 `external/` 不能关联专题时，改用带 `RESEARCH_TOPIC=<TOPIC>` 的明确只读 Bash 命令。启动研究或设计子代理时，在 prompt 首行写 `Research-Topic: <TOPIC>`。`调研中` 启动研究子代理须确保计划确认仍有效；`方案中` 可以启动设计子代理，但不得借此补充新取证。
 
 不要用 Write、Edit、Obsidian 或 shell 直接修改 `control/state.json`、`control/STATUS.md` 和记录文件。`host-hook` 只由项目 Hook 配置调用，不作为普通命令执行。
 
