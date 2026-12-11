@@ -48,11 +48,11 @@ topics/
 
 | 专题 | 状态 | 当前结论 | 更新时间 |
 | --- | --- | --- | --- |
-| [AGENT-001：Agent Loop 需求调研](AGENT-001-AGENT-LOOP-REQUIREMENTS/01-research.md) | 调研中 | 既有五个来源和调研综合已完成首轮审查，形成 3 项设计约束和 29 项需求；现按用户要求增加效果、度量指标及基于指标评价的研究问题，修订计划等待重新确认，本轮补证未开始 | 2026-12-10 |
-| [AGENT-002：Agent Session 需求调研](AGENT-002-SESSION-REQUIREMENTS/control/STATUS.md) | 调研中 | 既有五个来源和调研综合已完成首轮审查，形成 2 项设计约束和 30 项候选需求；现增加效果评价研究，修订计划等待重新确认，本轮补证未开始 | 2026-12-10 |
-| [AGENT-003：Agent Tools 需求调研](AGENT-003-TOOLS-REQUIREMENTS/control/STATUS.md) | 调研中 | 既有五份 Tools 案例和调研综合已完成首轮审查，形成 3 项设计约束、22 项功能需求和 7 项非功能需求；现增加效果评价研究，修订计划等待重新确认，本轮补证未开始 | 2026-12-10 |
-| [AGENT-004：Agent Context 需求调研](AGENT-004-CONTEXT-REQUIREMENTS/control/STATUS.md) | 调研审查 | 五个来源均完成单来源案例、结构化覆盖记录和跨专题索引；调研综合形成 14 项设计问题、15 项正确性不变量、5 项设计约束、20 项功能需求和 10 项非功能需求；效果评价包含九项简要命名的效果维度及好坏表现、分列的评价设计，以及 M01—M27 的指标定义、计算方法、单位、方向和判定规则，“效果维度”和“覆盖维度”列使用名称，E 编号只用于追踪；尚未获得用户调研确认或进入设计 | 2026-12-10 |
-| [AGENT-005：Agent Runtime 需求调研](AGENT-005-RUNTIME-REQUIREMENTS/01-research.md) | 方案中 | 用户已确认当前调研并同意进入设计，`confirm-research` 接受后为 `revision = 4`；五个来源均完成 Runtime 案例、结构化覆盖记录和跨专题索引，覆盖结论均为带具体缺口的 `explicit_gap`；综合形成 14 项设计问题、14 项正确性不变量、5 项设计约束、21 项功能需求、10 项非功能需求，以及 10 项效果维度和 M01—M31 候选指标；尚未创建或确认设计方案 | 2026-12-11 |
+| [AGENT-001：Agent Loop 需求调研](AGENT-001-AGENT-LOOP-REQUIREMENTS/02-design.md) | 方案中 | 已形成候选设计：定义 AgentLoop、运行句柄、最小 Model 契约、Turn/Step/Attempt 状态机及正常、工具反馈、取消、交互和恢复路径；覆盖 3 项设计约束和 29 项正式需求，设计新增 E/M 候选口径；尚未获得设计确认 | 2026-12-11 |
+| [AGENT-002：Agent Session 需求调研](AGENT-002-SESSION-REQUIREMENTS/02-design.md) | 方案中 | 已形成候选设计：定义事实、活动历史、历史投影输入、写权、恢复和 SessionService/ReadSession/WriteSession 契约；覆盖 2 项设计约束和 30 项正式需求，设计新增 E/M 候选口径；尚未获得设计确认 | 2026-12-11 |
+| [AGENT-003：Agent Tools 需求调研](AGENT-003-TOOLS-REQUIREMENTS/02-design.md) | 方案中 | 已形成候选设计：定义不可变声明—执行快照、准备/准入/再准入/开始执行契约、ToolCall/ToolAttempt、审批交界、并发、取消、结果和恢复；覆盖 3 项设计约束和 29 项正式需求，设计新增 E/M 候选口径；尚未获得设计确认 | 2026-12-11 |
+| [AGENT-004：Agent Context 需求调研](AGENT-004-CONTEXT-REQUIREMENTS/02-design.md) | 方案中 | 已形成候选设计：定义 ContextService、不可变 PreparedContext、ContextRevision、AttemptPolicy、预算和损失记录；Provider 私有适配位于 Model 边界；覆盖 5 项设计约束、30 项正式需求及调研已有 E01—E09、M01—M27；尚未获得设计确认 | 2026-12-11 |
+| [AGENT-005：Agent Runtime 需求调研](AGENT-005-RUNTIME-REQUIREMENTS/02-design.md) | 方案中 | 已形成候选设计：定义 AgentRuntime、Command、Run/RunExecution、查询订阅、交互路由、分阶段取消、恢复和关闭；Runtime 只直接依赖 Core、Loop、Session；覆盖 5 项设计约束、31 项正式需求及调研已有 E01—E10、M01—M31；尚未获得设计确认 | 2026-12-11 |
 
 ## 五份文档的分工
 
