@@ -41,6 +41,14 @@
 
 `agent-context` 当前允许依赖 Model、Tools 和 Session，是因为它需要处理模型约束、工具信息和会话历史。接口设计时应检查每项依赖是否必要，不能借此把 Loop 控制逻辑搬进 Context。
 
+## 外部依赖登记
+
+外部依赖按需增加：在对应专题的方案设计阶段确定需要哪些外部 crate 及用途，在此登记后，实现阶段才能加入 `Cargo.toml`。未登记的依赖不得使用。
+
+| Crate | 外部依赖 | 用途 |
+| --- | --- | --- |
+| `agent-tools` | `serde`、`serde_json` | 工具参数、结果结构化值与输入 schema 的 JSON 表示；调用事实的序列化与反序列化（见 AGENT-003 设计 DQ3、DQ9） |
+
 ## 能力 Crate 的组织方式
 
 初期一个能力 Crate 包含：

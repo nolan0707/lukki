@@ -1,0 +1,14 @@
+[package]
+name = "agent003-tools-contract"
+description = "AGENT-003 Tools 方案设计的契约验证：契约骨架、桩、最简实现和面向调用方的端到端用例"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
