@@ -3,7 +3,7 @@ use std::io::{self, Read, Write};
 use std::process::ExitCode;
 
 use research_workflow::cli::{self, ApplicationOutput, Invocation};
-use research_workflow::snapshot::discover_root;
+use research_workflow::store::discover_root;
 
 fn main() -> ExitCode {
     let args = std::env::args_os().collect::<Vec<OsString>>();
@@ -25,7 +25,7 @@ fn main() -> ExitCode {
     };
     let output = match std::env::current_dir()
         .map_err(|error| error.to_string())
-        .and_then(|directory| discover_root(&directory).map_err(|error| error.message))
+        .and_then(|directory| discover_root(&directory))
     {
         Ok(root) => cli::invoke(&root, invocation, hook_input.as_deref()),
         Err(message) => cli::root_failure(&invocation, message),

@@ -81,9 +81,12 @@ research/
 research/implementations/project-a
 research/implementations/project-b
               ↓
-topics/AGENT-xxx/01-research.md
+topics/AGENT-xxx/evidence.md（取证索引）
+topics/AGENT-xxx/synthesis.md（综合）
+topics/AGENT-xxx/requirements.md（需求基线）
+topics/AGENT-xxx/design.md（方案设计）
 ```
 
-`01-research.md` 综合这些材料，先建立两域共用的候选领域模型，再从问题域的调用方、场景、结果和失效形成需求，在解决方案域整理抽象、不变量、约束和候选机制，最后分别设计问题域效果与解决方案域质量的评价方法，不重复粘贴完整阅读笔记。Topic 的正式需求清单包含语义完整的名称、完整需求描述和具象的实例化示例；需求正文独立列明适用条件、行为、结果、边界及本次涉及的分类，示例只选取具体场景进行说明，不代替正文补全分类或行为。来自调研对象的具体行为必须关联固定版本证据；来源未直接包含的内容标为“本质推导”，每项需求必须关联至少一个 P，可以附加关联保护该承诺的 I，但不得只凭 I 建立需求；项目自身限制标为“项目约束”。项目选择什么方案，写入 `02-design.md`；两域验证结果写入 `03-validation.md`。
+来源笔记只记录事实与证据定位，不评价方案；专题的 `evidence.md` 只登记来源、固定版本或读取日期、覆盖方式、阅读范围与证据定位。`synthesis.md` 综合这些材料，先建立两域共用的候选领域模型，再从问题域的调用方、场景、结果和失效形成需求，在解决方案域整理抽象、不变量、约束和候选机制，最后分别设计问题域效果与解决方案域质量的评价方法，不重复粘贴完整阅读笔记。需求基线从使用方角度描述可观察行为或质量目标，不绑定方案；来自调研对象的具体行为必须关联固定版本证据，来源未直接包含的内容标为“本质推导”，项目自身限制标为“项目约束”。项目选择什么方案写入 `design.md`，验证结果写入 `validation.md`。阶段规则见 [`../WORKFLOW.md`](../WORKFLOW.md)。
 
 当前案例：[DeepSeek Harness](implementations/deepseek-harness/README.md)。

@@ -1,138 +1,131 @@
-use std::fs::{self, File, OpenOptions};
+use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use serde::Serialize;
-use time::OffsetDateTime;
-use time::format_description::well_known::Rfc3339;
+use sha2::{Digest, Sha256};
 
-use crate::model::{State, ToolError};
-use crate::snapshot::{hash_bytes, state_path, topic_dir};
+use crate::model::{SCHEMA_VERSION, State, WORKFLOW_VERSION};
 
-pub struct TopicLock {
-    file: File,
-    pub control_dir: PathBuf,
+pub fn now_iso() -> String {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_secs())
+        .unwrap_or_default();
+    format!("{seconds}")
 }
 
-impl TopicLock {
-    pub fn acquire(root: &Path, topic: &str) -> Result<Self, ToolError> {
-        let control_dir = root.join(topic_dir(topic)).join("control");
-        fs::create_dir_all(&control_dir)?;
-        let file = OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(control_dir.join(".lock"))?;
-        file.lock()?;
-        Ok(Self { file, control_dir })
+pub fn topic_dir(root: &Path, topic: &str) -> PathBuf {
+    root.join("docs/topics").join(topic)
+}
+
+pub fn state_dir(root: &Path, topic: &str) -> PathBuf {
+    topic_dir(root, topic).join("state")
+}
+
+pub fn state_path(root: &Path, topic: &str) -> PathBuf {
+    state_dir(root, topic).join("state.json")
+}
+
+pub fn status_path(root: &Path, topic: &str) -> PathBuf {
+    state_dir(root, topic).join("STATUS.md")
+}
+
+pub fn relative(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
+pub fn sha256_file(path: &Path) -> Result<String, String> {
+    let bytes = fs::read(path).map_err(|error| format!("无法读取 {}：{error}", path.display()))?;
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    let digest = hasher.finalize();
+    let mut text = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        text.push_str(&format!("{byte:02x}"));
     }
+    Ok(text)
 }
 
-impl Drop for TopicLock {
-    fn drop(&mut self) {
-        let _ = File::unlock(&self.file);
-    }
-}
-
-pub fn read_state(root: &Path, topic: &str) -> Result<State, ToolError> {
-    let path = root.join(state_path(topic));
-    let bytes = fs::read(&path).map_err(|error| {
-        if error.kind() == std::io::ErrorKind::NotFound {
-            ToolError::new(format!("STATE_NOT_FOUND：Topic {topic} 尚未初始化"))
-        } else {
-            ToolError::new(format!("无法读取 Topic 状态：{error}"))
-        }
-    })?;
-    let state: State = serde_json::from_slice(&bytes)
-        .map_err(|error| ToolError::new(format!("Topic 状态不是有效 JSON：{error}")))?;
-    crate::snapshot::validate_state_schema(&state)?;
-    if state.topic != topic {
-        return Err(ToolError::new(format!(
-            "状态 Topic {} 与请求 {topic} 不一致",
-            state.topic
-        )));
+pub fn read_state(root: &Path, topic: &str) -> Result<State, String> {
+    let state = read_state_any_workflow_version(root, topic)?;
+    if state.workflow_version != WORKFLOW_VERSION {
+        return Err(format!(
+            "状态文件 workflow_version 为 {}，当前规范版本为 {WORKFLOW_VERSION}；用 migrate 迁移后再操作",
+            state.workflow_version
+        ));
     }
     Ok(state)
 }
 
-pub fn write_state(root: &Path, state: &State) -> Result<(), ToolError> {
-    let mut bytes = serde_json::to_vec_pretty(state)?;
-    bytes.push(b'\n');
-    atomic_write(root, &state_path(&state.topic), &bytes)
+/// 读取状态但不要求规范版本一致，只供 `migrate` 使用。
+pub fn read_state_any_workflow_version(root: &Path, topic: &str) -> Result<State, String> {
+    let path = state_path(root, topic);
+    let text = fs::read_to_string(&path)
+        .map_err(|error| format!("无法读取状态文件 {}：{error}", path.display()))?;
+    let state: State =
+        serde_json::from_str(&text).map_err(|error| format!("状态文件无法解析：{error}"))?;
+    if state.schema_version != SCHEMA_VERSION {
+        return Err(format!(
+            "状态文件 schema_version 为 {}，当前支持 {SCHEMA_VERSION}",
+            state.schema_version
+        ));
+    }
+    if state.topic != topic {
+        return Err(format!(
+            "状态文件专题为 {}，与请求 {topic} 不一致",
+            state.topic
+        ));
+    }
+    Ok(state)
 }
 
-pub fn atomic_write(root: &Path, relative_path: &str, bytes: &[u8]) -> Result<(), ToolError> {
-    let target = root.join(relative_path);
-    let parent = target
+pub fn write_atomic(path: &Path, content: &str) -> Result<(), String> {
+    let parent = path
         .parent()
-        .ok_or_else(|| ToolError::new("写入目标没有父目录"))?;
-    fs::create_dir_all(parent)?;
-    let nonce = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|error| ToolError::new(error.to_string()))?
-        .as_nanos();
-    let file_name = target
-        .file_name()
-        .and_then(|name| name.to_str())
-        .ok_or_else(|| ToolError::new("写入目标文件名不是有效 UTF-8"))?;
-    let temporary = parent.join(format!(".{file_name}.{}.{nonce}.tmp", std::process::id()));
-    let result = (|| -> Result<(), ToolError> {
-        let mut file = OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .open(&temporary)?;
-        file.write_all(bytes)?;
-        file.sync_all()?;
-        fs::rename(&temporary, &target)?;
-        File::open(parent)?.sync_all()?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&temporary);
+        .ok_or_else(|| format!("路径没有父目录：{}", path.display()))?;
+    fs::create_dir_all(parent).map_err(|error| format!("无法创建目录：{error}"))?;
+    let temp = parent.join(format!(
+        ".{}.tmp",
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("state")
+    ));
+    {
+        let mut file =
+            fs::File::create(&temp).map_err(|error| format!("无法写入临时文件：{error}"))?;
+        file.write_all(content.as_bytes())
+            .map_err(|error| format!("无法写入临时文件：{error}"))?;
+        file.sync_all()
+            .map_err(|error| format!("无法同步临时文件：{error}"))?;
     }
-    result
+    fs::rename(&temp, path).map_err(|error| format!("无法原子替换 {}：{error}", path.display()))
 }
 
-pub fn request_hash<T: Serialize>(request: &T) -> Result<String, ToolError> {
-    Ok(hash_bytes(&serde_json::to_vec(request)?))
+pub fn save_state(root: &Path, state: &State) -> Result<(), String> {
+    let path = state_path(root, &state.topic);
+    let text = serde_json::to_string_pretty(state).map_err(|error| error.to_string())?;
+    write_atomic(&path, &format!("{text}\n"))
 }
 
-pub fn now_rfc3339() -> Result<String, ToolError> {
-    OffsetDateTime::now_utc()
-        .format(&Rfc3339)
-        .map_err(|error| ToolError::new(format!("无法格式化时间：{error}")))
-}
-
-pub fn content_sha256<T: Serialize>(value: &T) -> Result<String, ToolError> {
-    let bytes = serde_json::to_vec(value)?;
-    Ok(hash_bytes(&bytes))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn atomic_write_replaces_complete_content() {
-        let directory = tempfile::tempdir().unwrap();
-        atomic_write(directory.path(), "control/state.json", b"first").unwrap();
-        atomic_write(directory.path(), "control/state.json", b"second").unwrap();
-        assert_eq!(
-            fs::read(directory.path().join("control/state.json")).unwrap(),
-            b"second"
-        );
-        assert!(
-            fs::read_dir(directory.path().join("control"))
-                .unwrap()
-                .all(|entry| {
-                    !entry
-                        .unwrap()
-                        .file_name()
-                        .to_string_lossy()
-                        .ends_with(".tmp")
-                })
-        );
+pub fn discover_root(start: &Path) -> Result<PathBuf, String> {
+    let mut current = start.to_path_buf();
+    loop {
+        if current.join("Cargo.toml").is_file() && current.join("docs/WORKFLOW.md").is_file() {
+            return Ok(current);
+        }
+        if !current.pop() {
+            return Err("未找到包含 Cargo.toml 和 docs/WORKFLOW.md 的仓库根目录".to_owned());
+        }
     }
+}
+
+pub fn validate_topic_id(topic: &str) -> bool {
+    !topic.is_empty()
+        && topic.chars().all(|character| {
+            character.is_ascii_uppercase() || character.is_ascii_digit() || character == '-'
+        })
 }

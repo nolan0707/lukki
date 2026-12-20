@@ -14,23 +14,23 @@ Lukki Agent 用于研究 AI Agent 的关键技术，并把经过验证的方案�
 
 ## 工作方式
 
-技术工作按下面的顺序推进：
+技术工作按下面的顺序推进（速查路径只做取证与结论）：
 
 ```text
-研究计划 → 计划确认 → 按清单取证 → 调研综合 → 调研审查
-→ 方案设计 → 设计确认 → 实验验证 → 稳定实现 → 交付记录
+方向与边界 → 取证 → 问题校准 → 综合 → 证伪审查
+→ 需求基线 → 方案设计 → 验证 → 实现 → 交付验收
 ```
 
-研究计划和方案设计必须经过用户确认。阶段输入、输出、停止条件和子代理限制见 [研究工作流](docs/WORKFLOW.md)。
+用户确认针对决策、结论与风险（方向、需求基线、设计、交付、范围扩大与不可逆投入）。阶段交接契约、确认语义、审查、验收 rubric 与回溯规则见 [研究工作流](docs/WORKFLOW.md)。
 
 文档分为两类：
 
 | 位置 | 内容 |
 | --- | --- |
 | `docs/research/` | 按资料来源记录事实，例如某个开源项目的架构和关键代码 |
-| `docs/topics/` | 按研究问题记录本项目的方案、验证结果和交付状态 |
+| `docs/topics/` | 按研究问题记录本项目的需求、方案、验证结果和交付状态 |
 
-专题模板包含 `00-research-plan.md`、`01-research.md`、`02-design.md`、`03-validation.md` 和 `04-delivery.md`。研究专题与 Crate 不做一一对应：一个专题可以涉及多个能力，一个能力也会经历多个专题。
+专题模板按阶段提供 `direction.md`、`evidence.md`、`questions.md`、`synthesis.md`、`review.md`、`requirements.md`、`design.md`、`validation.md`、`delivery.md`，速查使用 `quick-check.md`。研究专题与 Crate 不做一一对应：一个专题可以涉及多个能力，一个能力也会经历多个专题。
 
 准备长期维护的代码直接在目标 Crate 中演进，通过可见性、Cargo feature、测试、文档和 SemVer 表达成熟程度。`experiments/` 只放一次性、可丢弃的验证项目，不要求其中的代码毕业后搬目录。
 

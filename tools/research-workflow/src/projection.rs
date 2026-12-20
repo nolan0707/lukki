@@ -1,110 +1,71 @@
 use std::path::Path;
 
-use crate::model::{ObjectVersions, Phase, State, ToolError};
-use crate::snapshot::status_path;
-use crate::store::atomic_write;
+use crate::model::State;
+use crate::store::{status_path, write_atomic};
 
-pub fn allowed_next(
-    state: &State,
-    plan_confirmation_valid: bool,
-    spec_compatible: bool,
-) -> Vec<String> {
-    if !spec_compatible {
-        return vec!["resolve-workflow-version".to_owned()];
+pub fn render(state: &State) -> String {
+    let mut output = String::new();
+    output.push_str(&format!("# {} 状态\n\n", state.topic));
+    output.push_str(&format!("- 当前阶段：{}\n", state.phase));
+    output.push_str(&format!("- 状态版本：{}\n", state.revision));
+    output.push_str(&format!("- 规范版本：{}\n", state.workflow_version));
+    if let Some(resume) = state.resume_phase {
+        output.push_str(&format!("- 恢复阶段：{resume}\n"));
     }
-    match state.phase {
-        Phase::PendingConfirmation => vec!["confirm-plan", "pause", "check"],
-        Phase::Researching if !plan_confirmation_valid => vec!["confirm-plan", "pause", "check"],
-        Phase::Researching => vec!["confirm-plan", "submit-review", "pause", "check"],
-        Phase::ResearchReview => vec!["confirm-research", "return-for-evidence", "pause", "check"],
-        Phase::Designing => vec!["edit:02-design.md", "check"],
-        Phase::Paused => vec!["resume"],
-        Phase::DesignConfirmed
-        | Phase::Validating
-        | Phase::Implementing
-        | Phase::Stable
-        | Phase::Abandoned => vec!["check"],
+    output.push_str("\n## 冻结产物\n\n");
+    if state.artifacts.is_empty() {
+        output.push_str("暂无。\n");
+    } else {
+        output.push_str("| 阶段 | 路径 | 修订 | 状态 | 摘要 |\n| --- | --- | --- | --- | --- |\n");
+        for artifact in &state.artifacts {
+            let status = if artifact.stale {
+                "待复核"
+            } else {
+                "冻结"
+            };
+            let short = artifact.sha256.chars().take(12).collect::<String>();
+            output.push_str(&format!(
+                "| {} | {} | {} | {status} | {short} |\n",
+                artifact.stage, artifact.path, artifact.revision
+            ));
+        }
     }
-    .into_iter()
-    .map(str::to_owned)
-    .collect()
-}
-
-pub fn render(
-    state: &State,
-    objects: &ObjectVersions,
-    next: &[String],
-    projection_stale: bool,
-) -> String {
-    let latest = state.records.last();
-    let result = latest
-        .map(|record| {
-            if record.projection_stale {
-                "projection_stale"
-            } else {
-                record.decision.as_str()
+    output.push_str("\n## 确认记录\n\n");
+    let active = state
+        .confirmations
+        .iter()
+        .filter(|item| item.active)
+        .collect::<Vec<_>>();
+    if active.is_empty() {
+        output.push_str("暂无有效确认。\n");
+    } else {
+        for confirmation in active {
+            output.push_str(&format!(
+                "- {}：{}（{}）\n",
+                confirmation.decision.as_str(),
+                confirmation.summary,
+                confirmation.recorded_at
+            ));
+        }
+    }
+    output.push_str("\n## 最近检查点\n\n");
+    match state.checkpoints.last() {
+        Some(checkpoint) => {
+            output.push_str(&format!("- 阶段：{}\n", checkpoint.phase));
+            output.push_str(&format!("- 小结：{}\n", checkpoint.summary));
+            output.push_str(&format!("- 下一步：{}\n", checkpoint.next_step));
+            if !checkpoint.pending.is_empty() {
+                output.push_str(&format!("- 待核验：{}\n", checkpoint.pending.join("；")));
             }
-        })
-        .unwrap_or("none");
-    let diagnostics = latest
-        .map(|record| {
-            let items = record
-                .rule_results
-                .iter()
-                .flat_map(|rule| rule.diagnostics.iter())
-                .take(5)
-                .map(|diagnostic| {
-                    format!(
-                        "{} {}：{}",
-                        diagnostic.code,
-                        diagnostic.path.as_deref().unwrap_or("<unknown>"),
-                        diagnostic.message
-                    )
-                })
-                .collect::<Vec<_>>();
-            if items.is_empty() {
-                "无".to_owned()
-            } else {
-                items.join("；")
-            }
-        })
-        .unwrap_or_else(|| "无".to_owned());
-    format!(
-        "# {} 研究状态\n\n- 规范版本：{}\n- 阶段：{}\n- 状态版本：{}\n- 计划哈希：{}\n- 调研哈希：{}\n- 最近结果：{}\n- 诊断摘要：{}\n- 投影过期：{}\n- 允许的下一步：{}\n",
-        state.topic,
-        state.workflow_version,
-        state.phase,
-        state.revision,
-        objects.get("plan_sha256").unwrap_or("未生成"),
-        objects.get("research_sha256").unwrap_or("未生成"),
-        result,
-        diagnostics,
-        if projection_stale { "是" } else { "否" },
-        if next.is_empty() {
-            "无".to_owned()
-        } else {
-            next.join("、")
-        },
-    )
+        }
+        None => output.push_str("暂无。\n"),
+    }
+    output
 }
 
-pub fn write_projection(
-    root: &Path,
-    state: &State,
-    objects: &ObjectVersions,
-    next: &[String],
-) -> Result<(), ToolError> {
-    let content = render(state, objects, next, false);
-    atomic_write(root, &status_path(&state.topic), content.as_bytes())
-}
-
-pub fn projection_matches(
-    root: &Path,
-    state: &State,
-    objects: &ObjectVersions,
-    next: &[String],
-) -> bool {
-    let current = render(state, objects, next, false);
-    std::fs::read(root.join(status_path(&state.topic)))
-        .is_ok_and(|bytes| bytes == current.as_bytes())
+pub fn write(root: &Path, state: &State) -> Result<String, String> {
+    let rendered = render(state);
+    let path = status_path(root, &state.topic);
+    write_atomic(&path, &rendered)?;
+    Ok(rendered)
 }

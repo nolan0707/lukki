@@ -5,7 +5,7 @@ use clap::{Args, Parser, Subcommand};
 use serde_json::Value;
 
 use crate::host;
-use crate::model::{CliOutput, Diagnostic};
+use crate::model::{CliOutput, Decision, Diagnostic, Phase};
 use crate::workflow::{self, Request};
 
 #[derive(Debug, Parser)]
@@ -20,14 +20,18 @@ enum Command {
     Init(TopicOnly),
     Status(TopicOnly),
     Check(TopicOnly),
-    Project(TopicOnly),
     Verify(TopicOnly),
-    ConfirmPlan(ConfirmPlan),
-    ConfirmResearch(ConfirmResearch),
-    SubmitReview(RevisionEvent),
-    ReturnForEvidence(ReturnForEvidence),
+    Project(TopicOnly),
+    Freeze(Freeze),
+    Advance(Advance),
+    Return(Return),
+    Confirm(Confirm),
+    RecordReview(RecordReview),
+    Checkpoint(Checkpoint),
     Pause(Pause),
-    Resume(RevisionEvent),
+    Resume(Resume),
+    Abandon(Abandon),
+    Migrate(Migrate),
     HostHook,
 }
 
@@ -38,31 +42,7 @@ struct TopicOnly {
 }
 
 #[derive(Debug, Args)]
-struct ConfirmPlan {
-    #[arg(long)]
-    topic: String,
-    #[arg(long)]
-    event_id: String,
-    #[arg(long)]
-    expected_revision: u64,
-    #[arg(long)]
-    expected_plan_sha256: String,
-}
-
-#[derive(Debug, Args)]
-struct ConfirmResearch {
-    #[arg(long)]
-    topic: String,
-    #[arg(long)]
-    event_id: String,
-    #[arg(long)]
-    expected_revision: u64,
-    #[arg(long)]
-    expected_research_sha256: String,
-}
-
-#[derive(Debug, Args)]
-struct RevisionEvent {
+struct EventArgs {
     #[arg(long)]
     topic: String,
     #[arg(long)]
@@ -72,31 +52,91 @@ struct RevisionEvent {
 }
 
 #[derive(Debug, Args)]
-struct ReturnForEvidence {
+struct Freeze {
+    #[command(flatten)]
+    event: EventArgs,
     #[arg(long)]
-    topic: String,
+    path: String,
+}
+
+#[derive(Debug, Args)]
+struct Advance {
+    #[command(flatten)]
+    event: EventArgs,
     #[arg(long)]
-    event_id: String,
+    to: String,
+}
+
+#[derive(Debug, Args)]
+struct Return {
+    #[command(flatten)]
+    event: EventArgs,
     #[arg(long)]
-    expected_revision: u64,
+    to: String,
     #[arg(long)]
     reason: String,
-    #[arg(long = "source", required = true)]
-    source: Vec<String>,
+    #[arg(long = "impact")]
+    impact: Vec<String>,
+}
+
+#[derive(Debug, Args)]
+struct Confirm {
+    #[command(flatten)]
+    event: EventArgs,
     #[arg(long)]
-    scope_impact: String,
+    decision: String,
+    #[arg(long)]
+    summary: String,
+}
+
+#[derive(Debug, Args)]
+struct RecordReview {
+    #[command(flatten)]
+    event: EventArgs,
+    #[arg(long)]
+    blocking: u32,
+    #[arg(long)]
+    resolved: u32,
+}
+
+#[derive(Debug, Args)]
+struct Checkpoint {
+    #[command(flatten)]
+    event: EventArgs,
+    #[arg(long)]
+    summary: String,
+    #[arg(long)]
+    next_step: String,
+    #[arg(long = "pending")]
+    pending: Vec<String>,
 }
 
 #[derive(Debug, Args)]
 struct Pause {
-    #[arg(long)]
-    topic: String,
-    #[arg(long)]
-    event_id: String,
-    #[arg(long)]
-    expected_revision: u64,
+    #[command(flatten)]
+    event: EventArgs,
     #[arg(long)]
     reason: String,
+}
+
+#[derive(Debug, Args)]
+struct Resume {
+    #[command(flatten)]
+    event: EventArgs,
+}
+
+#[derive(Debug, Args)]
+struct Abandon {
+    #[command(flatten)]
+    event: EventArgs,
+    #[arg(long)]
+    reason: String,
+}
+
+#[derive(Debug, Args)]
+struct Migrate {
+    #[command(flatten)]
+    event: EventArgs,
 }
 
 #[derive(Debug)]
@@ -104,8 +144,8 @@ pub enum Invocation {
     Request(Request),
     Status(String),
     Check(String),
-    Project(String),
     Verify(String),
+    Project(String),
     HostHook,
 }
 
@@ -115,8 +155,8 @@ impl Invocation {
             Self::Request(request) => request.command(),
             Self::Status(_) => "status",
             Self::Check(_) => "check",
-            Self::Project(_) => "project",
             Self::Verify(_) => "verify",
+            Self::Project(_) => "project",
             Self::HostHook => "host-hook",
         }
     }
@@ -126,8 +166,8 @@ impl Invocation {
             Self::Request(request) => Some(request.topic()),
             Self::Status(topic)
             | Self::Check(topic)
-            | Self::Project(topic)
-            | Self::Verify(topic) => Some(topic),
+            | Self::Verify(topic)
+            | Self::Project(topic) => Some(topic),
             Self::HostHook => None,
         }
     }
@@ -144,16 +184,17 @@ impl ApplicationOutput {
         let exit_code = output.exit_code();
         let json = match serde_json::to_value(output) {
             Ok(json) => Some(json),
-            Err(error) => serde_json::to_value(CliOutput::failure(
+            Err(error) => serde_json::to_value(CliOutput::check_failed(
                 "serialization",
-                Diagnostic::new(
+                None,
+                vec![Diagnostic::blocking(
                     "OUTPUT_SERIALIZATION_FAILED",
                     None,
                     None,
                     None,
                     error.to_string(),
                     "修复结果序列化后重试",
-                ),
+                )],
             ))
             .ok(),
         };
@@ -161,77 +202,139 @@ impl ApplicationOutput {
     }
 }
 
+fn parse_phase(command: &str, value: &str) -> Result<Phase, Box<CliOutput>> {
+    match value {
+        "方向中" => Ok(Phase::Direction),
+        "取证中" => Ok(Phase::Evidence),
+        "问题校准" => Ok(Phase::Questions),
+        "综合中" => Ok(Phase::Synthesis),
+        "证伪审查" => Ok(Phase::Review),
+        "需求基线" => Ok(Phase::Requirements),
+        "方案设计中" => Ok(Phase::Designing),
+        "验证中" => Ok(Phase::Validating),
+        "实现中" => Ok(Phase::Implementing),
+        "交付验收" => Ok(Phase::Acceptance),
+        other => Err(Box::new(CliOutput::rejected(
+            command,
+            None,
+            vec![Diagnostic::blocking(
+                "CLI_ARGUMENTS_INVALID",
+                None,
+                None,
+                None,
+                format!("未知阶段 {other}"),
+                "使用 WORKFLOW.md 中定义的阶段名称",
+            )],
+        ))),
+    }
+}
+
+fn parse_decision(value: &str) -> Result<Decision, Box<CliOutput>> {
+    match value {
+        "direction" | "方向" => Ok(Decision::Direction),
+        "requirements" | "需求基线" => Ok(Decision::Requirements),
+        "design" | "设计" => Ok(Decision::Design),
+        "delivery" | "交付" => Ok(Decision::Delivery),
+        other => Err(Box::new(CliOutput::rejected(
+            "confirm",
+            None,
+            vec![Diagnostic::blocking(
+                "CLI_ARGUMENTS_INVALID",
+                None,
+                None,
+                None,
+                format!("未知确认对象 {other}"),
+                "使用 direction、requirements、design 或 delivery",
+            )],
+        ))),
+    }
+}
+
 pub fn parse_from(args: impl IntoIterator<Item = OsString>) -> Result<Invocation, Box<CliOutput>> {
     let args = args.into_iter().collect::<Vec<_>>();
-    if let Some(command) = args.get(1).and_then(|value| value.to_str())
-        && FUTURE_COMMANDS.contains(&command)
-    {
-        return Err(Box::new(CliOutput::failure(
-            command,
-            Diagnostic::new(
-                "COMMAND_NOT_ENABLED",
-                None,
-                None,
-                None,
-                format!("命令 {command} 尚未开放"),
-                "等待对应阶段完成设计、实现和验证",
-            ),
-        )));
-    }
     let cli = Cli::try_parse_from(args).map_err(|error| {
-        Box::new(CliOutput::failure(
+        Box::new(CliOutput::check_failed(
             "parse",
-            Diagnostic::new(
+            None,
+            vec![Diagnostic::blocking(
                 "CLI_ARGUMENTS_INVALID",
                 None,
                 None,
                 None,
                 error.to_string(),
-                "按命令接口补齐参数；不要使用尚未开放的命令",
-            ),
+                "按命令接口补齐参数",
+            )],
         ))
     })?;
     Ok(match cli.command {
         Command::Init(args) => Invocation::Request(Request::Init { topic: args.topic }),
         Command::Status(args) => Invocation::Status(args.topic),
         Command::Check(args) => Invocation::Check(args.topic),
-        Command::Project(args) => Invocation::Project(args.topic),
         Command::Verify(args) => Invocation::Verify(args.topic),
-        Command::ConfirmPlan(args) => Invocation::Request(Request::ConfirmPlan {
-            topic: args.topic,
-            event_id: args.event_id,
-            expected_revision: args.expected_revision,
-            expected_plan_sha256: args.expected_plan_sha256,
+        Command::Project(args) => Invocation::Project(args.topic),
+        Command::Freeze(args) => Invocation::Request(Request::Freeze {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            path: args.path,
         }),
-        Command::ConfirmResearch(args) => Invocation::Request(Request::ConfirmResearch {
-            topic: args.topic,
-            event_id: args.event_id,
-            expected_revision: args.expected_revision,
-            expected_research_sha256: args.expected_research_sha256,
+        Command::Advance(args) => Invocation::Request(Request::Advance {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            to: parse_phase("advance", &args.to)?,
         }),
-        Command::SubmitReview(args) => Invocation::Request(Request::SubmitReview {
-            topic: args.topic,
-            event_id: args.event_id,
-            expected_revision: args.expected_revision,
-        }),
-        Command::ReturnForEvidence(args) => Invocation::Request(Request::ReturnForEvidence {
-            topic: args.topic,
-            event_id: args.event_id,
-            expected_revision: args.expected_revision,
+        Command::Return(args) => Invocation::Request(Request::Return {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            to: parse_phase("return", &args.to)?,
             reason: args.reason,
-            source: args.source,
-            scope_impact: args.scope_impact,
+            impact: args.impact,
+        }),
+        Command::Confirm(args) => Invocation::Request(Request::Confirm {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            decision: parse_decision(&args.decision)?,
+            summary: args.summary,
+        }),
+        Command::RecordReview(args) => Invocation::Request(Request::RecordReview {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            blocking: args.blocking,
+            resolved: args.resolved,
+        }),
+        Command::Checkpoint(args) => Invocation::Request(Request::Checkpoint {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            summary: args.summary,
+            next_step: args.next_step,
+            pending: args.pending,
         }),
         Command::Pause(args) => Invocation::Request(Request::Pause {
-            topic: args.topic,
-            event_id: args.event_id,
-            expected_revision: args.expected_revision,
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
             reason: args.reason,
         }),
         Command::Resume(args) => Invocation::Request(Request::Resume {
-            topic: args.topic,
-            event_id: args.event_id,
-            expected_revision: args.expected_revision,
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+        }),
+        Command::Abandon(args) => Invocation::Request(Request::Abandon {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
+            reason: args.reason,
+        }),
+        Command::Migrate(args) => Invocation::Request(Request::Migrate {
+            topic: args.event.topic,
+            event_id: args.event.event_id,
+            expected_revision: args.event.expected_revision,
         }),
         Command::HostHook => Invocation::HostHook,
     })
@@ -262,82 +365,16 @@ pub fn root_failure(invocation: &Invocation, message: String) -> ApplicationOutp
             exit_code: 0,
         };
     }
-    ApplicationOutput::cli(CliOutput::failure(
+    ApplicationOutput::cli(CliOutput::check_failed(
         invocation.command(),
-        Diagnostic::new(
+        invocation.topic(),
+        vec![Diagnostic::blocking(
             "REPOSITORY_ROOT_INVALID",
             invocation.topic(),
             None,
             None,
             message,
             "在包含 Cargo.toml 和 docs/WORKFLOW.md 的项目内运行",
-        ),
+        )],
     ))
-}
-
-const FUTURE_COMMANDS: [&str; 8] = [
-    "confirm-design",
-    "start-validation",
-    "return-to-design",
-    "start-implementation",
-    "return-to-validation",
-    "accept-delivery",
-    "abandon",
-    "migrate-workflow",
-];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn parse(arguments: &[&str]) -> Result<Invocation, Box<CliOutput>> {
-        parse_from(arguments.iter().map(OsString::from))
-    }
-
-    #[test]
-    fn parses_multiple_sources_and_quoted_text() {
-        let invocation = parse(&[
-            "research-workflow",
-            "return-for-evidence",
-            "--topic",
-            "TEST-001",
-            "--event-id",
-            "event 1",
-            "--expected-revision",
-            "3",
-            "--reason",
-            "缺少 错误处理 证据",
-            "--source",
-            "one",
-            "--source",
-            "two",
-            "--scope-impact",
-            "不扩大范围",
-        ])
-        .unwrap();
-        let Invocation::Request(Request::ReturnForEvidence { source, reason, .. }) = invocation
-        else {
-            panic!("wrong command");
-        };
-        assert_eq!(source, ["one", "two"]);
-        assert_eq!(reason, "缺少 错误处理 证据");
-    }
-
-    #[test]
-    fn invalid_arguments_return_json_without_a_guessed_topic() {
-        let output =
-            parse(&["research-workflow", "confirm-plan", "--topic", "TEST-001"]).unwrap_err();
-        assert_eq!(output.result, "check_failed");
-        assert!(output.topic.is_none());
-        assert_eq!(output.diagnostics[0].code, "CLI_ARGUMENTS_INVALID");
-        assert!(serde_json::to_value(output).is_ok());
-    }
-
-    #[test]
-    fn later_commands_stay_closed() {
-        for command in FUTURE_COMMANDS {
-            let output = parse(&["research-workflow", command, "--topic", "TEST-001"]).unwrap_err();
-            assert_eq!(output.diagnostics[0].code, "COMMAND_NOT_ENABLED");
-        }
-    }
 }

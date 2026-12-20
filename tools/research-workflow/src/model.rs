@@ -1,27 +1,32 @@
-use std::collections::BTreeMap;
 use std::fmt::{Display, Formatter};
 
 use serde::{Deserialize, Serialize};
 
-pub const SCHEMA_VERSION: u32 = 1;
-pub const SUPPORTED_WORKFLOW_VERSIONS: [u32; 1] = [1];
+pub const SCHEMA_VERSION: u32 = 2;
+pub const WORKFLOW_VERSION: u32 = 3;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Phase {
-    #[serde(rename = "待确认")]
-    PendingConfirmation,
-    #[serde(rename = "调研中")]
-    Researching,
-    #[serde(rename = "调研审查")]
-    ResearchReview,
-    #[serde(rename = "方案中")]
+    #[serde(rename = "方向中")]
+    Direction,
+    #[serde(rename = "取证中")]
+    Evidence,
+    #[serde(rename = "问题校准")]
+    Questions,
+    #[serde(rename = "综合中")]
+    Synthesis,
+    #[serde(rename = "证伪审查")]
+    Review,
+    #[serde(rename = "需求基线")]
+    Requirements,
+    #[serde(rename = "方案设计中")]
     Designing,
-    #[serde(rename = "方案确认")]
-    DesignConfirmed,
     #[serde(rename = "验证中")]
     Validating,
     #[serde(rename = "实现中")]
     Implementing,
+    #[serde(rename = "交付验收")]
+    Acceptance,
     #[serde(rename = "已稳定")]
     Stable,
     #[serde(rename = "暂停")]
@@ -31,19 +36,57 @@ pub enum Phase {
 }
 
 impl Phase {
+    pub const FULL: [Phase; 11] = [
+        Self::Direction,
+        Self::Evidence,
+        Self::Questions,
+        Self::Synthesis,
+        Self::Review,
+        Self::Requirements,
+        Self::Designing,
+        Self::Validating,
+        Self::Implementing,
+        Self::Acceptance,
+        Self::Stable,
+    ];
+
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::PendingConfirmation => "待确认",
-            Self::Researching => "调研中",
-            Self::ResearchReview => "调研审查",
-            Self::Designing => "方案中",
-            Self::DesignConfirmed => "方案确认",
+            Self::Direction => "方向中",
+            Self::Evidence => "取证中",
+            Self::Questions => "问题校准",
+            Self::Synthesis => "综合中",
+            Self::Review => "证伪审查",
+            Self::Requirements => "需求基线",
+            Self::Designing => "方案设计中",
             Self::Validating => "验证中",
             Self::Implementing => "实现中",
+            Self::Acceptance => "交付验收",
             Self::Stable => "已稳定",
             Self::Paused => "暂停",
             Self::Abandoned => "不采用",
         }
+    }
+
+    pub fn artifact_file(self) -> Option<&'static str> {
+        match self {
+            Self::Direction => Some("direction.md"),
+            Self::Evidence => Some("evidence.md"),
+            Self::Questions => Some("questions.md"),
+            Self::Synthesis => Some("synthesis.md"),
+            Self::Review => Some("review.md"),
+            Self::Requirements => Some("requirements.md"),
+            Self::Designing => Some("design.md"),
+            Self::Validating => Some("validation.md"),
+            Self::Implementing => None,
+            Self::Acceptance => Some("delivery.md"),
+            Self::Stable | Self::Paused | Self::Abandoned => None,
+        }
+    }
+
+    pub fn next(self) -> Option<Phase> {
+        let index = Self::FULL.iter().position(|phase| *phase == self)?;
+        Self::FULL.get(index + 1).copied()
     }
 
     pub fn is_terminal(self) -> bool {
@@ -57,19 +100,48 @@ impl Display for Phase {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Decision {
+    #[serde(rename = "方向")]
+    Direction,
+    #[serde(rename = "需求基线")]
+    Requirements,
+    #[serde(rename = "设计")]
+    Design,
+    #[serde(rename = "交付")]
+    Delivery,
+}
+
+impl Decision {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Direction => "方向",
+            Self::Requirements => "需求基线",
+            Self::Design => "设计",
+            Self::Delivery => "交付",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Severity {
+    Blocking,
+    Advisory,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Diagnostic {
     pub code: String,
+    pub severity: Severity,
     pub topic: Option<String>,
     pub path: Option<String>,
     pub line: Option<usize>,
-    pub column: Option<usize>,
     pub message: String,
     pub remediation: String,
 }
 
 impl Diagnostic {
-    pub fn new(
+    pub fn blocking(
         code: impl Into<String>,
         topic: Option<&str>,
         path: Option<&str>,
@@ -79,77 +151,79 @@ impl Diagnostic {
     ) -> Self {
         Self {
             code: code.into(),
+            severity: Severity::Blocking,
             topic: topic.map(str::to_owned),
             path: path.map(str::to_owned),
             line,
-            column: line.map(|_| 1),
+            message: message.into(),
+            remediation: remediation.into(),
+        }
+    }
+
+    pub fn advisory(
+        code: impl Into<String>,
+        topic: Option<&str>,
+        path: Option<&str>,
+        line: Option<usize>,
+        message: impl Into<String>,
+        remediation: impl Into<String>,
+    ) -> Self {
+        Self {
+            code: code.into(),
+            severity: Severity::Advisory,
+            topic: topic.map(str::to_owned),
+            path: path.map(str::to_owned),
+            line,
             message: message.into(),
             remediation: remediation.into(),
         }
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
-pub struct ObjectVersions {
-    #[serde(flatten)]
-    pub values: BTreeMap<String, String>,
-}
-
-impl ObjectVersions {
-    pub fn insert(&mut self, name: &str, hash: Option<String>) {
-        if let Some(hash) = hash {
-            self.values.insert(name.to_owned(), hash);
-        }
-    }
-
-    pub fn get(&self, name: &str) -> Option<&str> {
-        self.values.get(name).map(String::as_str)
-    }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Artifact {
+    pub stage: Phase,
+    pub path: String,
+    pub sha256: String,
+    pub revision: u32,
+    pub stale: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CliOutput {
-    pub schema_version: u32,
-    pub workflow_version: Option<u32>,
-    pub workflow_sha256: Option<String>,
-    pub supported_workflow_versions: Vec<u32>,
-    pub topic: Option<String>,
-    pub command: String,
-    pub result: String,
-    pub phase: Option<Phase>,
-    pub revision: Option<u64>,
-    pub object_versions: ObjectVersions,
-    pub diagnostics: Vec<Diagnostic>,
-    pub allowed_next: Vec<String>,
-    pub projection_stale: bool,
+pub struct Confirmation {
+    pub decision: Decision,
+    pub summary: String,
+    pub active: bool,
+    pub recorded_at: String,
+    pub reopened_reason: Option<String>,
 }
 
-impl CliOutput {
-    pub fn failure(command: &str, diagnostic: Diagnostic) -> Self {
-        Self {
-            schema_version: SCHEMA_VERSION,
-            workflow_version: None,
-            workflow_sha256: None,
-            supported_workflow_versions: SUPPORTED_WORKFLOW_VERSIONS.to_vec(),
-            topic: None,
-            command: command.to_owned(),
-            result: "check_failed".to_owned(),
-            phase: None,
-            revision: None,
-            object_versions: ObjectVersions::default(),
-            diagnostics: vec![diagnostic],
-            allowed_next: Vec::new(),
-            projection_stale: false,
-        }
-    }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Checkpoint {
+    pub phase: Phase,
+    pub summary: String,
+    pub next_step: String,
+    pub pending: Vec<String>,
+    pub recorded_at: String,
+}
 
-    pub fn exit_code(&self) -> u8 {
-        match self.result.as_str() {
-            "passed" | "accepted" | "projection_stale" => 0,
-            "violations" | "rejected" => 1,
-            _ => 2,
-        }
-    }
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReviewState {
+    pub blocking: u32,
+    pub resolved: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Record {
+    pub event_id: String,
+    pub event_type: String,
+    pub actor: String,
+    pub from_phase: Option<Phase>,
+    pub to_phase: Option<Phase>,
+    pub reason: Option<String>,
+    pub impact: Vec<String>,
+    pub revision: u64,
+    pub recorded_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -160,148 +234,77 @@ pub struct State {
     pub phase: Phase,
     pub revision: u64,
     pub resume_phase: Option<Phase>,
+    pub artifacts: Vec<Artifact>,
+    pub confirmations: Vec<Confirmation>,
+    pub checkpoints: Vec<Checkpoint>,
+    pub review: ReviewState,
     pub records: Vec<Record>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Record {
-    pub sequence: u64,
-    pub event_id: String,
-    pub event_type: String,
-    pub workflow_version: u32,
-    pub workflow_sha256: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub previous_workflow_version: Option<u32>,
-    pub actor: String,
-    pub expected_revision: u64,
-    #[serde(default)]
-    pub result_revision: u64,
-    pub from_phase: Option<Phase>,
-    pub requested_phase: Option<Phase>,
-    pub object_versions: ObjectVersions,
-    pub input_manifest: Vec<FileHash>,
-    pub rule_results: Vec<RuleResult>,
-    pub confirmation: Option<Confirmation>,
-    pub decision: String,
-    pub reason_codes: Vec<String>,
-    #[serde(default)]
-    pub details: BTreeMap<String, serde_json::Value>,
-    #[serde(default)]
-    pub request_sha256: String,
-    #[serde(default)]
-    pub projection_stale: bool,
-    pub recorded_at: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct FileHash {
-    pub path: String,
-    pub sha256: Option<String>,
+impl State {
+    pub fn active_confirmation(&self, decision: Decision) -> Option<&Confirmation> {
+        self.confirmations
+            .iter()
+            .rev()
+            .find(|item| item.decision == decision && item.active)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RuleResult {
-    pub rule_id: String,
-    pub rule_version: u32,
-    pub manifest_sha256: String,
-    pub status: String,
+pub struct CliOutput {
+    pub command: String,
+    pub result: String,
+    pub topic: Option<String>,
+    pub state: Option<State>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Confirmation {
-    pub kind: String,
-    pub submitted_by: String,
-    pub object_sha256: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SourcesFile {
-    pub schema_version: u32,
-    pub topic: String,
-    #[serde(default)]
-    pub sources: Vec<SourceRecord>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SourceRecord {
-    pub source_id: String,
-    #[serde(default)]
-    pub case_path: Option<String>,
-    pub coverage: String,
-    #[serde(default)]
-    pub material_types: Vec<String>,
-    #[serde(default)]
-    pub commit: Option<String>,
-    #[serde(default)]
-    pub tree_paths: Vec<String>,
-    #[serde(default)]
-    pub catalog_url: Option<String>,
-    #[serde(default)]
-    pub catalog_read_at: Option<String>,
-    #[serde(default)]
-    pub selection_reason: Option<String>,
-    #[serde(default)]
-    pub candidates: Vec<Candidate>,
-    #[serde(default)]
-    pub gaps: Vec<SourceGap>,
-    pub outcome: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Candidate {
-    pub locator: String,
-    pub disposition: String,
-    #[serde(default)]
-    pub reading_ref: Option<String>,
-    #[serde(default)]
-    pub reason: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SourceGap {
-    pub evidence: String,
-    #[serde(default)]
-    pub questions: Vec<String>,
-    pub required_condition: String,
-}
-
-#[derive(Debug, Clone)]
-pub struct Spec {
-    pub version: u32,
-    pub sha256: String,
-    pub path: String,
-}
-
-#[derive(Debug, Clone)]
-pub struct ToolError {
-    pub message: String,
-}
-
-impl ToolError {
-    pub fn new(message: impl Into<String>) -> Self {
+impl CliOutput {
+    pub fn accepted(command: &str, state: State) -> Self {
         Self {
-            message: message.into(),
+            command: command.to_owned(),
+            result: "accepted".to_owned(),
+            topic: Some(state.topic.clone()),
+            state: Some(state),
+            diagnostics: Vec::new(),
         }
     }
-}
 
-impl Display for ToolError {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(&self.message)
+    pub fn rejected(command: &str, topic: Option<&str>, diagnostics: Vec<Diagnostic>) -> Self {
+        Self {
+            command: command.to_owned(),
+            result: "rejected".to_owned(),
+            topic: topic.map(str::to_owned),
+            state: None,
+            diagnostics,
+        }
     }
-}
 
-impl std::error::Error for ToolError {}
-
-impl From<std::io::Error> for ToolError {
-    fn from(error: std::io::Error) -> Self {
-        Self::new(error.to_string())
+    pub fn check_failed(command: &str, topic: Option<&str>, diagnostics: Vec<Diagnostic>) -> Self {
+        Self {
+            command: command.to_owned(),
+            result: "check_failed".to_owned(),
+            topic: topic.map(str::to_owned),
+            state: None,
+            diagnostics,
+        }
     }
-}
 
-impl From<serde_json::Error> for ToolError {
-    fn from(error: serde_json::Error) -> Self {
-        Self::new(error.to_string())
+    pub fn status(command: &str, state: State, diagnostics: Vec<Diagnostic>) -> Self {
+        Self {
+            command: command.to_owned(),
+            result: "ok".to_owned(),
+            topic: Some(state.topic.clone()),
+            state: Some(state),
+            diagnostics,
+        }
+    }
+
+    pub fn exit_code(&self) -> u8 {
+        match self.result.as_str() {
+            "accepted" | "ok" => 0,
+            "rejected" => 1,
+            _ => 2,
+        }
     }
 }

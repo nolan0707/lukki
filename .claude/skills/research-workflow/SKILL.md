@@ -1,55 +1,42 @@
----
-name: research-workflow
-description: 创建、继续、审查或确认技术专题研究时使用。通过 research-workflow CLI 读取受控状态、执行已确认的阶段操作并解释诊断。
----
+# 研究工作流操作入口
 
-# 研究工作流
+本 Skill 说明如何操作 `research-workflow` 工具与独立审查者。阶段规则、交接契约、确认语义、审查阻断项、验收 rubric 与回溯规则以 `docs/WORKFLOW.md` 为唯一权威；本 Skill 不重述规范。
 
-用户通过自然语言操作专题。本 Skill 负责理解意图和引导流程；`WORKFLOW.md` 与已确认的工具设计规定规则，`research-workflow` 负责检查和迁移。不要自行改写状态或降低检查要求。
+## 读取状态
 
-## 开始或继续专题
-
-先在仓库根目录运行：
+在仓库根目录运行：
 
 ```bash
 ./target/debug/research-workflow status --topic <TOPIC>
 ```
 
-以返回的 JSON 为准，向用户展示阶段、`revision`、计划哈希和调研对象哈希。请求确认前重新读取状态，确保用户看到的是本次待确认对象。
+以返回 JSON 的 `state` 与 `diagnostics` 为准，向用户展示阶段、`revision`、有效确认与冻结产物。`diagnostics` 中 `severity` 为 `blocking` 的项会阻断迁移，`advisory` 只提示。
 
-如果返回 `STATE_NOT_FOUND`，可以先按 `docs/WORKFLOW.md` 起草 `00-research-plan.md`，再运行 `init`。`init` 只建立 `待确认` 状态，不代表用户已确认计划。已有历史专题不能未经用户同意直接纳入控制。
+状态不存在时先按 `docs/topics/_template/` 创建专题目录与 `direction.md`，再运行 `init --topic <TOPIC>`。
 
 ## 阶段操作
 
-- 用户明确确认当前计划后，使用新的 `event_id` 调用 `confirm-plan`，传入当前 `revision` 和计划哈希。
-- `调研中` 的计划修订会使旧确认失效；重新展示哈希并取得确认。
-- 来源覆盖、综合和规则检查完成后，用当前 `revision` 调用 `submit-review`。
-- 在 `调研审查` 中，只有用户明确确认当前调研并同意进入设计时，才调用 `confirm-research`，传入当前 `revision` 和调研对象哈希。
-- 补证退回使用 `return-for-evidence`，完整提供原因、一个或多个 `--source` 和范围影响。
-- 暂停和恢复分别使用 `pause`、`resume`。第一阶段不要尝试方案阶段的暂停恢复或后续生命周期命令。
+所有变更命令都带 `--event-id` 与 `--expected-revision`；`event-id` 重复时幂等返回，`expected-revision` 过期时返回 `REVISION_MISMATCH`，重新读取状态后再试。
 
-每次迁移使用新的、可辨识的 `event_id`；只有工具指示重复同一请求时才复用。不要从旧答复复制已过期的版本或哈希。讨论、提问和摘要都不等于用户确认。
+- `freeze --path docs/topics/<TOPIC>/<当前阶段产物>`：记录当前阶段产物摘要并冻结。产物被修改后 `check` 报 `FROZEN_ARTIFACT_MODIFIED`。
+- `confirm --decision direction|requirements|design|delivery --summary "<确认的决策或风险>"`：记录用户确认。只有用户明确确认后才调用；不得由 Claude 代替用户确认。
+- `advance --to <下一阶段>`：按 `WORKFLOW.md` 顺序前进，自动检查冻结产物、确认关卡、审查阻断项闭环与产物字段。
+- `return --to <上游阶段或当前阶段> --reason "<原因>" --impact <编号>`：阶段回溯；目标阶段及其下游的产物标记待复核，受影响确认重开。用户在确认关卡要求调整本阶段已冻结产物时，回溯到当前阶段解冻，修改后重新 `freeze`。
+- `record-review --blocking <n> --resolved <m>`：登记独立审查者的阻断项与已解决数量。
+- `checkpoint --summary "<小结>" --next-step "<下一步>" --pending <项>`：记录检查点，用于长阶段与中断恢复。
+- `pause --reason "<原因>"` / `resume`：暂停与恢复。
+- `abandon --reason "<原因>"`：标记不采用。
+- `migrate`：状态里的规范版本落后于当前版本时，把它更新到当前版本并留下记录。只改版本，不替专题补内容；`status` 提示规范版本不符时使用。
+- `check`、`verify`、`project`：检查、核对投影、重建投影。投影过期时先确认权威状态有效再 `project`。
 
-## 研究材料
+## 独立审查者
 
-研究计划覆盖 `docs/WORKFLOW.md` 的八类通用问题及回答充分标准。`01-research.md` 以共用领域模型统一概念、操作和结果语义，分别组织问题域、解决方案域和两域效果评价。调研审查按以下顺序进行：
+证伪审查与需求基线审查必须使用独立上下文的审查者（`independent-reviewer` SubAgent 或人），只提供冻结产物、`docs/WORKFLOW.md` 与对应 rubric，不提供作者推理过程。按需使用 `evidence-coverage-checker` 与 `design-contrast`（后者先独立写使用方代码并推导候选，再对照来源）。子代理 prompt 首行写 `Research-Topic: <TOPIC>`。阻断项须逐条回应并更新 `record-review` 后才能继续；阻断项未全部闭环时 `advance` 与 `confirm` 都会拒绝。产物引用了用例结果或变异检查结果时，审查者按产物登记的命令重新运行并比对。
 
-1. 检查八类问题是否得到直接回答，未回答部分是否明确登记。
-2. 检查两域的模型一致性、需求推导、I/C 分类和候选机制。
-3. 独立检查两域评价是否有效：维度与指标是否对应评价目标，基线、样本、定义、计算方法和判定规则是否可复核，缺失、零分母、波动、指标冲突和口径修订是否按规范处理，六类评价复盘是否完成。
-4. 检查来源覆盖和范围边界：目录或路径筛查、候选采用或排除、未读缺口、范围变化和确认记录是否一致，定向选读不得写成来源已完成覆盖。
-5. 最后核对编号、链接、表格、术语和证据格式。
+## 恢复
 
-两域归属、概念一致性和回答充分性属于语义审查，不能用标题、关键词、编号或工具结构检查代替。工具未提供这类判定能力时，明确保留人工审查，不自行声明已经自动通过。
+中断后先 `status`，再读最新检查点与冻结产物摘要；确认状态与磁盘一致后从未完成的下一步继续。已确认且输入未变的工作不重做。
 
-受控文件由 Hook 按阶段保护。直接读取 `external/` 不能关联专题时，改用带 `RESEARCH_TOPIC=<TOPIC>` 的明确只读 Bash 命令。启动研究或设计子代理时，在 prompt 首行写 `Research-Topic: <TOPIC>`。`调研中` 启动研究子代理须确保计划确认仍有效；`方案中` 可以启动设计子代理，但不得借此补充新取证。
+## 结果报告
 
-不要用 Write、Edit、Obsidian 或 shell 直接修改 `control/state.json`、`control/STATUS.md` 和记录文件。`host-hook` 只由项目 Hook 配置调用，不作为普通命令执行。
-
-## 检查与结果
-
-需要时运行 `check`；记录或投影异常时运行 `verify`，仅在权威状态有效但投影过期时用 `project` 修复。PostToolUse 返回的局部诊断不能代替迁移前的完整检查。
-
-按 CLI 的权威结果报告成功、拒绝或检查失败，不预告阶段已经变化。退出码 0 表示通过或接受，1 表示规则违规或拒绝，2 表示检查失败。投影过期时说明权威迁移没有回滚，再处理投影。
-
-本 Skill 不使用动态 shell 注入、`allowed-tools` 预授权或局部 Hook，也不调用模型进行规则检查。
+按工具 JSON 报告成功、拒绝或检查失败；退出码 0 表示接受或通过，1 表示拒绝，2 表示检查失败。工具检查只覆盖可判定约束，语义质量仍由 rubric 与独立审查者判断。

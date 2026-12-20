@@ -1,50 +1,63 @@
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
 
-use serde::Serialize;
-
+use crate::check::{check_state, phase_artifact_ready, upsert_artifact};
 use crate::model::{
-    CliOutput, Confirmation, Diagnostic, ObjectVersions, Phase, Record, SCHEMA_VERSION,
-    SUPPORTED_WORKFLOW_VERSIONS, Spec, State, ToolError,
+    CliOutput, Confirmation, Decision, Diagnostic, Phase, Record, ReviewState, SCHEMA_VERSION,
+    State, WORKFLOW_VERSION,
 };
-use crate::projection::{allowed_next, projection_matches, write_projection};
-use crate::rules::{self, GateEvent, RuleContext, RuleId};
-use crate::snapshot::{
-    Snapshot, capture_for_topic, ensure_supported_spec, plan_path, read_spec, research_path,
-    sources_path,
+use crate::projection;
+use crate::store::{
+    now_iso, read_state, read_state_any_workflow_version, relative, save_state, sha256_file,
+    state_path, status_path, topic_dir, validate_topic_id,
 };
-use crate::store::{TopicLock, now_rfc3339, read_state, request_hash, write_state};
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(tag = "command", rename_all = "kebab-case")]
+#[derive(Debug, Clone)]
 pub enum Request {
     Init {
         topic: String,
     },
-    ConfirmPlan {
+    Freeze {
         topic: String,
         event_id: String,
         expected_revision: u64,
-        expected_plan_sha256: String,
+        path: String,
     },
-    ConfirmResearch {
+    Advance {
         topic: String,
         event_id: String,
         expected_revision: u64,
-        expected_research_sha256: String,
+        to: Phase,
     },
-    SubmitReview {
+    Return {
         topic: String,
         event_id: String,
         expected_revision: u64,
-    },
-    ReturnForEvidence {
-        topic: String,
-        event_id: String,
-        expected_revision: u64,
+        to: Phase,
         reason: String,
-        source: Vec<String>,
-        scope_impact: String,
+        impact: Vec<String>,
+    },
+    Confirm {
+        topic: String,
+        event_id: String,
+        expected_revision: u64,
+        decision: Decision,
+        summary: String,
+    },
+    RecordReview {
+        topic: String,
+        event_id: String,
+        expected_revision: u64,
+        blocking: u32,
+        resolved: u32,
+    },
+    Checkpoint {
+        topic: String,
+        event_id: String,
+        expected_revision: u64,
+        summary: String,
+        next_step: String,
+        pending: Vec<String>,
     },
     Pause {
         topic: String,
@@ -57,860 +70,844 @@ pub enum Request {
         event_id: String,
         expected_revision: u64,
     },
+    Abandon {
+        topic: String,
+        event_id: String,
+        expected_revision: u64,
+        reason: String,
+    },
+    Migrate {
+        topic: String,
+        event_id: String,
+        expected_revision: u64,
+    },
 }
 
 impl Request {
+    pub fn command(&self) -> &'static str {
+        match self {
+            Self::Init { .. } => "init",
+            Self::Freeze { .. } => "freeze",
+            Self::Advance { .. } => "advance",
+            Self::Return { .. } => "return",
+            Self::Confirm { .. } => "confirm",
+            Self::RecordReview { .. } => "record-review",
+            Self::Checkpoint { .. } => "checkpoint",
+            Self::Pause { .. } => "pause",
+            Self::Resume { .. } => "resume",
+            Self::Abandon { .. } => "abandon",
+            Self::Migrate { .. } => "migrate",
+        }
+    }
+
     pub fn topic(&self) -> &str {
         match self {
             Self::Init { topic }
-            | Self::ConfirmPlan { topic, .. }
-            | Self::ConfirmResearch { topic, .. }
-            | Self::SubmitReview { topic, .. }
-            | Self::ReturnForEvidence { topic, .. }
+            | Self::Freeze { topic, .. }
+            | Self::Advance { topic, .. }
+            | Self::Return { topic, .. }
+            | Self::Confirm { topic, .. }
+            | Self::RecordReview { topic, .. }
+            | Self::Checkpoint { topic, .. }
             | Self::Pause { topic, .. }
-            | Self::Resume { topic, .. } => topic,
+            | Self::Resume { topic, .. }
+            | Self::Abandon { topic, .. }
+            | Self::Migrate { topic, .. } => topic,
         }
-    }
-
-    pub fn command(&self) -> &str {
-        match self {
-            Self::Init { .. } => "init",
-            Self::ConfirmPlan { .. } => "confirm-plan",
-            Self::ConfirmResearch { .. } => "confirm-research",
-            Self::SubmitReview { .. } => "submit-review",
-            Self::ReturnForEvidence { .. } => "return-for-evidence",
-            Self::Pause { .. } => "pause",
-            Self::Resume { .. } => "resume",
-        }
-    }
-
-    fn event_id(&self) -> String {
-        match self {
-            Self::Init { topic } => format!("init:{topic}"),
-            Self::ConfirmPlan { event_id, .. }
-            | Self::ConfirmResearch { event_id, .. }
-            | Self::SubmitReview { event_id, .. }
-            | Self::ReturnForEvidence { event_id, .. }
-            | Self::Pause { event_id, .. }
-            | Self::Resume { event_id, .. } => event_id.clone(),
-        }
-    }
-
-    fn expected_revision(&self) -> u64 {
-        match self {
-            Self::Init { .. } => 0,
-            Self::ConfirmPlan {
-                expected_revision, ..
-            }
-            | Self::ConfirmResearch {
-                expected_revision, ..
-            }
-            | Self::SubmitReview {
-                expected_revision, ..
-            }
-            | Self::ReturnForEvidence {
-                expected_revision, ..
-            }
-            | Self::Pause {
-                expected_revision, ..
-            }
-            | Self::Resume {
-                expected_revision, ..
-            } => *expected_revision,
-        }
-    }
-
-    fn details(&self) -> BTreeMap<String, serde_json::Value> {
-        let mut details = BTreeMap::new();
-        if let Self::ReturnForEvidence {
-            reason,
-            source,
-            scope_impact,
-            ..
-        } = self
-        {
-            details.insert("reason".to_owned(), reason.clone().into());
-            details.insert("source".to_owned(), source.clone().into());
-            details.insert("scope_impact".to_owned(), scope_impact.clone().into());
-        }
-        if let Self::Pause { reason, .. } = self {
-            details.insert("reason".to_owned(), reason.clone().into());
-        }
-        details
-    }
-
-    fn confirmation(&self, objects: &ObjectVersions) -> Option<Confirmation> {
-        let (kind, object) = match self {
-            Self::ConfirmPlan { .. } => ("plan", objects.get("plan_sha256")),
-            Self::ConfirmResearch { .. } => ("research", objects.get("research_sha256")),
-            _ => return None,
-        };
-        Some(Confirmation {
-            kind: kind.to_owned(),
-            submitted_by: "claude-code".to_owned(),
-            object_sha256: object.map(str::to_owned),
-        })
-    }
-
-    fn gate_event(&self, objects: &ObjectVersions) -> Option<GateEvent> {
-        let (expected_plan_sha256, expected_research_sha256) = match self {
-            Self::ConfirmPlan {
-                expected_plan_sha256,
-                ..
-            } => (Some(expected_plan_sha256.clone()), None),
-            Self::ConfirmResearch {
-                expected_research_sha256,
-                ..
-            } => (None, Some(expected_research_sha256.clone())),
-            _ => (None, None),
-        };
-        (!matches!(self, Self::Init { .. })).then(|| GateEvent {
-            event_type: self.command().to_owned(),
-            expected_revision: self.expected_revision(),
-            expected_plan_sha256,
-            expected_research_sha256,
-            confirmation: self.confirmation(objects),
-        })
     }
 }
 
-pub fn execute(root: &Path, request: &Request) -> CliOutput {
-    execute_inner(root, request)
-        .unwrap_or_else(|error| failure_from_error(request.command(), request.topic(), error))
-}
-
-fn execute_inner(root: &Path, request: &Request) -> Result<CliOutput, ToolError> {
-    validate_topic(request.topic())?;
-    let _lock = TopicLock::acquire(root, request.topic())?;
-    if matches!(request, Request::Init { .. }) {
-        return initialize(root, request.topic());
-    }
-    let mut state = read_state(root, request.topic())?;
-    let request_sha256 = request_hash(request)?;
-    if let Some(record) = state
-        .records
-        .iter()
-        .find(|record| record.event_id == request.event_id())
-    {
-        if record.request_sha256 == request_sha256 {
-            return Ok(output_from_record(&state, record));
-        }
-        return Ok(rejected_without_record(
-            &state,
-            request,
-            "EVENT_ID_REUSE",
-            "相同 event_id 携带了不同请求",
-        ));
-    }
-    let spec = read_spec(root)?;
-    let snapshot = capture_for_topic(root, request.topic())?;
-    let include_research = snapshot.contains(&research_path(request.topic()))
-        || snapshot.contains(&sources_path(request.topic()));
-    let objects = snapshot.object_versions(request.topic(), include_research);
-    let event = request.gate_event(&objects);
-    let rule_ids = migration_rules(&state, request);
-    let context = RuleContext {
-        topic: request.topic(),
-        state: &state,
-        spec: &spec,
-        snapshot: &snapshot,
-        objects: &objects,
-        event: event.as_ref(),
-    };
-    let mut rule_results = rules::run(&context, &rule_ids);
-    let mut extra_diagnostics = request_diagnostics(request);
-    if !snapshot.unchanged()? {
-        extra_diagnostics.push(Diagnostic::new(
-            "INPUT_CHANGED",
-            Some(request.topic()),
-            None,
-            None,
-            "检查期间输入发生变化",
-            "重新读取当前状态并使用新事件重试",
-        ));
-    }
-    let accepted = extra_diagnostics.is_empty() && rules::all_passed(&rule_results);
-    if !extra_diagnostics.is_empty() {
-        let manifest = crate::snapshot::hash_manifest(&snapshot.all_manifest());
-        rule_results.push(crate::model::RuleResult {
-            rule_id: "GATE-001".to_owned(),
-            rule_version: 1,
-            manifest_sha256: manifest,
-            status: "violations".to_owned(),
-            diagnostics: extra_diagnostics,
-        });
-    }
-    let from_phase = state.phase;
-    let requested_phase = if accepted {
-        transition(&state, request)?
-    } else {
-        from_phase
-    };
-    if accepted {
-        state.phase = requested_phase;
-        state.revision += 1;
-        state.resume_phase = if request.command() == "pause" {
-            Some(from_phase)
-        } else {
-            None
-        };
-    }
-    let diagnostics = rules::diagnostics(&rule_results);
-    let reason_codes = diagnostics
-        .iter()
-        .map(|diagnostic| diagnostic.code.clone())
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    let record = Record {
-        sequence: state.records.len() as u64 + 1,
-        event_id: request.event_id(),
-        event_type: request.command().to_owned(),
-        workflow_version: state.workflow_version,
-        workflow_sha256: spec.sha256.clone(),
-        previous_workflow_version: None,
-        actor: "claude-code".to_owned(),
-        expected_revision: request.expected_revision(),
-        result_revision: state.revision,
-        from_phase: Some(from_phase),
-        requested_phase: Some(requested_phase),
-        object_versions: objects.clone(),
-        input_manifest: snapshot.all_manifest(),
-        rule_results,
-        confirmation: request.confirmation(&objects),
-        decision: if accepted { "accepted" } else { "rejected" }.to_owned(),
-        reason_codes,
-        details: request.details(),
-        request_sha256,
-        projection_stale: false,
-        recorded_at: now_rfc3339()?,
-    };
-    state.records.push(record);
-    write_state(root, &state)?;
-    finish_migration(root, state, spec, objects, request.command().to_owned())
-}
-
-fn initialize(root: &Path, topic: &str) -> Result<CliOutput, ToolError> {
-    let spec = read_spec(root)?;
-    ensure_supported_spec(&spec)?;
-    let directory = root.join(format!("docs/topics/{topic}"));
-    if !directory.is_dir() || !directory.join("00-research-plan.md").is_file() {
-        return Err(ToolError::new(format!(
-            "INIT_INPUT_INVALID：Topic 目录和 00-research-plan.md 必须已经存在：{topic}"
-        )));
-    }
-    if directory.join("control/state.json").exists() {
-        let state = read_state(root, topic)?;
-        if let Some(record) = state
-            .records
-            .iter()
-            .find(|record| record.event_id == format!("init:{topic}"))
-        {
-            return Ok(output_from_record(&state, record));
-        }
-        return Err(ToolError::new("STATE_ALREADY_EXISTS：Topic 已有权威状态"));
-    }
-    let snapshot = capture_for_topic(root, topic)?;
-    if !snapshot.unchanged()? {
-        return Err(ToolError::new(
-            "INPUT_CHANGED：初始化期间输入发生变化，未建立状态",
-        ));
-    }
-    let objects = snapshot.object_versions(topic, false);
-    let mut state = State {
-        schema_version: SCHEMA_VERSION,
-        workflow_version: spec.version,
-        topic: topic.to_owned(),
-        phase: Phase::PendingConfirmation,
-        revision: 1,
-        resume_phase: None,
-        records: Vec::new(),
-    };
-    let request = Request::Init {
-        topic: topic.to_owned(),
-    };
-    let record = Record {
-        sequence: 1,
-        event_id: format!("init:{topic}"),
-        event_type: "initialize".to_owned(),
-        workflow_version: spec.version,
-        workflow_sha256: spec.sha256.clone(),
-        previous_workflow_version: None,
-        actor: "claude-code".to_owned(),
-        expected_revision: 0,
-        result_revision: 1,
-        from_phase: None,
-        requested_phase: Some(Phase::PendingConfirmation),
-        object_versions: objects.clone(),
-        input_manifest: snapshot.all_manifest(),
-        rule_results: Vec::new(),
-        confirmation: None,
-        decision: "accepted".to_owned(),
-        reason_codes: Vec::new(),
-        details: BTreeMap::new(),
-        request_sha256: request_hash(&request)?,
-        projection_stale: false,
-        recorded_at: now_rfc3339()?,
-    };
-    state.records.push(record);
-    write_state(root, &state)?;
-    finish_migration(root, state, spec, objects, "init".to_owned())
-}
-
-fn finish_migration(
-    root: &Path,
-    mut state: State,
-    spec: Spec,
-    objects: ObjectVersions,
-    command: String,
-) -> Result<CliOutput, ToolError> {
-    let plan_valid = rules::plan_confirmation_valid(&state, objects.get("plan_sha256"));
-    let spec_compatible = SUPPORTED_WORKFLOW_VERSIONS.contains(&state.workflow_version)
-        && state.workflow_version == spec.version;
-    let next = allowed_next(&state, plan_valid, spec_compatible);
-    let projection_result = write_projection(root, &state, &objects, &next);
-    let projection_stale = projection_result.is_err();
-    if projection_stale {
-        if let Some(record) = state.records.last_mut() {
-            record.projection_stale = true;
-        }
-        let _ = write_state(root, &state);
-    }
-    let latest = state
-        .records
-        .last()
-        .expect("migration always appends a record");
-    let accepted = latest.decision == "accepted";
-    Ok(CliOutput {
-        schema_version: SCHEMA_VERSION,
-        workflow_version: Some(state.workflow_version),
-        workflow_sha256: Some(spec.sha256),
-        supported_workflow_versions: SUPPORTED_WORKFLOW_VERSIONS.to_vec(),
-        topic: Some(state.topic.clone()),
+fn reject(command: &str, topic: &str, code: &str, message: String, remediation: &str) -> CliOutput {
+    CliOutput::rejected(
         command,
-        result: if projection_stale {
-            "projection_stale"
-        } else if accepted {
-            "accepted"
-        } else {
-            "rejected"
-        }
-        .to_owned(),
-        phase: Some(state.phase),
-        revision: Some(state.revision),
-        object_versions: objects,
-        diagnostics: rules::diagnostics(&latest.rule_results),
-        allowed_next: next,
-        projection_stale,
-    })
-}
-
-pub fn status(root: &Path, topic: &str) -> CliOutput {
-    read_only(root, topic, "status", |state, spec, _snapshot, objects| {
-        let mut diagnostics = spec_diagnostics(state, spec);
-        let spec_compatible = diagnostics.is_empty();
-        let next = allowed_next(
-            state,
-            rules::plan_confirmation_valid(state, objects.get("plan_sha256")),
-            spec_compatible,
-        );
-        let stale = !projection_matches(root, state, objects, &next);
-        if stale {
-            diagnostics.push(Diagnostic::new(
-                "PROJECTION_STALE",
-                Some(topic),
-                Some(&crate::snapshot::status_path(topic)),
-                None,
-                "状态投影缺失或与权威状态不同",
-                "执行 research-workflow project 重新生成",
-            ));
-        }
-        Ok(output_for_read(
-            state,
-            spec,
-            objects.clone(),
-            "status",
-            if diagnostics.is_empty() {
-                "passed"
-            } else {
-                "violations"
-            },
-            diagnostics,
-            next,
-        ))
-    })
-}
-
-pub fn check(root: &Path, topic: &str) -> CliOutput {
-    read_only(root, topic, "check", |state, spec, snapshot, objects| {
-        let ids = check_rules(state);
-        let context = RuleContext {
-            topic,
-            state,
-            spec,
-            snapshot,
-            objects,
-            event: None,
-        };
-        let results = rules::run(&context, &ids);
-        let mut diagnostics = spec_diagnostics(state, spec);
-        diagnostics.extend(rules::diagnostics(&results));
-        let next = allowed_next(
-            state,
-            rules::plan_confirmation_valid(state, objects.get("plan_sha256")),
-            spec_diagnostics(state, spec).is_empty(),
-        );
-        Ok(output_for_read(
-            state,
-            spec,
-            objects.clone(),
-            "check",
-            if diagnostics.is_empty() {
-                "passed"
-            } else {
-                "violations"
-            },
-            diagnostics,
-            next,
-        ))
-    })
-}
-
-pub fn project(root: &Path, topic: &str) -> CliOutput {
-    read_only(root, topic, "project", |state, spec, _snapshot, objects| {
-        let diagnostics = spec_diagnostics(state, spec);
-        let next = allowed_next(
-            state,
-            rules::plan_confirmation_valid(state, objects.get("plan_sha256")),
-            diagnostics.is_empty(),
-        );
-        write_projection(root, state, objects, &next)?;
-        Ok(output_for_read(
-            state,
-            spec,
-            objects.clone(),
-            "project",
-            if diagnostics.is_empty() {
-                "passed"
-            } else {
-                "violations"
-            },
-            diagnostics,
-            next,
-        ))
-    })
-}
-
-pub fn verify(root: &Path, topic: &str) -> CliOutput {
-    read_only(root, topic, "verify", |state, spec, _snapshot, objects| {
-        let mut diagnostics = verify_records(state);
-        diagnostics.extend(spec_diagnostics(state, spec));
-        let next = allowed_next(
-            state,
-            rules::plan_confirmation_valid(state, objects.get("plan_sha256")),
-            spec_diagnostics(state, spec).is_empty(),
-        );
-        if !projection_matches(root, state, objects, &next) {
-            diagnostics.push(Diagnostic::new(
-                "PROJECTION_STALE",
-                Some(topic),
-                Some(&crate::snapshot::status_path(topic)),
-                None,
-                "状态投影缺失或内容不同",
-                "执行 project 修复投影",
-            ));
-        }
-        if let Some(previous) = state
-            .records
-            .iter()
-            .rev()
-            .find(|record| record.decision == "accepted")
-        {
-            let names = previous
-                .object_versions
-                .values
-                .keys()
-                .chain(objects.values.keys())
-                .collect::<BTreeSet<_>>();
-            for name in names {
-                if previous.object_versions.get(name) != objects.get(name) {
-                    diagnostics.push(Diagnostic::new(
-                        "INPUT_CHANGED",
-                        Some(topic),
-                        None,
-                        None,
-                        format!("当前 {name} 与最近接受记录不同"),
-                        "需要迁移时重新检查并取得新确认",
-                    ));
-                }
-            }
-        }
-        Ok(output_for_read(
-            state,
-            spec,
-            objects.clone(),
-            "verify",
-            if diagnostics.is_empty() {
-                "passed"
-            } else {
-                "violations"
-            },
-            diagnostics,
-            next,
-        ))
-    })
-}
-
-fn read_only<F>(root: &Path, topic: &str, command: &str, operation: F) -> CliOutput
-where
-    F: FnOnce(&State, &Spec, &Snapshot, &ObjectVersions) -> Result<CliOutput, ToolError>,
-{
-    let result = (|| {
-        validate_topic(topic)?;
-        let state = read_state(root, topic)?;
-        let spec = read_spec(root)?;
-        let snapshot = capture_for_topic(root, topic)?;
-        let include_research =
-            snapshot.contains(&research_path(topic)) || snapshot.contains(&sources_path(topic));
-        let objects = snapshot.object_versions(topic, include_research);
-        operation(&state, &spec, &snapshot, &objects)
-    })();
-    result.unwrap_or_else(|error| failure_from_error(command, topic, error))
-}
-
-fn verify_records(state: &State) -> Vec<Diagnostic> {
-    let mut diagnostics = Vec::new();
-    let mut revision = 0;
-    let mut phase = None;
-    let mut event_ids = BTreeSet::new();
-    for (index, record) in state.records.iter().enumerate() {
-        if record.sequence != index as u64 + 1 || !event_ids.insert(&record.event_id) {
-            diagnostics.push(verify_diagnostic(
-                state,
-                "RECORD_CHAIN_INVALID",
-                "记录序号不连续或 event_id 重复",
-            ));
-        }
-        if record.workflow_version != state.workflow_version {
-            diagnostics.push(verify_diagnostic(
-                state,
-                "WORKFLOW_VERSION_CHAIN_INVALID",
-                "记录规范版本与当前绑定不一致",
-            ));
-        }
-        if record.from_phase != phase {
-            diagnostics.push(verify_diagnostic(
-                state,
-                "PHASE_CHAIN_INVALID",
-                "记录原阶段与前一条记录不一致",
-            ));
-        }
-        if record.decision == "accepted" {
-            if record.expected_revision != revision {
-                diagnostics.push(verify_diagnostic(
-                    state,
-                    "REVISION_CHAIN_INVALID",
-                    "接受记录的预期版本不连续",
-                ));
-            }
-            revision += 1;
-            phase = record.requested_phase;
-        } else if record.decision != "rejected" {
-            diagnostics.push(verify_diagnostic(
-                state,
-                "DECISION_INVALID",
-                "记录 decision 无效",
-            ));
-        }
-        if record.result_revision != revision {
-            diagnostics.push(verify_diagnostic(
-                state,
-                "REVISION_CHAIN_INVALID",
-                "记录结果版本与接受迁移链不一致",
-            ));
-        }
-    }
-    if revision != state.revision || phase != Some(state.phase) {
-        diagnostics.push(verify_diagnostic(
-            state,
-            "STATE_CHAIN_INVALID",
-            "当前阶段或 revision 与接受记录不一致",
-        ));
-    }
-    diagnostics
-}
-
-fn verify_diagnostic(state: &State, code: &str, message: &str) -> Diagnostic {
-    Diagnostic::new(
-        code,
-        Some(&state.topic),
-        Some(&crate::snapshot::state_path(&state.topic)),
-        None,
-        message,
-        "停止迁移并修复权威状态；不要从投影猜写历史",
-    )
-}
-
-fn output_from_record(state: &State, record: &Record) -> CliOutput {
-    let accepted = record.decision == "accepted";
-    CliOutput {
-        schema_version: SCHEMA_VERSION,
-        workflow_version: Some(record.workflow_version),
-        workflow_sha256: Some(record.workflow_sha256.clone()),
-        supported_workflow_versions: SUPPORTED_WORKFLOW_VERSIONS.to_vec(),
-        topic: Some(state.topic.clone()),
-        command: record.event_type.clone(),
-        result: if record.projection_stale {
-            "projection_stale"
-        } else if accepted {
-            "accepted"
-        } else {
-            "rejected"
-        }
-        .to_owned(),
-        phase: if accepted {
-            record.requested_phase
-        } else {
-            record.from_phase
-        },
-        revision: Some(record.result_revision),
-        object_versions: record.object_versions.clone(),
-        diagnostics: rules::diagnostics(&record.rule_results),
-        allowed_next: Vec::new(),
-        projection_stale: record.projection_stale,
-    }
-}
-
-fn rejected_without_record(
-    state: &State,
-    request: &Request,
-    code: &str,
-    message: &str,
-) -> CliOutput {
-    CliOutput {
-        schema_version: SCHEMA_VERSION,
-        workflow_version: Some(state.workflow_version),
-        workflow_sha256: None,
-        supported_workflow_versions: SUPPORTED_WORKFLOW_VERSIONS.to_vec(),
-        topic: Some(state.topic.clone()),
-        command: request.command().to_owned(),
-        result: "rejected".to_owned(),
-        phase: Some(state.phase),
-        revision: Some(state.revision),
-        object_versions: ObjectVersions::default(),
-        diagnostics: vec![Diagnostic::new(
-            code,
-            Some(&state.topic),
-            None,
-            None,
-            message,
-            "使用新的 event_id 和当前参数",
-        )],
-        allowed_next: Vec::new(),
-        projection_stale: false,
-    }
-}
-
-fn output_for_read(
-    state: &State,
-    spec: &Spec,
-    objects: ObjectVersions,
-    command: &str,
-    result: &str,
-    diagnostics: Vec<Diagnostic>,
-    next: Vec<String>,
-) -> CliOutput {
-    let projection_stale = diagnostics
-        .iter()
-        .any(|diagnostic| diagnostic.code == "PROJECTION_STALE");
-    CliOutput {
-        schema_version: SCHEMA_VERSION,
-        workflow_version: Some(state.workflow_version),
-        workflow_sha256: Some(spec.sha256.clone()),
-        supported_workflow_versions: SUPPORTED_WORKFLOW_VERSIONS.to_vec(),
-        topic: Some(state.topic.clone()),
-        command: command.to_owned(),
-        result: result.to_owned(),
-        phase: Some(state.phase),
-        revision: Some(state.revision),
-        object_versions: objects,
-        diagnostics,
-        allowed_next: next,
-        projection_stale,
-    }
-}
-
-fn spec_diagnostics(state: &State, spec: &Spec) -> Vec<Diagnostic> {
-    let mut diagnostics = Vec::new();
-    if !SUPPORTED_WORKFLOW_VERSIONS.contains(&state.workflow_version) {
-        diagnostics.push(Diagnostic::new(
-            "WORKFLOW_VERSION_UNSUPPORTED",
-            Some(&state.topic),
-            Some(&spec.path),
-            None,
-            "Topic 绑定的规范版本不受工具支持",
-            "不要继续普通迁移",
-        ));
-    }
-    if state.workflow_version != spec.version {
-        diagnostics.push(Diagnostic::new(
-            "WORKFLOW_VERSION_MISMATCH",
-            Some(&state.topic),
-            Some(&spec.path),
-            None,
-            format!(
-                "当前规范版本 {} 与 Topic 绑定 {} 不同",
-                spec.version, state.workflow_version
-            ),
-            "按规范流程处理版本差异，不混用规则",
-        ));
-    }
-    diagnostics
-}
-
-fn migration_rules(state: &State, request: &Request) -> Vec<RuleId> {
-    match request {
-        Request::ConfirmPlan { .. } => vec![RuleId::Doc, RuleId::Gate],
-        Request::ConfirmResearch { .. } | Request::SubmitReview { .. } => rules::ALL_RULES.to_vec(),
-        Request::ReturnForEvidence { .. } | Request::Pause { .. } => vec![RuleId::Gate],
-        Request::Resume { .. } => match state.resume_phase {
-            Some(Phase::PendingConfirmation) => vec![RuleId::Doc, RuleId::Gate],
-            Some(Phase::Researching) => vec![
-                RuleId::Doc,
-                RuleId::Gate,
-                RuleId::Evidence,
-                RuleId::SourceLinks,
-            ],
-            Some(Phase::ResearchReview) => rules::ALL_RULES.to_vec(),
-            _ => vec![RuleId::Gate],
-        },
-        Request::Init { .. } => Vec::new(),
-    }
-}
-
-fn check_rules(state: &State) -> Vec<RuleId> {
-    let phase = if state.phase == Phase::Paused {
-        state.resume_phase.unwrap_or(Phase::PendingConfirmation)
-    } else {
-        state.phase
-    };
-    if phase == Phase::PendingConfirmation {
-        vec![RuleId::Doc]
-    } else {
-        vec![
-            RuleId::Doc,
-            RuleId::SourceCoverage,
-            RuleId::SourceLinks,
-            RuleId::Evidence,
-            RuleId::Requirements,
-        ]
-    }
-}
-
-fn transition(state: &State, request: &Request) -> Result<Phase, ToolError> {
-    match request {
-        Request::ConfirmPlan { .. } => Ok(Phase::Researching),
-        Request::ConfirmResearch { .. } => Ok(Phase::Designing),
-        Request::SubmitReview { .. } => Ok(Phase::ResearchReview),
-        Request::ReturnForEvidence { .. } => Ok(Phase::Researching),
-        Request::Pause { .. } => Ok(Phase::Paused),
-        Request::Resume { .. } => state
-            .resume_phase
-            .ok_or_else(|| ToolError::new("暂停记录缺少 resume_phase")),
-        Request::Init { .. } => Ok(Phase::PendingConfirmation),
-    }
-}
-
-fn request_diagnostics(request: &Request) -> Vec<Diagnostic> {
-    let mut diagnostics = Vec::new();
-    let mut require = |condition: bool, message: &str| {
-        if !condition {
-            diagnostics.push(Diagnostic::new(
-                "GATE-001",
-                Some(request.topic()),
-                Some(&plan_path(request.topic())),
-                None,
-                message,
-                "补齐事件参数后使用新 event_id 重试",
-            ));
-        }
-    };
-    if !matches!(request, Request::Init { .. }) {
-        require(!request.event_id().trim().is_empty(), "event_id 不能为空");
-    }
-    match request {
-        Request::ReturnForEvidence {
-            reason,
-            source,
-            scope_impact,
-            ..
-        } => {
-            require(!reason.trim().is_empty(), "补证原因不能为空");
-            require(
-                !source.is_empty() && source.iter().all(|id| !id.trim().is_empty()),
-                "补证来源不能为空",
-            );
-            require(!scope_impact.trim().is_empty(), "范围影响不能为空");
-        }
-        Request::Pause { reason, .. } => require(!reason.trim().is_empty(), "暂停原因不能为空"),
-        Request::ConfirmPlan { .. }
-        | Request::ConfirmResearch { .. }
-        | Request::SubmitReview { .. }
-        | Request::Resume { .. }
-        | Request::Init { .. } => {}
-    }
-    diagnostics
-}
-
-fn validate_topic(topic: &str) -> Result<(), ToolError> {
-    if topic.is_empty()
-        || !topic.chars().all(|character| {
-            character.is_ascii_uppercase() || character.is_ascii_digit() || character == '-'
-        })
-    {
-        return Err(ToolError::new(
-            "TOPIC_INVALID：Topic 只能包含大写字母、数字和连字符",
-        ));
-    }
-    Ok(())
-}
-
-fn failure_from_error(command: &str, topic: &str, error: ToolError) -> CliOutput {
-    let code = error
-        .message
-        .split('：')
-        .next()
-        .filter(|prefix| {
-            !prefix.is_empty()
-                && prefix.chars().all(|character| {
-                    character.is_ascii_uppercase() || character.is_ascii_digit() || character == '_'
-                })
-        })
-        .unwrap_or("CHECK_FAILED")
-        .to_owned();
-    let mut output = CliOutput::failure(
-        command,
-        Diagnostic::new(
+        Some(topic),
+        vec![Diagnostic::blocking(
             code,
             Some(topic),
             None,
             None,
-            error.message,
-            "修复输入或运行环境后重试",
-        ),
+            message,
+            remediation,
+        )],
+    )
+}
+
+fn check_gate(command: &str, topic: &str, diagnostics: Vec<Diagnostic>) -> Option<CliOutput> {
+    if diagnostics
+        .iter()
+        .any(|item| item.severity == crate::model::Severity::Blocking)
+    {
+        return Some(CliOutput::rejected(command, Some(topic), diagnostics));
+    }
+    None
+}
+
+pub fn execute(root: &Path, request: &Request) -> CliOutput {
+    let command = request.command();
+    let topic = request.topic();
+    if !validate_topic_id(topic) {
+        return reject(
+            command,
+            topic,
+            "TOPIC_ID_INVALID",
+            format!("专题标识 {topic} 只能包含大写字母、数字和连字符"),
+            "使用形如 AGENT-001-SHORT-NAME 的标识",
+        );
+    }
+    match request {
+        Request::Init { topic } => init(root, topic),
+        Request::Migrate {
+            topic,
+            event_id,
+            expected_revision,
+        } => migrate(root, topic, event_id, *expected_revision),
+        _ => {
+            let state = match read_state(root, topic) {
+                Ok(state) => state,
+                Err(message) => {
+                    return reject(
+                        command,
+                        topic,
+                        "STATE_NOT_FOUND",
+                        message,
+                        "先运行 init 或检查专题状态文件",
+                    );
+                }
+            };
+            let (event_id, expected) = mutation_ids(request);
+            if let Some(previous) = state
+                .records
+                .iter()
+                .find(|record| record.event_id == event_id)
+            {
+                let _ = previous;
+                return CliOutput::accepted(command, state);
+            }
+            if state.revision != expected {
+                return reject(
+                    command,
+                    topic,
+                    "REVISION_MISMATCH",
+                    format!(
+                        "期望版本 {expected} 与当前状态版本 {} 不一致",
+                        state.revision
+                    ),
+                    "重新读取状态后使用当前版本重试",
+                );
+            }
+            match request {
+                Request::Init { .. } | Request::Migrate { .. } => unreachable!(),
+                Request::Freeze { path, .. } => freeze(root, state, event_id, path),
+                Request::Advance { to, .. } => advance(root, state, event_id, *to),
+                Request::Return {
+                    to, reason, impact, ..
+                } => back(root, state, event_id, *to, reason, impact),
+                Request::Confirm {
+                    decision, summary, ..
+                } => confirm(root, state, event_id, *decision, summary),
+                Request::RecordReview {
+                    blocking, resolved, ..
+                } => record_review(root, state, event_id, *blocking, *resolved),
+                Request::Checkpoint {
+                    summary,
+                    next_step,
+                    pending,
+                    ..
+                } => checkpoint(root, state, event_id, summary, next_step, pending),
+                Request::Pause { reason, .. } => pause(root, state, event_id, reason),
+                Request::Resume { .. } => resume(root, state, event_id),
+                Request::Abandon { reason, .. } => abandon(root, state, event_id, reason),
+            }
+        }
+    }
+}
+
+fn mutation_ids(request: &Request) -> (&str, u64) {
+    match request {
+        Request::Init { .. } => ("", 0),
+        Request::Freeze {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Advance {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Return {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Confirm {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::RecordReview {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Checkpoint {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Pause {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Resume {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Abandon {
+            event_id,
+            expected_revision,
+            ..
+        }
+        | Request::Migrate {
+            event_id,
+            expected_revision,
+            ..
+        } => (event_id, *expected_revision),
+    }
+}
+
+fn init(root: &Path, topic: &str) -> CliOutput {
+    if state_path(root, topic).exists() {
+        return reject(
+            "init",
+            topic,
+            "TOPIC_EXISTS",
+            format!("专题 {topic} 已有状态"),
+            "使用 status 读取现有状态",
+        );
+    }
+    let state = State {
+        schema_version: SCHEMA_VERSION,
+        workflow_version: WORKFLOW_VERSION,
+        topic: topic.to_owned(),
+        phase: Phase::Direction,
+        revision: 1,
+        resume_phase: None,
+        artifacts: Vec::new(),
+        confirmations: Vec::new(),
+        checkpoints: Vec::new(),
+        review: ReviewState::default(),
+        records: vec![Record {
+            event_id: format!("init:{topic}"),
+            event_type: "initialize".to_owned(),
+            actor: "claude-code".to_owned(),
+            from_phase: None,
+            to_phase: Some(Phase::Direction),
+            reason: None,
+            impact: Vec::new(),
+            revision: 1,
+            recorded_at: now_iso(),
+        }],
+    };
+    let dir = topic_dir(root, topic);
+    if let Err(message) = fs::create_dir_all(&dir) {
+        return reject(
+            "init",
+            topic,
+            "TOPIC_DIR_UNWRITABLE",
+            format!("无法创建专题目录：{message}"),
+            "检查目录权限",
+        );
+    }
+    if let Err(message) =
+        save_state(root, &state).and_then(|()| projection::write(root, &state).map(|_| ()))
+    {
+        return reject(
+            "init",
+            topic,
+            "STATE_WRITE_FAILED",
+            message,
+            "检查磁盘与权限",
+        );
+    }
+    CliOutput::accepted("init", state)
+}
+
+fn record(
+    state: &mut State,
+    event_id: &str,
+    event_type: &str,
+    reason: Option<String>,
+    impact: Vec<String>,
+) {
+    let from = state.phase;
+    state.revision += 1;
+    state.records.push(Record {
+        event_id: event_id.to_owned(),
+        event_type: event_type.to_owned(),
+        actor: "claude-code".to_owned(),
+        from_phase: Some(from),
+        to_phase: Some(state.phase),
+        reason,
+        impact,
+        revision: state.revision,
+        recorded_at: now_iso(),
+    });
+}
+
+/// 最近一次独立审查的阻断项没有全部闭环时，不能前进，也不能记录用户确认。
+fn review_gate(command: &str, state: &State) -> Option<CliOutput> {
+    (state.review.resolved < state.review.blocking).then(|| {
+        reject(
+            command,
+            &state.topic,
+            "REVIEW_BLOCKING_UNRESOLVED",
+            format!(
+                "审查阻断项未闭环：{} 项，已解决 {} 项",
+                state.review.blocking, state.review.resolved
+            ),
+            "逐条回应阻断项并用 record-review 更新",
+        )
+    })
+}
+
+/// 交接类命令（freeze、advance、confirm）的提交：内容检查有阻断项时拒绝。
+fn commit(root: &Path, command: &str, state: State) -> CliOutput {
+    let diagnostics = check_state(root, &state);
+    if let Some(output) = check_gate(command, &state.topic, diagnostics) {
+        return output;
+    }
+    persist(root, command, state)
+}
+
+/// 记录类命令（return、record-review、checkpoint、pause、resume、abandon）的提交。
+/// 这些命令不声明产物合格，产物有阻断问题时仍须可用，否则无法回溯修正。
+fn persist(root: &Path, command: &str, state: State) -> CliOutput {
+    if let Err(message) =
+        save_state(root, &state).and_then(|()| projection::write(root, &state).map(|_| ()))
+    {
+        return reject(
+            command,
+            &state.topic,
+            "STATE_WRITE_FAILED",
+            message,
+            "检查磁盘与权限",
+        );
+    }
+    CliOutput::accepted(command, state)
+}
+
+fn freeze(root: &Path, mut state: State, event_id: &str, path: &str) -> CliOutput {
+    let Some(stage) = state.phase.artifact_file() else {
+        return reject(
+            "freeze",
+            &state.topic,
+            "PHASE_NOT_FREEZABLE",
+            format!("当前阶段 {} 没有可冻结产物", state.phase),
+            "在需要产物的阶段冻结对应文件",
+        );
+    };
+    let relative = path.replace('\\', "/");
+    let expected_suffix = format!("docs/topics/{}/{stage}", state.topic);
+    if relative != expected_suffix {
+        return reject(
+            "freeze",
+            &state.topic,
+            "ARTIFACT_PATH_INVALID",
+            format!("当前阶段 {stage} 的产物应为 {expected_suffix}，收到 {relative}"),
+            "冻结当前阶段的阶段产物文件",
+        );
+    }
+    let full: PathBuf = root.join(&relative);
+    if !full.exists() {
+        return reject(
+            "freeze",
+            &state.topic,
+            "ARTIFACT_NOT_FOUND",
+            format!("产物文件 {relative} 不存在"),
+            "先创建阶段产物",
+        );
+    }
+    let digest = match sha256_file(&full) {
+        Ok(digest) => digest,
+        Err(message) => {
+            return reject(
+                "freeze",
+                &state.topic,
+                "ARTIFACT_UNREADABLE",
+                message,
+                "检查文件",
+            );
+        }
+    };
+    upsert_artifact(&mut state.artifacts, state.phase, relative, digest);
+    record(&mut state, event_id, "freeze", None, Vec::new());
+    commit(root, "freeze", state)
+}
+
+fn gate_for_phase(phase: Phase) -> Option<Decision> {
+    match phase {
+        Phase::Direction => Some(Decision::Direction),
+        Phase::Requirements => Some(Decision::Requirements),
+        Phase::Designing => Some(Decision::Design),
+        Phase::Acceptance => Some(Decision::Delivery),
+        _ => None,
+    }
+}
+
+fn advance(root: &Path, mut state: State, event_id: &str, to: Phase) -> CliOutput {
+    let Some(expected_next) = state.phase.next() else {
+        return reject(
+            "advance",
+            &state.topic,
+            "PHASE_NOT_ADVANCEABLE",
+            format!("阶段 {} 不能继续前进", state.phase),
+            "检查当前阶段；必要时使用 return 回溯或 resume 恢复",
+        );
+    };
+    if to != expected_next {
+        return reject(
+            "advance",
+            &state.topic,
+            "TRANSITION_INVALID",
+            format!(
+                "不能从 {} 直接到 {to}，下一阶段应为 {expected_next}",
+                state.phase
+            ),
+            "按阶段顺序前进，或使用 return 回溯",
+        );
+    }
+    if let Err(diagnostic) = phase_artifact_ready(root, &state, state.phase) {
+        return CliOutput::rejected("advance", Some(&state.topic), vec![diagnostic]);
+    }
+    if let Some(decision) = gate_for_phase(state.phase)
+        && state.active_confirmation(decision).is_none()
+    {
+        return reject(
+            "advance",
+            &state.topic,
+            "CONFIRMATION_REQUIRED",
+            format!(
+                "离开 {} 前需要有效的用户确认：{}",
+                state.phase,
+                decision.as_str()
+            ),
+            "由用户确认后运行 confirm",
+        );
+    }
+    if let Some(output) = review_gate("advance", &state) {
+        return output;
+    }
+    if state.phase == Phase::Synthesis || state.phase == Phase::Requirements {
+        let diagnostics = check_state(root, &state);
+        if let Some(output) = check_gate("advance", &state.topic, diagnostics) {
+            return output;
+        }
+    }
+    state.phase = to;
+    if to == Phase::Stable {
+        state.resume_phase = None;
+    }
+    record(&mut state, event_id, "advance", None, Vec::new());
+    commit(root, "advance", state)
+}
+
+fn back(
+    root: &Path,
+    mut state: State,
+    event_id: &str,
+    to: Phase,
+    reason: &str,
+    impact: &[String],
+) -> CliOutput {
+    let current_index = Phase::FULL.iter().position(|phase| *phase == state.phase);
+    let target_index = Phase::FULL.iter().position(|phase| *phase == to);
+    let (Some(current_index), Some(target_index)) = (current_index, target_index) else {
+        return reject(
+            "return",
+            &state.topic,
+            "RETURN_TARGET_INVALID",
+            format!("不能从 {} 回溯到 {to}", state.phase),
+            "回溯目标必须是完整流程中的上游阶段",
+        );
+    };
+    if target_index > current_index {
+        return reject(
+            "return",
+            &state.topic,
+            "RETURN_TARGET_INVALID",
+            format!("回溯目标 {to} 在当前阶段 {} 的下游", state.phase),
+            "选择当前阶段或它之前的阶段",
+        );
+    }
+    // 目标为当前阶段时只用于解冻本阶段已冻结的产物（例如确认关卡上用户要求调整）。
+    if target_index == current_index
+        && !state
+            .artifacts
+            .iter()
+            .any(|artifact| artifact.stage == to && !artifact.stale)
+    {
+        return reject(
+            "return",
+            &state.topic,
+            "RETURN_TARGET_INVALID",
+            format!("当前阶段 {to} 没有已冻结的产物，无需回溯"),
+            "直接修改本阶段产物后用 freeze 记录",
+        );
+    }
+    if reason.trim().is_empty() {
+        return reject(
+            "return",
+            &state.topic,
+            "RETURN_REASON_REQUIRED",
+            "回溯必须写明原因".to_owned(),
+            "用 reason 说明信息不足、前提不成立或结论矛盾",
+        );
+    }
+    for artifact in &mut state.artifacts {
+        if let Some(index) = Phase::FULL
+            .iter()
+            .position(|phase| *phase == artifact.stage)
+            && index >= target_index
+        {
+            artifact.stale = true;
+        }
+    }
+    for confirmation in &mut state.confirmations {
+        if confirmation.active {
+            let stage = match confirmation.decision {
+                Decision::Direction => Phase::Direction,
+                Decision::Requirements => Phase::Requirements,
+                Decision::Design => Phase::Designing,
+                Decision::Delivery => Phase::Acceptance,
+            };
+            if let Some(index) = Phase::FULL.iter().position(|phase| *phase == stage)
+                && index >= target_index
+            {
+                confirmation.active = false;
+                confirmation.reopened_reason = Some(reason.to_owned());
+            }
+        }
+    }
+    state.phase = to;
+    record(
+        &mut state,
+        event_id,
+        "return",
+        Some(reason.to_owned()),
+        impact.to_vec(),
     );
-    output.topic = Some(topic.to_owned());
+    persist(root, "return", state)
+}
+
+fn confirm(
+    root: &Path,
+    mut state: State,
+    event_id: &str,
+    decision: Decision,
+    summary: &str,
+) -> CliOutput {
+    if summary.trim().is_empty() {
+        return reject(
+            "confirm",
+            &state.topic,
+            "CONFIRMATION_SUMMARY_REQUIRED",
+            "确认记录必须写明确认的决策摘要".to_owned(),
+            "用 summary 写明确认的决策、结论或风险",
+        );
+    }
+    let stage = match decision {
+        Decision::Direction => Phase::Direction,
+        Decision::Requirements => Phase::Requirements,
+        Decision::Design => Phase::Designing,
+        Decision::Delivery => Phase::Acceptance,
+    };
+    if let Err(diagnostic) = phase_artifact_ready(root, &state, stage) {
+        return CliOutput::rejected("confirm", Some(&state.topic), vec![diagnostic]);
+    }
+    if let Some(output) = review_gate("confirm", &state) {
+        return output;
+    }
+    for confirmation in &mut state.confirmations {
+        if confirmation.decision == decision && confirmation.active {
+            confirmation.active = false;
+            confirmation.reopened_reason = Some("被新的确认取代".to_owned());
+        }
+    }
+    state.confirmations.push(Confirmation {
+        decision,
+        summary: summary.to_owned(),
+        active: true,
+        recorded_at: now_iso(),
+        reopened_reason: None,
+    });
+    record(
+        &mut state,
+        event_id,
+        "confirm",
+        Some(format!("{}：{summary}", decision.as_str())),
+        Vec::new(),
+    );
+    commit(root, "confirm", state)
+}
+
+fn record_review(
+    root: &Path,
+    mut state: State,
+    event_id: &str,
+    blocking: u32,
+    resolved: u32,
+) -> CliOutput {
+    if resolved > blocking {
+        return reject(
+            "record-review",
+            &state.topic,
+            "REVIEW_COUNT_INVALID",
+            format!("已解决数 {resolved} 大于阻断项数 {blocking}"),
+            "检查审查记录中的阻断项与解决数量",
+        );
+    }
+    state.review.blocking = blocking;
+    state.review.resolved = resolved;
+    record(&mut state, event_id, "record-review", None, Vec::new());
+    persist(root, "record-review", state)
+}
+
+fn checkpoint(
+    root: &Path,
+    mut state: State,
+    event_id: &str,
+    summary: &str,
+    next_step: &str,
+    pending: &[String],
+) -> CliOutput {
+    if summary.trim().is_empty() || next_step.trim().is_empty() {
+        return reject(
+            "checkpoint",
+            &state.topic,
+            "CHECKPOINT_FIELD_REQUIRED",
+            "检查点必须写明小结与下一步".to_owned(),
+            "补齐 summary 与 next-step",
+        );
+    }
+    state.checkpoints.push(crate::model::Checkpoint {
+        phase: state.phase,
+        summary: summary.to_owned(),
+        next_step: next_step.to_owned(),
+        pending: pending.to_vec(),
+        recorded_at: now_iso(),
+    });
+    record(&mut state, event_id, "checkpoint", None, Vec::new());
+    persist(root, "checkpoint", state)
+}
+
+fn pause(root: &Path, mut state: State, event_id: &str, reason: &str) -> CliOutput {
+    if state.phase.is_terminal() || state.phase == Phase::Paused {
+        return reject(
+            "pause",
+            &state.topic,
+            "PHASE_NOT_PAUSABLE",
+            format!("阶段 {} 不能暂停", state.phase),
+            "只有进行中的专题可以暂停",
+        );
+    }
+    state.resume_phase = Some(state.phase);
+    state.phase = Phase::Paused;
+    record(
+        &mut state,
+        event_id,
+        "pause",
+        Some(reason.to_owned()),
+        Vec::new(),
+    );
+    persist(root, "pause", state)
+}
+
+fn resume(root: &Path, mut state: State, event_id: &str) -> CliOutput {
+    if state.phase != Phase::Paused {
+        return reject(
+            "resume",
+            &state.topic,
+            "PHASE_NOT_PAUSED",
+            format!("当前阶段 {} 不是暂停", state.phase),
+            "只有暂停的专题可以恢复",
+        );
+    }
+    let Some(resume) = state.resume_phase.take() else {
+        return reject(
+            "resume",
+            &state.topic,
+            "RESUME_PHASE_MISSING",
+            "暂停状态缺少恢复阶段".to_owned(),
+            "检查状态文件",
+        );
+    };
+    state.phase = resume;
+    record(&mut state, event_id, "resume", None, Vec::new());
+    persist(root, "resume", state)
+}
+
+fn abandon(root: &Path, mut state: State, event_id: &str, reason: &str) -> CliOutput {
+    if state.phase.is_terminal() {
+        return reject(
+            "abandon",
+            &state.topic,
+            "PHASE_NOT_ABANDONABLE",
+            format!("阶段 {} 不能标记为不采用", state.phase),
+            "终态专题不能再放弃",
+        );
+    }
+    state.phase = Phase::Abandoned;
+    state.resume_phase = None;
+    record(
+        &mut state,
+        event_id,
+        "abandon",
+        Some(reason.to_owned()),
+        Vec::new(),
+    );
+    persist(root, "abandon", state)
+}
+
+/// 把旧规范版本下建立的专题状态迁移到当前规范版本。
+/// 只更新版本并留下记录；不符合新内容契约的产物由后续的冻结、前进或确认拦下。
+fn migrate(root: &Path, topic: &str, event_id: &str, expected_revision: u64) -> CliOutput {
+    let mut state = match read_state_any_workflow_version(root, topic) {
+        Ok(state) => state,
+        Err(message) => {
+            return reject(
+                "migrate",
+                topic,
+                "STATE_NOT_FOUND",
+                message,
+                "检查专题标识或运行 init",
+            );
+        }
+    };
+    if state
+        .records
+        .iter()
+        .any(|record| record.event_id == event_id)
+    {
+        return CliOutput::accepted("migrate", state);
+    }
+    if state.revision != expected_revision {
+        return reject(
+            "migrate",
+            topic,
+            "REVISION_MISMATCH",
+            format!(
+                "期望版本 {expected_revision} 与当前状态版本 {} 不一致",
+                state.revision
+            ),
+            "重新读取状态后使用当前版本重试",
+        );
+    }
+    let from = state.workflow_version;
+    if from >= WORKFLOW_VERSION {
+        return reject(
+            "migrate",
+            topic,
+            "WORKFLOW_VERSION_NOT_OLDER",
+            format!("状态的规范版本为 {from}，当前规范版本为 {WORKFLOW_VERSION}，无需迁移"),
+            "只有旧规范版本下建立的专题需要迁移",
+        );
+    }
+    state.workflow_version = WORKFLOW_VERSION;
+    record(
+        &mut state,
+        event_id,
+        "migrate",
+        Some(format!("规范版本 {from} → {WORKFLOW_VERSION}")),
+        Vec::new(),
+    );
+    persist(root, "migrate", state)
+}
+
+pub fn status(root: &Path, topic: &str) -> CliOutput {
+    match read_state(root, topic) {
+        Ok(state) => {
+            let diagnostics = check_state(root, &state);
+            CliOutput::status("status", state, diagnostics)
+        }
+        Err(message) => reject(
+            "status",
+            topic,
+            "STATE_NOT_FOUND",
+            message,
+            "检查专题标识或运行 init",
+        ),
+    }
+}
+
+pub fn check(root: &Path, topic: &str) -> CliOutput {
+    match read_state(root, topic) {
+        Ok(state) => {
+            let diagnostics = check_state(root, &state);
+            let blocking = diagnostics
+                .iter()
+                .any(|item| item.severity == crate::model::Severity::Blocking);
+            let mut output = CliOutput::status("check", state, diagnostics);
+            if blocking {
+                output.result = "rejected".to_owned();
+            }
+            output
+        }
+        Err(message) => reject(
+            "check",
+            topic,
+            "STATE_NOT_FOUND",
+            message,
+            "检查专题标识或运行 init",
+        ),
+    }
+}
+
+pub fn verify(root: &Path, topic: &str) -> CliOutput {
+    let state = match read_state(root, topic) {
+        Ok(state) => state,
+        Err(message) => return reject("verify", topic, "STATE_NOT_FOUND", message, "检查专题标识"),
+    };
+    let mut diagnostics = check_state(root, &state);
+    let expected = projection::render(&state);
+    let actual = fs::read_to_string(status_path(root, topic)).unwrap_or_default();
+    if actual != expected {
+        diagnostics.push(Diagnostic::blocking(
+            "PROJECTION_STALE",
+            Some(topic),
+            Some(&relative(root, &status_path(root, topic))),
+            None,
+            "状态投影与权威状态不一致",
+            "运行 project 重新生成投影",
+        ));
+    }
+    let blocking = diagnostics
+        .iter()
+        .any(|item| item.severity == crate::model::Severity::Blocking);
+    let mut output = CliOutput::status("verify", state, diagnostics);
+    if blocking {
+        output.result = "rejected".to_owned();
+    }
     output
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn topic_ids_cannot_escape_paths() {
-        assert!(validate_topic("TEST-001").is_ok());
-        assert!(validate_topic("../TEST").is_err());
-        assert!(validate_topic("agent-001").is_err());
+pub fn project(root: &Path, topic: &str) -> CliOutput {
+    let state = match read_state(root, topic) {
+        Ok(state) => state,
+        Err(message) => {
+            return reject("project", topic, "STATE_NOT_FOUND", message, "检查专题标识");
+        }
+    };
+    match projection::write(root, &state) {
+        Ok(_) => CliOutput::accepted("project", state),
+        Err(message) => reject(
+            "project",
+            topic,
+            "STATE_WRITE_FAILED",
+            message,
+            "检查磁盘与权限",
+        ),
     }
 }

@@ -1,808 +1,712 @@
-mod common;
-
 use std::fs;
+use std::path::Path;
 
-use common::{CASE_PATH, Fixture, TOPIC, codes, valid_research};
-use research_workflow::model::Phase;
-use research_workflow::snapshot::{plan_path, state_path, status_path};
+use research_workflow::model::{Decision, Phase, WORKFLOW_VERSION};
 use research_workflow::store::read_state;
 use research_workflow::workflow::{self, Request};
+use tempfile::TempDir;
 
-#[test]
-fn complete_chain_binds_current_research_and_enters_design() {
-    let fixture = Fixture::new();
-    let init = fixture.init();
-    assert_eq!(init.revision, Some(1));
-    assert!(fixture.root().join(status_path(TOPIC)).is_file());
+const TOPIC: &str = "TEST-001";
 
-    let pending_check = workflow::check(fixture.root(), TOPIC);
-    assert_eq!(pending_check.result, "passed", "{pending_check:?}");
-    assert!(!codes(&pending_check).contains(&"REQ-001"));
-
-    let repeated = fixture.init();
-    assert_eq!(repeated.result, "accepted");
-    assert_eq!(repeated.revision, Some(1));
-    assert_eq!(read_state(fixture.root(), TOPIC).unwrap().records.len(), 1);
-
-    let wrong = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmPlan {
-            topic: TOPIC.to_owned(),
-            event_id: "wrong-plan".to_owned(),
-            expected_revision: 1,
-            expected_plan_sha256: "0".repeat(64),
-        },
-    );
-    assert_eq!(wrong.result, "rejected");
-    assert!(codes(&wrong).contains(&"OBJECT_HASH_MISMATCH"));
-    assert_eq!(wrong.revision, Some(1));
-
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    let checked = workflow::check(fixture.root(), TOPIC);
-    assert_eq!(checked.result, "passed", "{checked:?}");
-    let review = fixture.submit_review("review-1");
-    assert_eq!(review.result, "accepted", "{review:?}");
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &(valid_research().to_owned() + "\n补充一段不改变需求结构的说明。\n"),
-    );
-    let status = workflow::status(fixture.root(), TOPIC);
-    let stale = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmResearch {
-            topic: TOPIC.to_owned(),
-            event_id: "research-old".to_owned(),
-            expected_revision: status.revision.unwrap(),
-            expected_research_sha256: review
-                .object_versions
-                .get("research_sha256")
-                .unwrap()
-                .to_owned(),
-        },
-    );
-    assert_eq!(stale.result, "rejected");
-    assert!(codes(&stale).contains(&"OBJECT_HASH_MISMATCH"));
-    assert_eq!(stale.phase, Some(Phase::ResearchReview));
-
-    let accepted = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmResearch {
-            topic: TOPIC.to_owned(),
-            event_id: "research-current".to_owned(),
-            expected_revision: stale.revision.unwrap(),
-            expected_research_sha256: fixture.current_research_hash(),
-        },
-    );
-    assert_eq!(accepted.result, "accepted", "{accepted:?}");
-    assert_eq!(accepted.phase, Some(Phase::Designing));
-    assert_eq!(workflow::verify(fixture.root(), TOPIC).result, "passed");
+fn setup() -> TempDir {
+    let dir = TempDir::new().unwrap();
+    fs::create_dir_all(dir.path().join("docs/topics")).unwrap();
+    dir
 }
 
-#[test]
-fn revised_plan_requires_a_new_confirmation_before_review() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    fixture.write(
-        &plan_path(TOPIC),
-        "# 测试计划\n\n补充计划边界。\n\n| 来源 | 类型 | 理由 | 范围 | 问题 | 状态 |\n| --- | --- | --- | --- | --- | --- |\n| source-one | 源码 | 测试固定版本 | loop | Q1 | 已选择 |\n",
-    );
-    let rejected = fixture.submit_review("review-stale-plan");
-    assert_eq!(rejected.result, "rejected");
-    assert!(codes(&rejected).contains(&"PLAN_CONFIRMATION_STALE"));
-
-    fixture.confirm_plan("plan-2");
-    let repeated = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmPlan {
-            topic: TOPIC.to_owned(),
-            event_id: "plan-not-revised".to_owned(),
-            expected_revision: workflow::status(fixture.root(), TOPIC).revision.unwrap(),
-            expected_plan_sha256: workflow::status(fixture.root(), TOPIC)
-                .object_versions
-                .get("plan_sha256")
-                .unwrap()
-                .to_owned(),
-        },
-    );
-    assert!(codes(&repeated).contains(&"PLAN_NOT_REVISED"));
-    let accepted = fixture.submit_review("review-current-plan");
-    assert_eq!(accepted.result, "accepted", "{accepted:?}");
+fn event(n: u64) -> (String, u64) {
+    (format!("event-{n}"), n)
 }
 
-#[test]
-fn incomplete_coverage_empty_examples_and_unknown_references_block_review() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    let mut sources: serde_json::Value = serde_json::from_str(&common::valid_sources()).unwrap();
-    sources["sources"][0]["outcome"] = serde_json::Value::String("incomplete".to_owned());
-    fixture.write(
-        "docs/topics/TEST-001/control/sources.json",
-        &serde_json::to_string_pretty(&sources).unwrap(),
-    );
-    let incomplete = fixture.submit_review("review-incomplete");
-    assert_eq!(incomplete.result, "rejected");
-    assert!(incomplete.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "SRC-001" && diagnostic.message.contains("尚未完成")
-    }));
-
-    let mut sources: serde_json::Value = serde_json::from_str(&common::valid_sources()).unwrap();
-    sources["sources"][0]["outcome"] = serde_json::Value::String("complete".to_owned());
-    sources["sources"][0]["candidates"][0]["disposition"] =
-        serde_json::Value::String("pending".to_owned());
-    fixture.write(
-        "docs/topics/TEST-001/control/sources.json",
-        &serde_json::to_string_pretty(&sources).unwrap(),
-    );
-    let pending = fixture.submit_review("review-pending");
-    assert!(pending.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "SRC-001" && diagnostic.message.contains("pending")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/control/sources.json",
-        &common::valid_sources(),
-    );
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace("输入当前哈希和状态版本，执行确认后可观察到调研阶段。", "…"),
-    );
-    let empty = fixture.submit_review("review-empty-example");
-    assert!(empty.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "REQ-001" && diagnostic.message.contains("示例")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &(valid_research().to_owned() + "\n引用 F99。\n"),
-    );
-    let unknown = fixture.submit_review("review-unknown-reference");
-    assert!(
-        unknown.diagnostics.iter().any(|diagnostic| {
-            diagnostic.code == "REQ-001" && diagnostic.message.contains("F99")
-        })
-    );
+fn write_artifact(root: &Path, name: &str, content: &str) {
+    let path = root.join("docs/topics").join(TOPIC).join(name);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, content).unwrap();
 }
 
-#[test]
-fn requirement_tables_require_seven_named_columns_and_nonempty_limitations() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    let prefix = valid_research().split("## 需求\n\n").next().unwrap();
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &(prefix.to_owned()
-            + "## 需求\n\n| 编号 | 需求名称 | 初步分类 | 候选需求 | 实例化示例 | 主要依据与限定 |\n| --- | --- | --- | --- | --- | --- |\n| F01 | 核对当前计划版本后接受确认 | 最小必需 | 当用户确认计划时，工具核对当前计划哈希并记录结果。 | 输入当前哈希和状态版本，执行确认后可观察到调研阶段。 | [案例](../../research/implementations/example/README.md#实际阅读记录) |\n"),
-    );
-    let legacy = fixture.submit_review("review-legacy-requirements");
-    assert!(legacy.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "REQ-001" && diagnostic.message.contains("需求表头不是标准的七列")
-    }));
-    assert!(legacy.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "REQ-001" && diagnostic.message.contains("不是七列")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace(
-            "| --- | --- | --- | --- | --- | --- | --- |\n| F01",
-            "| --- | --- | --- | --- | --- | --- --- |\n| F01",
-        ),
-    );
-    let separator = fixture.submit_review("review-six-cell-separator");
-    assert!(separator.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "REQ-001" && diagnostic.message.contains("需求表分隔行不是七列")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace(" | 无补充限定 |\n", " |  |\n"),
-    );
-    let empty = fixture.submit_review("review-empty-limitation");
-    assert!(empty.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "REQ-001" && diagnostic.message.contains("需求限定为空")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research()
-            .replace(
-                "[案例](../../research/implementations/example/README.md#实际阅读记录) | 无补充限定",
-                "没有证据分类标记的依据 | [案例](../../research/implementations/example/README.md#实际阅读记录)",
-            ),
-    );
-    let misplaced = fixture.submit_review("review-evidence-in-limitations");
-    assert!(misplaced.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "EVD-001" && diagnostic.message.contains("必须链接到当前 Topic 的案例")
-    }));
-
-    fixture.write("docs/topics/TEST-001/01-research.md", valid_research());
-    let accepted = fixture.submit_review("review-seven-columns");
-    assert_eq!(accepted.result, "accepted", "{accepted:?}");
-}
-
-#[test]
-fn research_source_links_use_role_marker_instead_of_display_headers() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace("<!-- research-workflow: research-sources -->\n", ""),
-    );
-    let unrecognized = fixture.submit_review("review-unmarked-source-table");
-    assert!(unrecognized.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "SRC-002" && diagnostic.message.contains("调研资料表没有来源标识")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace(
-            "<!-- research-workflow: research-sources -->\n",
-            "<!-- research-workflow: research-sources -->\n\n这里还有一段说明。\n\n",
-        ),
-    );
-    let separated = fixture.submit_review("review-separated-source-table");
-    assert!(separated.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "SRC-002" && diagnostic.message.contains("调研资料表没有来源标识")
-    }));
-
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research()
-            .replace("固定源码版本", "版本说明")
-            .replace("覆盖方式", "阅读方法"),
-    );
-    let accepted = fixture.submit_review("review-custom-source-headers");
-    assert_eq!(accepted.result, "accepted", "{accepted:?}");
-}
-
-#[test]
-fn research_source_marker_allows_blank_lines_before_table() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &valid_research().replace(
-            "<!-- research-workflow: research-sources -->\n",
-            "<!-- research-workflow: research-sources -->\n\n\n",
-        ),
-    );
-
-    let accepted = fixture.submit_review("review-blank-lines-after-source-marker");
-    assert_eq!(accepted.result, "accepted", "{accepted:?}");
-}
-
-#[test]
-fn coverage_modes_validate_their_own_required_fields() {
-    for (coverage, outcome) in [
-        ("official_catalog", "complete"),
-        ("targeted_selection", "explicit_gap"),
-    ] {
-        let fixture = Fixture::new();
-        fixture.init();
-        fixture.confirm_plan("plan-1");
-        fixture.add_valid_research();
-        let mut sources: serde_json::Value =
-            serde_json::from_str(&common::valid_sources()).unwrap();
-        let source = &mut sources["sources"][0];
-        source["coverage"] = coverage.into();
-        source["commit"] = serde_json::Value::Null;
-        source["tree_paths"] = serde_json::json!([]);
-        source["catalog_url"] = if coverage == "official_catalog" {
-            "https://example.com/docs".into()
-        } else {
-            serde_json::Value::Null
-        };
-        source["catalog_read_at"] = if coverage == "official_catalog" {
-            "2026-12-06".into()
-        } else {
-            serde_json::Value::Null
-        };
-        source["selection_reason"] = if coverage == "targeted_selection" {
-            "只回答当前研究问题".into()
-        } else {
-            serde_json::Value::Null
-        };
-        source["candidates"] = serde_json::json!([{
-            "locator": "guide",
-            "disposition": "excluded",
-            "reason": "与研究问题无关"
-        }]);
-        source["outcome"] = outcome.into();
-        source["gaps"] = if outcome == "explicit_gap" {
-            serde_json::json!([{
-                "evidence": "官方资料未说明该边界",
-                "questions": ["Q1"],
-                "required_condition": "出现直接资料后再补充"
-            }])
-        } else {
-            serde_json::json!([])
-        };
-        fixture.write(
-            "docs/topics/TEST-001/control/sources.json",
-            &serde_json::to_string_pretty(&sources).unwrap(),
-        );
-        fixture.write(
-            CASE_PATH,
-            &common::valid_case().replace("源码事实", "文档事实"),
-        );
-        let output = fixture.submit_review("review-1");
-        assert_eq!(output.result, "accepted", "{coverage}: {output:?}");
-    }
-}
-
-#[test]
-fn return_pause_and_resume_recheck_inputs() {
-    let fixture = Fixture::new();
-    fixture.init();
-    let paused = workflow::execute(
-        fixture.root(),
-        &Request::Pause {
-            topic: TOPIC.to_owned(),
-            event_id: "pause-pending".to_owned(),
-            expected_revision: 1,
-            reason: "等待用户审查".to_owned(),
-        },
-    );
-    assert_eq!(paused.phase, Some(Phase::Paused));
-    let resumed = workflow::execute(
-        fixture.root(),
-        &Request::Resume {
-            topic: TOPIC.to_owned(),
-            event_id: "resume-pending".to_owned(),
-            expected_revision: 2,
-        },
-    );
-    assert_eq!(resumed.result, "accepted", "{resumed:?}");
-    assert_eq!(resumed.phase, Some(Phase::PendingConfirmation));
-
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    let before_pause = workflow::status(fixture.root(), TOPIC);
-    let paused = workflow::execute(
-        fixture.root(),
-        &Request::Pause {
-            topic: TOPIC.to_owned(),
-            event_id: "pause-research".to_owned(),
-            expected_revision: before_pause.revision.unwrap(),
-            reason: "暂停取证".to_owned(),
-        },
-    );
-    assert_eq!(paused.result, "accepted");
-    fixture.write(&plan_path(TOPIC), "# 暂停期间修改\n");
-    let invalid_resume = workflow::execute(
-        fixture.root(),
-        &Request::Resume {
-            topic: TOPIC.to_owned(),
-            event_id: "resume-changed-plan".to_owned(),
-            expected_revision: paused.revision.unwrap(),
-        },
-    );
-    assert_eq!(invalid_resume.result, "rejected");
-    assert!(codes(&invalid_resume).contains(&"PLAN_CONFIRMATION_STALE"));
-
-    let cannot_confirm = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmPlan {
-            topic: TOPIC.to_owned(),
-            event_id: "cannot-confirm-while-paused".to_owned(),
-            expected_revision: paused.revision.unwrap(),
-            expected_plan_sha256: workflow::status(fixture.root(), TOPIC)
-                .object_versions
-                .get("plan_sha256")
-                .unwrap()
-                .to_owned(),
-        },
-    );
-    assert!(codes(&cannot_confirm).contains(&"INVALID_TRANSITION"));
-    fixture.write(
-        &plan_path(TOPIC),
-        "# 测试计划\n\n| 来源 | 类型 | 理由 | 范围 | 问题 | 状态 |\n| --- | --- | --- | --- | --- | --- |\n| source-one | 源码 | 测试固定版本 | loop | Q1 | 已选择 |\n",
-    );
-    let restored = workflow::execute(
-        fixture.root(),
-        &Request::Resume {
-            topic: TOPIC.to_owned(),
-            event_id: "resume-restored-plan".to_owned(),
-            expected_revision: workflow::status(fixture.root(), TOPIC).revision.unwrap(),
-        },
-    );
-    assert_eq!(restored.result, "accepted", "{restored:?}");
-    assert_eq!(restored.phase, Some(Phase::Researching));
-}
-
-#[test]
-fn review_can_return_for_evidence_and_submit_again() {
-    let fixture = Fixture::new();
-    fixture.enter_review();
-    let status = workflow::status(fixture.root(), TOPIC);
-    let returned = workflow::execute(
-        fixture.root(),
-        &Request::ReturnForEvidence {
-            topic: TOPIC.to_owned(),
-            event_id: "return-1".to_owned(),
-            expected_revision: status.revision.unwrap(),
-            reason: "需要补充失效路径".to_owned(),
-            source: vec!["source-one".to_owned()],
-            scope_impact: "只补充当前问题，不增加来源".to_owned(),
-        },
-    );
-    assert_eq!(returned.result, "accepted", "{returned:?}");
-    assert_eq!(returned.phase, Some(Phase::Researching));
-    let state = read_state(fixture.root(), TOPIC).unwrap();
-    let details = &state.records.last().unwrap().details;
-    assert_eq!(details["source"], serde_json::json!(["source-one"]));
-    assert!(fixture.submit_review("review-2").result == "accepted");
-}
-
-#[test]
-fn duplicate_events_stale_revisions_and_concurrency_are_deterministic() {
-    let fixture = Fixture::new();
-    fixture.init();
-    let request = Request::ConfirmPlan {
-        topic: TOPIC.to_owned(),
-        event_id: "same-event".to_owned(),
-        expected_revision: 1,
-        expected_plan_sha256: workflow::status(fixture.root(), TOPIC)
-            .object_versions
-            .get("plan_sha256")
-            .unwrap()
-            .to_owned(),
-    };
-    let first = workflow::execute(fixture.root(), &request);
-    assert_eq!(first.result, "accepted");
-    let record_count = read_state(fixture.root(), TOPIC).unwrap().records.len();
-    let repeated = workflow::execute(fixture.root(), &request);
-    assert_eq!(repeated.result, "accepted");
-    assert_eq!(repeated.revision, Some(2));
-    assert_eq!(
-        read_state(fixture.root(), TOPIC).unwrap().records.len(),
-        record_count
-    );
-
-    let mut changed = request.clone();
-    let Request::ConfirmPlan {
-        expected_plan_sha256,
-        ..
-    } = &mut changed
-    else {
-        unreachable!()
-    };
-    *expected_plan_sha256 = "f".repeat(64);
-    let reused = workflow::execute(fixture.root(), &changed);
-    assert_eq!(reused.result, "rejected");
-    assert!(codes(&reused).contains(&"EVENT_ID_REUSE"));
-    assert_eq!(
-        read_state(fixture.root(), TOPIC).unwrap().records.len(),
-        record_count
-    );
-
-    let stale_request = Request::Pause {
-        topic: TOPIC.to_owned(),
-        event_id: "stale-pause".to_owned(),
-        expected_revision: 1,
-        reason: "旧状态请求".to_owned(),
-    };
-    let stale = workflow::execute(fixture.root(), &stale_request);
-    assert!(codes(&stale).contains(&"STALE_REVISION"));
-    assert_eq!(stale.revision, Some(2));
-    let stale_repeated = workflow::execute(fixture.root(), &stale_request);
-    assert_eq!(stale_repeated.revision, Some(2));
-    assert_eq!(stale_repeated.phase, Some(Phase::Researching));
-
-    let concurrent = Fixture::new();
-    concurrent.init();
-    std::thread::scope(|scope| {
-        let first = scope.spawn(|| {
-            workflow::execute(
-                concurrent.root(),
-                &Request::Pause {
-                    topic: TOPIC.to_owned(),
-                    event_id: "concurrent-a".to_owned(),
-                    expected_revision: 1,
-                    reason: "A".to_owned(),
-                },
-            )
-        });
-        let second = scope.spawn(|| {
-            workflow::execute(
-                concurrent.root(),
-                &Request::Pause {
-                    topic: TOPIC.to_owned(),
-                    event_id: "concurrent-b".to_owned(),
-                    expected_revision: 1,
-                    reason: "B".to_owned(),
-                },
-            )
-        });
-        let outputs = [first.join().unwrap(), second.join().unwrap()];
-        assert_eq!(
-            outputs
-                .iter()
-                .filter(|output| output.result == "accepted")
-                .count(),
-            1,
-            "{outputs:?}"
-        );
-        let rejected = outputs
-            .iter()
-            .find(|output| output.result == "rejected")
-            .unwrap();
-        assert!(codes(rejected).contains(&"STALE_REVISION"));
-        assert_eq!(rejected.revision, Some(2));
-    });
-    assert_eq!(workflow::verify(concurrent.root(), TOPIC).result, "passed");
-}
-
-#[test]
-fn projection_loss_and_failure_do_not_change_authority() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fs::remove_file(fixture.root().join(status_path(TOPIC))).unwrap();
-    let stale = workflow::verify(fixture.root(), TOPIC);
-    assert!(codes(&stale).contains(&"PROJECTION_STALE"));
-    assert_eq!(workflow::project(fixture.root(), TOPIC).result, "passed");
-    assert_eq!(workflow::verify(fixture.root(), TOPIC).result, "passed");
-
-    fs::remove_file(fixture.root().join(status_path(TOPIC))).unwrap();
-    fs::create_dir(fixture.root().join(status_path(TOPIC))).unwrap();
-    let status = workflow::status(fixture.root(), TOPIC);
+fn freeze_current(root: &Path) {
+    let state = read_state(root, TOPIC).unwrap();
+    let file = state.phase.artifact_file().unwrap();
+    let (event_id, revision) = event(state.revision);
     let output = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmPlan {
+        root,
+        &Request::Freeze {
             topic: TOPIC.to_owned(),
-            event_id: "projection-failure".to_owned(),
-            expected_revision: status.revision.unwrap(),
-            expected_plan_sha256: status
-                .object_versions
-                .get("plan_sha256")
-                .unwrap()
-                .to_owned(),
+            event_id,
+            expected_revision: revision,
+            path: format!("docs/topics/{TOPIC}/{file}"),
         },
     );
-    assert_eq!(output.result, "projection_stale", "{output:?}");
-    assert_eq!(output.phase, Some(Phase::Researching));
-    assert_eq!(read_state(fixture.root(), TOPIC).unwrap().revision, 2);
-    assert!(codes(&workflow::verify(fixture.root(), TOPIC)).contains(&"PROJECTION_STALE"));
-    fs::remove_dir(fixture.root().join(status_path(TOPIC))).unwrap();
-    assert_eq!(workflow::project(fixture.root(), TOPIC).result, "passed");
-    assert_eq!(workflow::verify(fixture.root(), TOPIC).result, "passed");
-
-    fixture.write(
-        "docs/topics/TEST-001/control/.state.json.crashed.tmp",
-        "partial",
-    );
-    assert_eq!(read_state(fixture.root(), TOPIC).unwrap().revision, 2);
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
 }
 
-#[test]
-fn workflow_version_failures_close_migrations() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.write("docs/WORKFLOW.md", "# 工作流\n\n规范版本：2\n");
-    let mismatch = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmPlan {
-            topic: TOPIC.to_owned(),
-            event_id: "version-mismatch".to_owned(),
-            expected_revision: 1,
-            expected_plan_sha256: workflow::status(fixture.root(), TOPIC)
-                .object_versions
-                .get("plan_sha256")
-                .unwrap()
-                .to_owned(),
-        },
-    );
-    assert!(codes(&mismatch).contains(&"WORKFLOW_VERSION_MISMATCH"));
-    assert_eq!(mismatch.phase, Some(Phase::PendingConfirmation));
-
-    fixture.write("docs/WORKFLOW.md", "# 工作流\n\n没有版本字段\n");
-    let invalid = workflow::execute(
-        fixture.root(),
-        &Request::Pause {
-            topic: TOPIC.to_owned(),
-            event_id: "invalid-spec".to_owned(),
-            expected_revision: 1,
-            reason: "测试".to_owned(),
-        },
-    );
-    assert_eq!(invalid.result, "check_failed");
-    assert!(codes(&invalid).contains(&"WORKFLOW_SPEC_INVALID"));
-
-    fixture.write(
-        "docs/WORKFLOW.md",
-        "# 工作流\n\n规范版本：1\n\n仅澄清文字。\n",
-    );
-    let clarified = fixture.confirm_plan("clarified-spec");
-    assert_eq!(clarified.result, "accepted", "{clarified:?}");
-    assert_eq!(
-        clarified.workflow_sha256.as_deref(),
-        Some(fixture.spec_hash().as_str())
-    );
-
-    let state_path = fixture.root().join(state_path(TOPIC));
-    let mut state: serde_json::Value =
-        serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
-    state["workflow_version"] = 99.into();
-    fs::write(&state_path, serde_json::to_vec_pretty(&state).unwrap()).unwrap();
-    let unsupported = workflow::status(fixture.root(), TOPIC);
-    assert!(codes(&unsupported).contains(&"WORKFLOW_VERSION_UNSUPPORTED"));
-}
-
-#[test]
-fn verify_detects_record_and_current_input_changes() {
-    let fixture = Fixture::new();
-    fixture.enter_review();
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &(valid_research().to_owned() + "\n新的当前输入。\n"),
-    );
-    assert!(codes(&workflow::verify(fixture.root(), TOPIC)).contains(&"INPUT_CHANGED"));
-
-    let path = fixture.root().join(state_path(TOPIC));
-    let mut state: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    state["records"][1]["result_revision"] = 99.into();
-    fs::write(&path, serde_json::to_vec_pretty(&state).unwrap()).unwrap();
-    assert!(codes(&workflow::verify(fixture.root(), TOPIC)).contains(&"REVISION_CHAIN_INVALID"));
-}
-
-#[test]
-fn document_source_and_evidence_rules_return_specific_diagnostics() {
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    fixture.write(
-        "docs/topics/TEST-001/01-research.md",
-        &(valid_research().to_owned() + "\n[失效链接](missing.md#不存在)\n"),
-    );
-    let output = fixture.submit_review("bad-link");
-    assert!(output.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "DOC-001" && diagnostic.line.is_some() && diagnostic.column.is_some()
-    }));
-    let state = read_state(fixture.root(), TOPIC).unwrap();
-    assert_eq!(state.records.last().unwrap().rule_results.len(), 6);
-
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    fixture.write("docs/research/sources.md", "# 来源索引\n\n没有对应来源。\n");
-    let output = fixture.submit_review("missing-index");
-    assert!(output.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "SRC-002" && diagnostic.message.contains("source-one")
-    }));
-
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    let mut sources: serde_json::Value = serde_json::from_str(&common::valid_sources()).unwrap();
-    sources["sources"][0]["coverage"] = "targeted_selection".into();
-    sources["sources"][0]["selection_reason"] = "当前问题定向阅读".into();
-    sources["sources"][0]["commit"] = "main".into();
-    fixture.write(
-        "docs/topics/TEST-001/control/sources.json",
-        &serde_json::to_string_pretty(&sources).unwrap(),
-    );
-    let output = fixture.submit_review("invalid-commit");
-    assert!(output.diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "EVD-001" && diagnostic.message.contains("commit")
-    }));
-
-    let fixture = Fixture::new();
-    fixture.init();
-    fixture.confirm_plan("plan-1");
-    fixture.add_valid_research();
-    fixture.write("docs/topics/TEST-001/control/sources.json", "{not json}\n");
-    let output = fixture.submit_review("invalid-source-json");
-    assert_eq!(output.result, "rejected");
-    let state = read_state(fixture.root(), TOPIC).unwrap();
-    assert!(
-        state
-            .records
-            .last()
-            .unwrap()
-            .rule_results
-            .iter()
-            .any(|rule| { rule.rule_id == "SRC-001" && rule.status == "check_failed" })
-    );
-}
-
-#[test]
-fn empty_event_ids_and_design_pause_are_rejected() {
-    let fixture = Fixture::new();
-    fixture.init();
+fn confirm(root: &Path, decision: Decision, summary: &str) {
+    let state = read_state(root, TOPIC).unwrap();
+    let (event_id, revision) = event(state.revision);
     let output = workflow::execute(
-        fixture.root(),
-        &Request::Pause {
+        root,
+        &Request::Confirm {
             topic: TOPIC.to_owned(),
-            event_id: " ".to_owned(),
-            expected_revision: 1,
-            reason: "暂停".to_owned(),
+            event_id,
+            expected_revision: revision,
+            decision,
+            summary: summary.to_owned(),
         },
     );
-    assert_eq!(output.result, "rejected");
-    assert!(
-        output
-            .diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.message.contains("event_id"))
-    );
-
-    let fixture = Fixture::new();
-    fixture.enter_review();
-    let status = workflow::status(fixture.root(), TOPIC);
-    let output = workflow::execute(
-        fixture.root(),
-        &Request::ReturnForEvidence {
-            topic: TOPIC.to_owned(),
-            event_id: String::new(),
-            expected_revision: status.revision.unwrap(),
-            reason: "补证".to_owned(),
-            source: vec!["source-one".to_owned()],
-            scope_impact: "不变".to_owned(),
-        },
-    );
-    assert!(
-        output
-            .diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.message.contains("event_id"))
-    );
-
-    let status = workflow::status(fixture.root(), TOPIC);
-    let accepted = workflow::execute(
-        fixture.root(),
-        &Request::ConfirmResearch {
-            topic: TOPIC.to_owned(),
-            event_id: "research-1".to_owned(),
-            expected_revision: status.revision.unwrap(),
-            expected_research_sha256: fixture.current_research_hash(),
-        },
-    );
-    let output = workflow::execute(
-        fixture.root(),
-        &Request::Pause {
-            topic: TOPIC.to_owned(),
-            event_id: "pause-design".to_owned(),
-            expected_revision: accepted.revision.unwrap(),
-            reason: "第一阶段不应允许".to_owned(),
-        },
-    );
-    assert!(codes(&output).contains(&"INVALID_TRANSITION"));
-    assert_eq!(output.phase, Some(Phase::Designing));
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
 }
 
-#[test]
-fn failed_init_does_not_create_authority() {
-    let fixture = Fixture::new();
-    fs::remove_file(fixture.root().join(plan_path(TOPIC))).unwrap();
+fn advance(root: &Path) {
+    let state = read_state(root, TOPIC).unwrap();
+    let to = state.phase.next().unwrap();
+    let (event_id, revision) = event(state.revision);
     let output = workflow::execute(
-        fixture.root(),
+        root,
+        &Request::Advance {
+            topic: TOPIC.to_owned(),
+            event_id,
+            expected_revision: revision,
+            to,
+        },
+    );
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
+}
+
+fn init(root: &Path) {
+    let output = workflow::execute(
+        root,
         &Request::Init {
             topic: TOPIC.to_owned(),
         },
     );
-    assert_eq!(output.result, "check_failed");
-    assert!(codes(&output).contains(&"INIT_INPUT_INVALID"));
-    assert!(!fixture.root().join(state_path(TOPIC)).exists());
+    assert_eq!(output.result, "accepted");
+}
+
+fn valid_questions() -> &'static str {
+    "# 问题校准\n\n### P01\n\n- 问题：需要哪些能力\n- 服务的决策：选择范围\n- 改变决策的答案：有证据\n- 失效条件：无调用方\n- 证据依据：docs/research/x.md\n"
+}
+
+fn valid_requirements() -> &'static str {
+    "# 需求基线\n\n### F01 返回请求结果\n\n- 适用对象：调用方\n- 触发条件：提交请求\n- 可观察结果：调用方从返回值看到结果\n- 前提：无\n- 判定场景：\n  - F01-S1：给定服务可用；调用方提交请求；返回值是结果。\n- 边界：不含存储\n- 依据：P01\n- 限定：无补充限定\n\n### C01\n\n- 设计约束：只依赖核心类型\n- 关联问题：P01\n- 主要依据：项目约束\n- 限定：无补充限定\n"
+}
+
+fn reach(root: &Path, target: Phase) {
+    init(root);
+    write_artifact(root, "direction.md", "# 方向\n");
+    freeze_current(root);
+    confirm(root, Decision::Direction, "按此方向取证");
+    advance(root); // 取证中
+    write_artifact(root, "evidence.md", "# 取证索引\n");
+    freeze_current(root);
+    advance(root); // 问题校准
+    if target == Phase::Questions {
+        return;
+    }
+    write_artifact(root, "questions.md", valid_questions());
+    freeze_current(root);
+    advance(root); // 综合中
+    if target == Phase::Synthesis {
+        return;
+    }
+    write_artifact(root, "synthesis.md", "# 综合\n");
+    freeze_current(root);
+    advance(root); // 证伪审查
+    if target == Phase::Review {
+        return;
+    }
+    write_artifact(root, "review.md", "# 证伪审查\n");
+    freeze_current(root);
+    let state = read_state(root, TOPIC).unwrap();
+    let (event_id, revision) = event(state.revision);
+    let output = workflow::execute(
+        root,
+        &Request::RecordReview {
+            topic: TOPIC.to_owned(),
+            event_id,
+            expected_revision: revision,
+            blocking: 1,
+            resolved: 1,
+        },
+    );
+    assert_eq!(output.result, "accepted");
+    advance(root); // 需求基线
+    if target == Phase::Requirements {
+        return;
+    }
+    write_artifact(root, "requirements.md", valid_requirements());
+    freeze_current(root);
+    confirm(root, Decision::Requirements, "接受需求基线");
+    advance(root); // 方案设计中
+    if target == Phase::Designing {
+        return;
+    }
+    write_artifact(root, "design.md", "# 方案设计\n");
+    freeze_current(root);
+    confirm(root, Decision::Design, "接受设计与风险");
+    advance(root); // 验证中
+    if target == Phase::Validating {
+        return;
+    }
+    write_artifact(root, "validation.md", "# 验证\n");
+    freeze_current(root);
+    advance(root); // 实现中
+    if target == Phase::Implementing {
+        return;
+    }
+    advance(root); // 交付验收
+    if target == Phase::Acceptance {
+        return;
+    }
+    write_artifact(root, "delivery.md", "# 交付记录\n");
+    freeze_current(root);
+    confirm(root, Decision::Delivery, "验收通过");
+    advance(root); // 已稳定
 }
 
 #[test]
-fn case_fixture_has_no_real_topic_writes() {
-    let fixture = Fixture::new();
-    assert!(!fixture.root().join(CASE_PATH).exists());
-    assert!(!fixture.root().join("docs/topics/AGENT-001").exists());
+fn init_creates_direction_state_and_projection() {
+    let dir = setup();
+    init(dir.path());
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(state.phase, Phase::Direction);
+    assert_eq!(state.revision, 1);
+    assert_eq!(state.workflow_version, WORKFLOW_VERSION);
+    let projection =
+        fs::read_to_string(dir.path().join("docs/topics/TEST-001/state/STATUS.md")).unwrap();
+    assert!(projection.contains("当前阶段：方向中"));
+}
+
+#[test]
+fn full_path_reaches_stable() {
+    let dir = setup();
+    reach(dir.path(), Phase::Stable);
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(state.phase, Phase::Stable);
+    assert!(state.active_confirmation(Decision::Delivery).is_some());
+}
+
+#[test]
+fn advance_requires_frozen_artifact() {
+    let dir = setup();
+    init(dir.path());
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Advance {
+            topic: TOPIC.to_owned(),
+            event_id: "e1".to_owned(),
+            expected_revision: 1,
+            to: Phase::Evidence,
+        },
+    );
+    assert_eq!(output.result, "rejected");
+    assert_eq!(output.diagnostics[0].code, "ARTIFACT_NOT_FROZEN");
+}
+
+#[test]
+fn advance_requires_user_confirmation_at_gate() {
+    let dir = setup();
+    init(dir.path());
+    write_artifact(dir.path(), "direction.md", "# 方向\n");
+    freeze_current(dir.path());
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Advance {
+            topic: TOPIC.to_owned(),
+            event_id: "e2".to_owned(),
+            expected_revision: 2,
+            to: Phase::Evidence,
+        },
+    );
+    assert_eq!(output.diagnostics[0].code, "CONFIRMATION_REQUIRED");
+}
+
+#[test]
+fn modifying_frozen_artifact_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Evidence);
+    let path = dir.path().join("docs/topics/TEST-001/direction.md");
+    fs::write(&path, "# 方向\n改动\n").unwrap();
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "FROZEN_ARTIFACT_MODIFIED")
+    );
+}
+
+#[test]
+fn refreezing_same_content_keeps_revision() {
+    let dir = setup();
+    init(dir.path());
+    write_artifact(dir.path(), "direction.md", "# 方向\n");
+    freeze_current(dir.path());
+    let first = read_state(dir.path(), TOPIC).unwrap();
+    let artifact = first.artifacts.last().unwrap().clone();
+    assert_eq!(artifact.revision, 1);
+    freeze_current(dir.path());
+    let second = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(second.artifacts.last().unwrap().revision, 1);
+}
+
+#[test]
+fn return_marks_downstream_stale_and_reopens_confirmations() {
+    let dir = setup();
+    reach(dir.path(), Phase::Synthesis);
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Return {
+            topic: TOPIC.to_owned(),
+            event_id: "ret1".to_owned(),
+            expected_revision: state.revision,
+            to: Phase::Direction,
+            reason: "缺少关键证据".to_owned(),
+            impact: vec!["P01".to_owned()],
+        },
+    );
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
+    let after = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(after.phase, Phase::Direction);
+    assert!(after.artifacts.iter().filter(|item| item.stale).count() >= 1);
+    assert!(after.active_confirmation(Decision::Direction).is_none());
+    let check = workflow::check(dir.path(), TOPIC);
+    assert!(
+        check
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "ARTIFACT_STALE")
+    );
+}
+
+#[test]
+fn return_to_current_phase_unfreezes_its_artifact() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(dir.path(), "requirements.md", valid_requirements());
+
+    // 本阶段没有冻结产物时无需回溯。
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let request = |event_id: &str, expected_revision: u64| Request::Return {
+        topic: TOPIC.to_owned(),
+        event_id: event_id.to_owned(),
+        expected_revision,
+        to: Phase::Requirements,
+        reason: "用户在确认关卡要求调整".to_owned(),
+        impact: vec!["F01".to_owned()],
+    };
+    let rejected = workflow::execute(dir.path(), &request("ret-same-0", state.revision));
+    assert_eq!(rejected.result, "rejected");
+    assert_eq!(rejected.diagnostics[0].code, "RETURN_TARGET_INVALID");
+
+    freeze_current(dir.path());
+    let frozen = read_state(dir.path(), TOPIC).unwrap();
+    let accepted = workflow::execute(dir.path(), &request("ret-same-1", frozen.revision));
+    assert_eq!(accepted.result, "accepted", "{:?}", accepted.diagnostics);
+
+    let after = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(after.phase, Phase::Requirements);
+    let stale: Vec<_> = after.artifacts.iter().filter(|item| item.stale).collect();
+    assert_eq!(stale.len(), 1);
+    assert_eq!(stale[0].stage, Phase::Requirements);
+    // 上游确认不受影响。
+    assert!(after.active_confirmation(Decision::Direction).is_some());
+
+    // 修订后重新冻结生成新修订版本。
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements().replace("返回请求结果", "返回可见结果"),
+    );
+    freeze_current(dir.path());
+    let refrozen = read_state(dir.path(), TOPIC).unwrap();
+    let artifact = refrozen
+        .artifacts
+        .iter()
+        .find(|item| item.stage == Phase::Requirements)
+        .unwrap();
+    assert!(!artifact.stale);
+    assert_eq!(artifact.revision, 2);
+}
+
+#[test]
+fn return_is_accepted_while_content_check_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(dir.path(), "requirements.md", valid_requirements());
+    freeze_current(dir.path());
+    // 冻结后产物被改成不合格内容：check 阻断，但回溯必须仍然可用。
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        "# 需求基线\n\n### F01\n\n- 适用对象：调用方\n",
+    );
+    assert_eq!(workflow::check(dir.path(), TOPIC).result, "rejected");
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Return {
+            topic: TOPIC.to_owned(),
+            event_id: "ret-blocked".to_owned(),
+            expected_revision: state.revision,
+            to: Phase::Requirements,
+            reason: "需求基线不合格，解冻修正".to_owned(),
+            impact: vec!["F01".to_owned()],
+        },
+    );
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
+    // 不合格内容仍不能重新冻结。
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let refreeze = workflow::execute(
+        dir.path(),
+        &Request::Freeze {
+            topic: TOPIC.to_owned(),
+            event_id: "refreeze-blocked".to_owned(),
+            expected_revision: state.revision,
+            path: format!("docs/topics/{TOPIC}/requirements.md"),
+        },
+    );
+    assert_eq!(refreeze.result, "rejected");
+}
+
+#[test]
+fn requirement_without_name_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements().replace("### F01 返回请求结果", "### F01"),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "REQUIREMENT_NAME_MISSING")
+    );
+}
+
+#[test]
+fn requirements_missing_field_blocks_check() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        "# 需求基线\n\n### F01\n\n- 适用对象：调用方\n",
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "REQUIREMENT_FIELD_MISSING")
+    );
+}
+
+#[test]
+fn requirement_without_scenario_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements().replace("F01-S1：", "场景："),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    let codes: Vec<&str> = output
+        .diagnostics
+        .iter()
+        .map(|item| item.code.as_str())
+        .collect();
+    assert_eq!(codes, ["REQUIREMENT_SCENARIO_MISSING"]);
+}
+
+#[test]
+fn requirement_field_may_be_a_nested_list() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements().replace(
+            "- 可观察结果：调用方从返回值看到结果\n",
+            "- 可观察结果：\n  - 调用方从返回值看到结果\n  - 失败时返回值说明原因\n",
+        ),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "ok", "{:?}", output.diagnostics);
+}
+
+#[test]
+fn requirement_describing_internal_behaviour_field_is_not_enough() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements().replace("- 前提：无\n", "- 处理行为：返回结果\n"),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(output.diagnostics.iter().any(|item| {
+        item.code == "REQUIREMENT_FIELD_MISSING" && item.message.contains("前提")
+    }));
+}
+
+#[test]
+fn migrate_moves_old_state_to_current_workflow_version() {
+    let dir = setup();
+    init(dir.path());
+    let path = dir
+        .path()
+        .join("docs/topics")
+        .join(TOPIC)
+        .join("state/state.json");
+    let current = format!("\"workflow_version\": {WORKFLOW_VERSION}");
+    let text = fs::read_to_string(&path).unwrap();
+    assert!(text.contains(&current));
+    fs::write(
+        &path,
+        text.replace(
+            &current,
+            &format!("\"workflow_version\": {}", WORKFLOW_VERSION - 1),
+        ),
+    )
+    .unwrap();
+
+    let status = workflow::status(dir.path(), TOPIC);
+    assert_eq!(status.result, "rejected");
+    assert!(status.diagnostics[0].message.contains("migrate"));
+
+    let request = Request::Migrate {
+        topic: TOPIC.to_owned(),
+        event_id: "migrate-1".to_owned(),
+        expected_revision: 1,
+    };
+    let output = workflow::execute(dir.path(), &request);
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(state.workflow_version, WORKFLOW_VERSION);
+    assert_eq!(state.revision, 2);
+    let last = state.records.last().unwrap();
+    assert_eq!(last.event_type, "migrate");
+    assert_eq!(state.phase, Phase::Direction);
+
+    let repeated = workflow::execute(dir.path(), &request);
+    assert_eq!(repeated.result, "accepted");
+    assert_eq!(read_state(dir.path(), TOPIC).unwrap().revision, 2);
+
+    let again = workflow::execute(
+        dir.path(),
+        &Request::Migrate {
+            topic: TOPIC.to_owned(),
+            event_id: "migrate-2".to_owned(),
+            expected_revision: 2,
+        },
+    );
+    assert_eq!(again.result, "rejected");
+    assert_eq!(again.diagnostics[0].code, "WORKFLOW_VERSION_NOT_OLDER");
+}
+
+#[test]
+fn requirement_referencing_constraint_or_design_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements().replace("依据：P01", "依据：C01"),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "REQUIREMENT_MIXES_DESIGN")
+    );
+}
+
+#[test]
+fn question_missing_field_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Questions);
+    write_artifact(dir.path(), "questions.md", "### P01\n\n- 问题：x\n");
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "QUESTION_FIELD_MISSING")
+    );
+}
+
+#[test]
+fn review_blocking_items_must_be_resolved() {
+    let dir = setup();
+    reach(dir.path(), Phase::Review);
+    write_artifact(dir.path(), "review.md", "# 证伪审查\n");
+    freeze_current(dir.path());
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let output = workflow::execute(
+        dir.path(),
+        &Request::RecordReview {
+            topic: TOPIC.to_owned(),
+            event_id: "rev".to_owned(),
+            expected_revision: state.revision,
+            blocking: 2,
+            resolved: 1,
+        },
+    );
+    assert_eq!(output.result, "accepted");
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Advance {
+            topic: TOPIC.to_owned(),
+            event_id: "adv".to_owned(),
+            expected_revision: state.revision,
+            to: Phase::Requirements,
+        },
+    );
+    assert_eq!(output.result, "rejected");
+    assert_eq!(output.diagnostics[0].code, "REVIEW_BLOCKING_UNRESOLVED");
+}
+
+#[test]
+fn unresolved_review_blocks_confirmation_in_later_phases() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(dir.path(), "requirements.md", valid_requirements());
+    freeze_current(dir.path());
+    let record = |blocking, resolved, event_id: &str| {
+        let state = read_state(dir.path(), TOPIC).unwrap();
+        workflow::execute(
+            dir.path(),
+            &Request::RecordReview {
+                topic: TOPIC.to_owned(),
+                event_id: event_id.to_owned(),
+                expected_revision: state.revision,
+                blocking,
+                resolved,
+            },
+        )
+    };
+    let confirm_requirements = |event_id: &str| {
+        let state = read_state(dir.path(), TOPIC).unwrap();
+        workflow::execute(
+            dir.path(),
+            &Request::Confirm {
+                topic: TOPIC.to_owned(),
+                event_id: event_id.to_owned(),
+                expected_revision: state.revision,
+                decision: Decision::Requirements,
+                summary: "接受需求基线".to_owned(),
+            },
+        )
+    };
+
+    assert_eq!(record(1, 0, "rev-open").result, "accepted");
+    let rejected = confirm_requirements("confirm-early");
+    assert_eq!(rejected.result, "rejected");
+    assert_eq!(rejected.diagnostics[0].code, "REVIEW_BLOCKING_UNRESOLVED");
+
+    assert_eq!(record(1, 1, "rev-closed").result, "accepted");
+    let accepted = confirm_requirements("confirm-after-review");
+    assert_eq!(accepted.result, "accepted", "{:?}", accepted.diagnostics);
+}
+
+#[test]
+fn pause_and_resume_restore_phase() {
+    let dir = setup();
+    reach(dir.path(), Phase::Questions);
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Pause {
+            topic: TOPIC.to_owned(),
+            event_id: "p".to_owned(),
+            expected_revision: state.revision,
+            reason: "等待资料".to_owned(),
+        },
+    );
+    assert_eq!(output.result, "accepted");
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(state.phase, Phase::Paused);
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Resume {
+            topic: TOPIC.to_owned(),
+            event_id: "r".to_owned(),
+            expected_revision: state.revision,
+        },
+    );
+    assert_eq!(output.result, "accepted");
+    assert_eq!(
+        read_state(dir.path(), TOPIC).unwrap().phase,
+        Phase::Questions
+    );
+}
+
+#[test]
+fn duplicate_event_is_idempotent_and_wrong_revision_rejected() {
+    let dir = setup();
+    init(dir.path());
+    let request = Request::Checkpoint {
+        topic: TOPIC.to_owned(),
+        event_id: "cp1".to_owned(),
+        expected_revision: 1,
+        summary: "小结".to_owned(),
+        next_step: "下一步".to_owned(),
+        pending: vec!["P01".to_owned()],
+    };
+    let first = workflow::execute(dir.path(), &request);
+    assert_eq!(first.result, "accepted");
+    let revision = read_state(dir.path(), TOPIC).unwrap().revision;
+    let duplicate = workflow::execute(dir.path(), &request);
+    assert_eq!(duplicate.result, "accepted");
+    assert_eq!(read_state(dir.path(), TOPIC).unwrap().revision, revision);
+    let stale = workflow::execute(
+        dir.path(),
+        &Request::Checkpoint {
+            topic: TOPIC.to_owned(),
+            event_id: "cp2".to_owned(),
+            expected_revision: 1,
+            summary: "小结".to_owned(),
+            next_step: "下一步".to_owned(),
+            pending: Vec::new(),
+        },
+    );
+    assert_eq!(stale.diagnostics[0].code, "REVISION_MISMATCH");
+}
+
+#[test]
+fn verify_detects_stale_projection_and_project_repairs_it() {
+    let dir = setup();
+    init(dir.path());
+    let projection = dir.path().join("docs/topics/TEST-001/state/STATUS.md");
+    fs::write(&projection, "过期的投影\n").unwrap();
+    let output = workflow::verify(dir.path(), TOPIC);
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "PROJECTION_STALE")
+    );
+    let output = workflow::project(dir.path(), TOPIC);
+    assert_eq!(output.result, "accepted");
+    let output = workflow::verify(dir.path(), TOPIC);
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .all(|item| item.code != "PROJECTION_STALE")
+    );
 }
