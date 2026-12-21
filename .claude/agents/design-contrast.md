@@ -10,7 +10,7 @@ tools: Read, Grep, Glob
 
 ## 输入边界
 
-- 读取冻结的需求基线、`docs/WORKFLOW.md` 与必要的来源笔记。
+- 读取冻结的需求基线、`docs/workflow/design.md` 与必要的来源笔记。
 - 不读取作者的设计草稿或推理过程；子代理 prompt 首行包含 `Research-Topic: <TOPIC>`。
 
 ## 任务

@@ -1,6 +1,6 @@
 # 独立审查
 
-> 由独立审查者填写；只接收冻结产物、规范与验收 rubric，不接收作者推理过程。阻断项须有原文引用、违反标准与理由。综合的证伪审查写在 `review.md`，需求基线和方案设计的审查分别写在 `requirements-review.md`、`design-review.md`。
+> 由独立审查者填写；只接收冻结产物与对应 rubric（见 [`../../rubrics/README.md`](../../rubrics/README.md)），不接收作者推理过程。阻断项须有原文引用、违反标准与理由。综合的证伪审查写在 `review.md`，需求基线和方案设计的审查分别写在 `requirements-review.md`、`design-review.md`。
 
 ## 阻断项
 

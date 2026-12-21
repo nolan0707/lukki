@@ -1,6 +1,6 @@
 # 取证索引
 
-> 来源笔记写入 `docs/research/`，本文件只登记索引与覆盖情况，不复制来源笔记，不评价方案。
+> 来源笔记写入 `docs/research/`，本文件只登记索引与覆盖情况，不复制来源笔记，不评价方案。覆盖方式与结论边界见 [`../../workflow/evidence.md`](../../workflow/evidence.md)，验收标准见 [`../../rubrics/evidence.md`](../../rubrics/evidence.md)。
 
 ## 来源与覆盖
 

@@ -1,6 +1,6 @@
 # research-workflow
 
-`tools/research-workflow` 是研究工作流的确定性工具，对应规范版本 3。它管理专题阶段状态、检查点、决策确认、产物冻结与摘要、一致性检查和状态投影；语义质量由 `docs/WORKFLOW.md` 的验收 rubric 与独立审查者判断，工具不声称自动通过。
+`tools/research-workflow` 是研究工作流的确定性工具，对应规范版本 5。它管理专题阶段状态、检查点、决策确认、产物冻结与摘要、一致性检查和状态投影；语义质量由 `docs/rubrics/` 的验收 rubric 与独立审查者判断，工具不声称自动通过。
 
 ## 文件
 

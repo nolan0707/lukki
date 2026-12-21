@@ -10,7 +10,7 @@ tools: Read, Grep, Glob
 
 ## 输入边界
 
-- 读取取证索引（`evidence.md`）、`docs/research/` 来源笔记与 `docs/WORKFLOW.md` 的来源与覆盖规则。
+- 读取取证索引（`evidence.md`）、`docs/research/` 来源笔记与 `docs/workflow/evidence.md` 的来源与覆盖规则。
 - 不读取作者推理过程；子代理 prompt 首行包含 `Research-Topic: <TOPIC>`。
 
 ## 检查

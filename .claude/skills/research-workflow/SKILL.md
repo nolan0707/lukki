@@ -1,6 +1,6 @@
 # 研究工作流操作入口
 
-本 Skill 说明如何操作 `research-workflow` 工具与独立审查者。阶段规则、交接契约、确认语义、审查阻断项、验收 rubric 与回溯规则以 `docs/WORKFLOW.md` 为唯一权威；本 Skill 不重述规范。
+本 Skill 说明如何操作 `research-workflow` 工具与独立审查者。核心规范、阶段与交接契约、确认语义、审查与回溯规则以 `docs/WORKFLOW.md` 为唯一权威；阶段细则按需从 `docs/workflow/` 加载，验收 rubric 在 `docs/rubrics/`。本 Skill 不重述规范。
 
 ## 读取状态
 
@@ -31,7 +31,7 @@
 
 ## 独立审查者
 
-证伪审查与需求基线审查必须使用独立上下文的审查者（`independent-reviewer` SubAgent 或人），只提供冻结产物、`docs/WORKFLOW.md` 与对应 rubric，不提供作者推理过程。按需使用 `evidence-coverage-checker` 与 `design-contrast`（后者先独立写使用方代码并推导候选，再对照来源）。子代理 prompt 首行写 `Research-Topic: <TOPIC>`。阻断项须逐条回应并更新 `record-review` 后才能继续；阻断项未全部闭环时 `advance` 与 `confirm` 都会拒绝。产物引用了用例结果或变异检查结果时，审查者按产物登记的命令重新运行并比对。
+综合、需求基线、方案设计的独立审查和方案设计中的契约评审交给专职的 `independent-reviewer` 子代理（用户亲自审查时除外），只提供冻结产物与 `docs/rubrics/` 中对应的 rubric（按 `docs/rubrics/README.md` 选择：设计审查加载 `design-process.md` 与 `design-contract.md`，契约评审只加载 `design-contract.md`），不提供作者推理过程。图的绘制与修订交给 `excalidraw-diagrammer` 子代理，研究者不手工改图源或导出图。按需使用 `evidence-coverage-checker` 与 `design-contrast`（后者先独立写使用方代码并推导候选，再对照来源）。子代理 prompt 首行写 `Research-Topic: <TOPIC>`。阻断项须逐条回应并更新 `record-review` 后才能继续；阻断项未全部闭环时 `advance` 与 `confirm` 都会拒绝。产物引用了用例结果或变异检查结果时，审查者按产物登记的命令重新运行并比对。
 
 ## 恢复
 

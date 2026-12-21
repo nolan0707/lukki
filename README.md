@@ -21,7 +21,7 @@ Lukki Agent 用于研究 AI Agent 的关键技术，并把经过验证的方案�
 → 需求基线 → 方案设计 → 验证 → 实现 → 交付验收
 ```
 
-用户确认针对决策、结论与风险（方向、需求基线、设计、交付、范围扩大与不可逆投入）。阶段交接契约、确认语义、审查、验收 rubric 与回溯规则见 [研究工作流](docs/WORKFLOW.md)。
+用户确认针对决策、结论与风险（方向、需求基线、设计、交付、范围扩大与不可逆投入）。阶段交接契约、确认语义、审查与回溯规则见 [研究工作流](docs/WORKFLOW.md)；阶段细则见 [docs/workflow/](docs/workflow/README.md)，验收 rubric 见 [docs/rubrics/](docs/rubrics/README.md)。
 
 文档分为两类：
 
@@ -102,7 +102,9 @@ Web / Desktop / Mobile ──> 外部协议 ──> agent-server
 │   ├── research/              # 来源和开源项目调研
 │   ├── topics/                # 专题计划、设计、验证与交付
 │   ├── tooling/               # 工程辅助工具的规划与开发流程
-│   ├── WORKFLOW.md            # 研究阶段确认与 Obsidian 文档维护
+│   ├── WORKFLOW.md            # 研究工作流核心规范
+│   ├── workflow/              # 各阶段细则（按需加载）
+│   ├── rubrics/               # 各阶段验收 rubric（独立、按需加载）
 │   ├── CURRENT_STATUS.md      # 当前进度和下一步
 │   └── roadmap.md             # 阶段规划
 ├── experiments/               # 一次性验证项目
@@ -137,10 +139,11 @@ just ci
 
 ## 文档入口
 
-仓库根目录同时是 Obsidian Vault，现有和新增的项目 Markdown 统一遵循 `obsidian:obsidian-cli` 技能流程。长文和含反斜杠的内容按技能规定直接写文件，再使用 CLI 读取和维护；详细规则见 [研究工作流](docs/WORKFLOW.md)。
+仓库根目录同时是 Obsidian Vault，现有和新增的项目 Markdown 统一遵循 `obsidian:obsidian-cli` 技能流程。长文和含反斜杠的内容按技能规定直接写文件，再使用 CLI 读取和维护；详细规则见 [项目文档维护](docs/tooling/document-maintenance.md)。
 
 - [当前状态与下一步](docs/CURRENT_STATUS.md)
-- [研究工作流与文档维护](docs/WORKFLOW.md)
+- [研究工作流](docs/WORKFLOW.md)
+- [项目文档维护](docs/tooling/document-maintenance.md)
 - [文档导航](docs/README.md)
 - [架构说明](docs/architecture/overview.md)
 - [架构决策记录](docs/architecture/adr/README.md)

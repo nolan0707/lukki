@@ -1,4 +1,4 @@
-# research-workflow 设计（规范 v3）
+# research-workflow 设计（规范 v5）
 
 本文说明工具如何实现 `docs/WORKFLOW.md`，不构成另一份规范。规范与实现冲突时以 `docs/WORKFLOW.md` 为准并修复工具。
 
@@ -12,7 +12,7 @@
 - 一致性检查（编号、字段、依据链接、冻结产物、审查阻断项、投影）；
 - 状态投影与 Hook 写入边界。
 
-工具不判断结论是否有证据支持、需求是否真正方案无关、综合与取舍质量、审查是否充分；这些由验收 rubric 与独立审查者负责。
+工具不判断结论是否有证据支持、需求是否真正方案无关、综合与取舍质量、审查是否充分；这些由 `docs/rubrics/` 的验收 rubric 与独立审查者负责。
 
 ## 状态模型
 
@@ -20,7 +20,7 @@
 
 `state.json` 字段：
 
-- `schema_version`：2；`workflow_version`：3；`topic`。规范版本与当前不一致的状态只能用 `migrate` 读取和更新。
+- `schema_version`：2；`workflow_version`：5；`topic`。规范版本与当前不一致的状态只能用 `migrate` 读取和更新。
 - `phase`：当前阶段；`revision`：状态版本，每次变更递增。
 - `resume_phase`：暂停时保存的恢复阶段。
 - `artifacts`：冻结产物列表，每项含阶段、路径、SHA-256、修订号与 `stale` 标记。

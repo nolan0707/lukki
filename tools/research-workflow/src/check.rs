@@ -10,6 +10,7 @@ pub fn check_state(root: &Path, state: &State) -> Vec<Diagnostic> {
     check_review(state, &mut diagnostics);
     check_questions(root, state, &mut diagnostics);
     check_requirements(root, state, &mut diagnostics);
+    crate::design::check_design(root, state, &mut diagnostics);
     diagnostics
 }
 
@@ -138,7 +139,7 @@ fn has_scenario(section: &str, id: &str) -> bool {
     })
 }
 
-fn collect_ids(text: &str, prefix: &str) -> Vec<String> {
+pub(crate) fn collect_ids(text: &str, prefix: &str) -> Vec<String> {
     let marker = format!("### {prefix}");
     text.match_indices(&marker)
         .filter_map(|(index, _)| {
@@ -254,6 +255,325 @@ fn check_requirements(root: &Path, state: &State, diagnostics: &mut Vec<Diagnost
             }
         }
     }
+    check_requirement_relations(&text, &state.topic, diagnostics);
+}
+
+/// 需求基线的可判定关联一致性：场景编号不跨需求引用、角色表与“适用对象”一致、问题—需求追踪与“依据”“关联问题”一致。
+/// 只核对写法与集合，不判断分支覆盖或语义质量。
+fn check_requirement_relations(text: &str, topic: &str, diagnostics: &mut Vec<Diagnostic>) {
+    let path = format!("docs/topics/{topic}/requirements.md");
+    let requirement_ids: Vec<String> = collect_ids(text, "F")
+        .into_iter()
+        .chain(collect_ids(text, "N"))
+        .collect();
+    let mut requirement_roles: std::collections::BTreeMap<
+        String,
+        std::collections::BTreeSet<String>,
+    > = std::collections::BTreeMap::new();
+    let mut requirement_basis: std::collections::BTreeMap<
+        String,
+        std::collections::BTreeSet<String>,
+    > = std::collections::BTreeMap::new();
+    for id in &requirement_ids {
+        let Some(section) = find_section(text, id) else {
+            continue;
+        };
+        for scenario in scenario_ids(section) {
+            let owner = scenario_owner(&scenario);
+            if owner.as_deref() != Some(id.as_str()) {
+                diagnostics.push(Diagnostic::blocking(
+                    "REQUIREMENT_SCENARIO_CROSS_REF",
+                    Some(topic),
+                    Some(&path),
+                    None,
+                    format!("需求 {id} 的小节里出现其他需求的场景编号 {scenario}"),
+                    "判定场景只判定本需求的可观察结果，不引用其他需求的场景编号；相邻需求的行为写在相邻需求里",
+                ));
+            }
+        }
+        let roles = field_value(section, "适用对象")
+            .map(split_names)
+            .unwrap_or_default();
+        requirement_roles.insert(id.clone(), roles);
+        let basis = field_value(section, "依据")
+            .map(|value| prefixed_ids(value, 'P'))
+            .unwrap_or_default();
+        requirement_basis.insert(id.clone(), basis);
+    }
+    if let Some(table) = role_table(text) {
+        for (role, listed) in &table {
+            for id in &requirement_ids {
+                let in_table = listed.contains(id);
+                let in_field = requirement_roles
+                    .get(id)
+                    .is_some_and(|roles| roles.contains(role));
+                if in_table != in_field {
+                    diagnostics.push(Diagnostic::blocking(
+                        "REQUIREMENT_ROLE_TABLE_MISMATCH",
+                        Some(topic),
+                        Some(&path),
+                        None,
+                        if in_table {
+                            format!("角色表说 {role} 适用于 {id}，但 {id} 的“适用对象”未列该角色")
+                        } else {
+                            format!("{id} 的“适用对象”列了 {role}，但角色表的“适用的需求”未列 {id}")
+                        },
+                        "逐行核对角色表“适用的需求”列与各项需求的“适用对象”字段",
+                    ));
+                }
+            }
+        }
+        for id in &requirement_ids {
+            for role in requirement_roles.get(id).into_iter().flatten() {
+                if !table.contains_key(role) {
+                    diagnostics.push(Diagnostic::blocking(
+                        "REQUIREMENT_ROLE_TABLE_MISMATCH",
+                        Some(topic),
+                        Some(&path),
+                        None,
+                        format!("{id} 的“适用对象”写了角色表中没有的角色“{role}”"),
+                        "使用综合中交互方的角色名称，并在角色表中列出",
+                    ));
+                }
+            }
+        }
+    }
+    if let Some(trace) = trace_table(text) {
+        for id in &requirement_ids {
+            let expected: std::collections::BTreeSet<String> = trace
+                .iter()
+                .filter(|(_, reqs, _)| reqs.contains(id))
+                .map(|(problem, _, _)| problem.clone())
+                .collect();
+            let actual = requirement_basis.get(id).cloned().unwrap_or_default();
+            if expected != actual {
+                diagnostics.push(Diagnostic::blocking(
+                    "REQUIREMENT_TRACE_MISMATCH",
+                    Some(topic),
+                    Some(&path),
+                    None,
+                    format!(
+                        "问题—需求追踪表中覆盖 {id} 的问题为 {:?}，而 {id} 的“依据”写了 {:?}",
+                        sorted(&expected),
+                        sorted(&actual)
+                    ),
+                    "让追踪表与各项需求的“依据”双向一致",
+                ));
+            }
+        }
+        for id in collect_ids(text, "C") {
+            let Some(section) = find_section(text, &id) else {
+                continue;
+            };
+            let expected: std::collections::BTreeSet<String> = trace
+                .iter()
+                .filter(|(_, _, cons)| cons.contains(&id))
+                .map(|(problem, _, _)| problem.clone())
+                .collect();
+            let actual = field_value(section, "关联问题")
+                .map(|value| prefixed_ids(value, 'P'))
+                .unwrap_or_default();
+            if expected != actual {
+                diagnostics.push(Diagnostic::blocking(
+                    "REQUIREMENT_TRACE_MISMATCH",
+                    Some(topic),
+                    Some(&path),
+                    None,
+                    format!(
+                        "问题—需求追踪表中关联 {id} 的问题为 {:?}，而 {id} 的“关联问题”写了 {:?}",
+                        sorted(&expected),
+                        sorted(&actual)
+                    ),
+                    "让追踪表与设计约束的“关联问题”双向一致",
+                ));
+            }
+        }
+    }
+}
+
+fn sorted(set: &std::collections::BTreeSet<String>) -> Vec<String> {
+    set.iter().cloned().collect()
+}
+
+/// 小节内出现的场景编号（形如 `F01-S1`、`N02-S4`），去重并保持出现顺序。
+fn scenario_ids(section: &str) -> Vec<String> {
+    let bytes = section.as_bytes();
+    let mut found = Vec::new();
+    let mut index = 0;
+    while index < bytes.len() {
+        if matches!(bytes[index], b'F' | b'N')
+            && (index == 0 || !bytes[index - 1].is_ascii_alphanumeric())
+            && index + 3 < bytes.len()
+            && bytes[index + 1].is_ascii_digit()
+            && bytes[index + 2].is_ascii_digit()
+            && bytes[index + 3] == b'-'
+            && bytes[index + 4..].first() == Some(&b'S')
+            && bytes.get(index + 5).is_some_and(u8::is_ascii_digit)
+        {
+            let mut end = index + 5;
+            while end < bytes.len() && bytes[end].is_ascii_digit() {
+                end += 1;
+            }
+            let id = section[index..end].to_string();
+            if !found.contains(&id) {
+                found.push(id);
+            }
+            index = end;
+        } else {
+            index += 1;
+        }
+    }
+    found
+}
+
+fn scenario_owner(scenario: &str) -> Option<String> {
+    let (prefix, _) = scenario.split_once("-S")?;
+    Some(prefix.to_string())
+}
+
+fn split_names(value: &str) -> std::collections::BTreeSet<String> {
+    value
+        .trim_end_matches('。')
+        .split(['、', '，', ','])
+        .map(|item| item.trim().to_string())
+        .filter(|item| !item.is_empty())
+        .collect()
+}
+
+/// 文本里带指定前缀的编号集合，例如 `P02`、`P03`。
+fn prefixed_ids(value: &str, prefix: char) -> std::collections::BTreeSet<String> {
+    let chars: Vec<char> = value.chars().collect();
+    let mut found = std::collections::BTreeSet::new();
+    let mut index = 0;
+    while index < chars.len() {
+        if chars[index] == prefix
+            && (index == 0 || !chars[index - 1].is_ascii_alphanumeric())
+            && chars.get(index + 1).is_some_and(char::is_ascii_digit)
+        {
+            let mut end = index + 1;
+            while end < chars.len() && chars[end].is_ascii_digit() {
+                end += 1;
+            }
+            found.insert(chars[index..end].iter().collect::<String>());
+            index = end;
+        } else {
+            index += 1;
+        }
+    }
+    found
+}
+
+/// 解析表格行，返回去掉首尾空白后的单元格。
+fn table_rows(text: &str, first_header: &str) -> Vec<Vec<String>> {
+    let mut rows = Vec::new();
+    let mut inside = false;
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if !trimmed.starts_with('|') {
+            if inside {
+                break;
+            }
+            continue;
+        }
+        let cells: Vec<String> = trimmed
+            .trim_matches('|')
+            .split('|')
+            .map(|cell| cell.trim().to_string())
+            .collect();
+        if !inside {
+            if cells.first().is_some_and(|cell| cell == first_header) {
+                inside = true;
+            }
+            continue;
+        }
+        if cells
+            .iter()
+            .all(|cell| cell.chars().all(|c| c == '-' || c == ':'))
+        {
+            continue;
+        }
+        rows.push(cells);
+    }
+    rows
+}
+
+/// 角色表：角色名 → “适用的需求”列展开后的需求编号集合。
+fn role_table(
+    text: &str,
+) -> Option<std::collections::BTreeMap<String, std::collections::BTreeSet<String>>> {
+    let header = "| 角色 |";
+    let start = text.find(header)?;
+    let rest = &text[start..];
+    let rows = table_rows(rest, "角色");
+    let header_cells: Vec<&str> = rest
+        .lines()
+        .next()?
+        .trim_matches('|')
+        .split('|')
+        .map(str::trim)
+        .collect();
+    let column = header_cells.iter().position(|cell| *cell == "适用的需求")?;
+    let mut table = std::collections::BTreeMap::new();
+    for row in rows {
+        let Some(role) = row.first() else { continue };
+        let listed = row.get(column).cloned().unwrap_or_default();
+        table.insert(role.clone(), expand_requirement_list(&listed));
+    }
+    (!table.is_empty()).then_some(table)
+}
+
+fn expand_requirement_list(value: &str) -> std::collections::BTreeSet<String> {
+    let mut result = std::collections::BTreeSet::new();
+    for item in value.split(['、', '，', ',']) {
+        let item = item.trim();
+        if item.is_empty() {
+            continue;
+        }
+        if let Some((start, end)) = item.split_once('—').or_else(|| item.split_once('-')) {
+            let (Some(sp), Some(ep)) = (start.chars().next(), end.chars().next()) else {
+                continue;
+            };
+            let (Ok(sn), Ok(en)) = (start[1..].parse::<u32>(), end[1..].parse::<u32>()) else {
+                continue;
+            };
+            if sp == ep && sn <= en {
+                for number in sn..=en {
+                    result.insert(format!("{sp}{number:02}"));
+                }
+            }
+        } else {
+            result.insert(item.to_string());
+        }
+    }
+    result
+}
+
+type TraceRow = (
+    String,
+    std::collections::BTreeSet<String>,
+    std::collections::BTreeSet<String>,
+);
+
+/// 问题—需求追踪表：(问题, 覆盖的需求, 覆盖的设计约束)。
+fn trace_table(text: &str) -> Option<Vec<TraceRow>> {
+    let start = text.find("## 问题—需求追踪")?;
+    let rest = &text[start..];
+    let end = rest[1..]
+        .find("\n## ")
+        .map(|index| index + 1)
+        .unwrap_or(rest.len());
+    let rows = table_rows(&rest[..end], "问题");
+    let mut trace = Vec::new();
+    for row in rows {
+        let problem = row.first().cloned().unwrap_or_default();
+        if !problem.starts_with('P') {
+            continue;
+        }
+        let reqs = row.get(1).map(|cell| split_names(cell)).unwrap_or_default();
+        let cons = row.get(2).map(|cell| split_names(cell)).unwrap_or_default();
+        trace.push((problem, reqs, cons));
+    }
+    (!trace.is_empty()).then_some(trace)
 }
 
 fn contains_constraint_ref(section: &str) -> bool {

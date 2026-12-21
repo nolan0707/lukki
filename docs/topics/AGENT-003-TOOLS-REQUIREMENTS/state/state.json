@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "workflow_version": 3,
+  "workflow_version": 5,
   "topic": "AGENT-003-TOOLS-REQUIREMENTS",
   "phase": "方案设计中",
-  "revision": 113,
+  "revision": 115,
   "resume_phase": null,
   "artifacts": [
     {
@@ -1409,6 +1409,28 @@
       "impact": [],
       "revision": 113,
       "recorded_at": "1797767491"
+    },
+    {
+      "event_id": "migrate-v4-1",
+      "event_type": "migrate",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": "规范版本 3 → 4",
+      "impact": [],
+      "revision": 114,
+      "recorded_at": "1797836851"
+    },
+    {
+      "event_id": "migrate-v5-1",
+      "event_type": "migrate",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": "规范版本 4 → 5",
+      "impact": [],
+      "revision": 115,
+      "recorded_at": "1797852780"
     }
   ]
 }

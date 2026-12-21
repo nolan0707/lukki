@@ -5,7 +5,7 @@
 按顺序阅读：
 
 1. `docs/CURRENT_STATUS.md`：当前进度、验证结果、限制和下一步。
-2. `docs/WORKFLOW.md`：研究工作流的唯一权威（目标、阶段、交接契约、确认语义、审查、rubric、回溯与状态）。
+2. `docs/WORKFLOW.md`：研究工作流的核心规范（目标、阶段、交接契约、确认语义、审查、回溯与状态）；阶段细则在 `docs/workflow/`，验收 rubric 在 `docs/rubrics/`，均按需加载。
 3. `README.md`：项目目标和工作方式。
 4. `docs/architecture/overview.md`：能力边界与接入方式。
 5. 与当前修改相关的 ADR 和 Topic。
@@ -21,10 +21,10 @@
 ## 工作方式
 
 - 研究流程按 `docs/WORKFLOW.md` 推进：方向与边界 → 取证 → 问题校准 → 综合 → 证伪审查 → 需求基线 → 方案设计 → 验证 → 实现 → 交付验收；速查路径只做取证与结论。
-- 阶段规则、场景主线、交接契约、确认语义、需求基线四项检验、审查阻断项、验收 rubric、契约验证、防污染与持久状态、阶段回溯都以 `docs/WORKFLOW.md` 为准，本文件不复制。
+- 阶段规则、场景主线、交接契约、确认语义、防污染与持久状态、阶段回溯以 `docs/WORKFLOW.md` 为准；各阶段细则与验收 rubric 分别在 `docs/workflow/` 与 `docs/rubrics/`，本文件不复制。
 - 用户确认针对决策、结论和风险（方向、需求基线、设计、交付、范围扩大与不可逆投入），不针对文档哈希或排版。
 - 受控专题的阶段只能通过 `research-workflow` 工具迁移；不要直接改写 `state/` 目录或用投影代替权威状态。
-- 审查是证伪：必须使用独立审查者的环节，使用独立上下文的 SubAgent 或人，只接收冻结产物、规范与 rubric；作者不能自审代替。
+- 审查是证伪：必须使用独立审查者的环节，使用独立上下文的 SubAgent 或人，只接收冻结产物与对应 rubric；作者不能自审代替。
 - 研究输出以可核对依据为准：来源事实写入 `docs/research/`，专题文档引用不复制；区分来源事实、本质推导、假设和项目约束；定向选读不得写成来源已完成覆盖。
 - 不把实现机制混入需求基线；需求先于设计、方案无关；设计先独立推导候选再对照来源机制。
 - 初始问题可以修正、转向或否定，保留修订记录。
@@ -61,11 +61,11 @@
 
 `experiments/` 只用于一次性、可丢弃实验。需要长期维护的代码直接在目标 Crate 中原地演进，不安排从实验目录到稳定目录的强制迁移。`contract-verification/` 保存方案设计阶段的契约验证代码，其中的最简实现不迁入目标 Crate。
 
-所有现有和新增的项目 Markdown 统一遵循 `obsidian:obsidian-cli` 技能流程。操作前运行 `obsidian help`，从仓库根目录用 `obsidian vault info=path` 确认目标，并使用精确的 Vault 相对 `path=`。CLI 失败也可能退出 0，必须检查输出和实际文件。
+所有现有和新增的项目 Markdown 统一遵循 `obsidian:obsidian-cli` 技能流程。操作前运行 `obsidian help`，从仓库根目录用 `obsidian vault info=path` 确认目标，并使用精确的 Vault 相对 `path=`。CLI 失败也可能退出 0，必须检查输出和实际文件。完整流程见 `docs/tooling/document-maintenance.md`。
 
 常规短文档使用 CLI 创建和维护。`content=` 会转换 `\n` 与 `\t`，含反斜杠或约 4 KB 以上的内容按技能规定直接写笔记文件，再用 CLI 读取、搜索和维护链接。重命名和移动使用 `rename`、`move`，不使用文件系统 `mv`、`eval` 或 `delete permanent` 代替。保留相对 Markdown 链接，不批量转换成 WikiLink。
 
-新建或重写中文 Markdown 文档时，使用 `humanizer-zh` 技能处理最终稿。技能安装在 `~/.claude/skills/humanizer-zh`。如果当前进程无法通过 Skill 工具加载，先读取该目录下的 `SKILL.md` 并遵循其中规则，同时向用户说明限制。
+新建或重写中文 Markdown 文档时，使用 `humanizer-zh` 技能处理最终稿。技能安装在 `~/.claude/skills/humanizer-zh`。如果当前进程无法通过 Skill 工具加载，先读取该目录下的 `SKILL.md` 并遵循其中规则，同时向用户说明限制。细节见 `docs/tooling/document-maintenance.md`。
 
 润色时保留事实、限定条件、代码、命令、路径、链接目标和完成状态。不要为了改写得自然而增删技术结论，也不要用 AI 检测分数判断文档质量。
 

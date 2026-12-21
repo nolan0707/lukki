@@ -46,3 +46,20 @@
 - 修订已有图时复用 `/tmp` 里的生成脚本：先备份脚本，用带 `count == 1` 断言的字符串替换改常量和文案，先关掉 Obsidian 里该文件的标签页（见下一条），重新生成后 `import_scene` → 截图裁块自检 → `export_scene` 写回 → `obsidian open` 复核。副标题加行时把该步骤框加高、上边界上移几像素，其余步骤坐标不动，就不用重排整图。
 - 坑：目标文件在 Obsidian 里开着时，直接覆盖磁盘文件会在几秒内被插件用内存里的旧场景写回（compressed-json），随后 `import_scene` 读到的是旧图，元素数相同所以不易察觉。覆盖前先用 `obsidian eval` 把该文件的 excalidraw 叶子 `detach()` 掉；覆盖后 grep 新文案确认落盘，截图里也要认出新文案再交付。（2026-12-20，补充上面 2026-12-19 “覆盖已打开文件”一条：`reload` 只能事后补救，不能防止写回。）
 - `obsidian dev:screenshot` 输出的临时路径里分隔用的不是普通空格，而是不换行空格（`\xa0`），`cp` 加引号也找不到文件；用 Python `glob` 或把 `\xa0` 替换成空格后再复制。（2026-12-20，改写上面“路径含空格”一条。）
+
+### 2026-12-21
+
+- 新建的 `.excalidraw.md` 磁盘上已存在后，`obsidian open` / `obsidian eval` 仍可能报 “File not found”、`getAbstractFileByPath` 返回 null：Obsidian 的文件索引尚未收录该文件。先执行 `obsidian reload`，等几秒再查；`reload` 后插件重载期间 `obsidian eval` 可能短暂报 “Command eval not found”，重试即可。
+- `obsidian open` 用 `path=`（精确路径）而不是 `file=`：`file=` 按名称解析，同名文件（如多个专题都有 `design-overview.excalidraw.md`）时可能挂起不返回；`path=` 要求索引已收录（见上一条）。
+- `obsidian eval` 的脚本要写成 `code=<js>`，直接传位置参数会报 “Missing required parameter: code=<javascript>”。
+- 带标签箭头多、单个框内容多时，同样用 `/tmp` 生成脚本：流程标签用“间隙内居中、底边在箭线 y−8 以上”的约束函数放置，脚本里对标签宽度超出间隙、箭线穿过文本、箭头两两相交做自检，比事后看截图更早发现问题。
+- 只改文案、不动布局的修订，不必走 `export_scene`（会重写全部元素字段）。`compressed-json` 的 Drawing 是 LZString `compressToBase64`，每行 128 字符；用 `/tmp` 里的 node 脚本解码，改完按紧凑 JSON（`separators=(',', ':')`、`ensure_ascii=False`）重编码可逐字节往返。先对未改动的原文做一次“解码—重编码—与原块比较”确认编解码器无误，再写回；写回后再解码一次核对，并核对 `## Text Elements` 的每条 `^id` 文本与场景文本相等。
+- 坑：Obsidian 插件存的文本元素有 `text`、`originalText`、`rawText` 三个字段。之前只改 `text` 时，`rawText` 里会留着旧名，渲染和 `## Text Elements` 都看不出来，对文件做文本检索也查不到（在压缩块里），但解码后能检索到。改名类修订要三个字段一起改，旧名检索要对解码后的 JSON 再做一遍。
+- 未压缩的 `.excalidraw.md` 里同一段文本出现三处（`## Text Elements`、`text`、`originalText`，JSON 里换行写作 `\n`）；替换时断言出现次数为 3，分别按真实换行和转义换行替换。一行文本改成多行时同步改该元素的 `width`/`height`（行高 1.25 × 字号）。
+- 有些专题嵌入正文的 SVG 是手写的（`<rect>`/`<text>`/`<line>`，固定 `width`/`height`/`viewBox`），不是场景导出，版式与图源不同。这类 SVG 用带次数断言的字符串替换修订，保持首行尺寸不变；框内加一行时沿用相邻同高框的行 y 值。校验用 `xmllint --noout`，看图用 `qlmanage -t -s <px> -o <目录> <svg>`（输出正方形缩略图，长图会被缩小；要放大局部就把 SVG 复制到 `/tmp`、改 `viewBox` 后再渲染）。
+- Obsidian 没在运行时 CLI 返回 “The CLI is unable to find Obsidian”（退出码仍可能是 0）。此时用 `import_scene` + `get_canvas_screenshot` 做渲染自检，在回复里写明未经 Obsidian 确认，不自行启动应用。
+- zsh 不对未加引号的变量做分词：`F="a b"; grep x $F` 会把整串当成一个文件名。多文件命令直接写出文件列表。
+- `import_scene(filePath)` 能直接读 Obsidian 的 ```` ```compressed-json ```` 格式 `.excalidraw.md`（自动解码），导入后元素数与 Drawing 一致。随后 `export_to_image(format: "svg", filePath: 仓库内路径)` 可直接重写旧 SVG：输出是单行 `<svg>`，文本为 `<text>` 元素（逐个对应场景文本元素，可抽出做集合比对），内嵌 base64 字体（体积从几十 KB 涨到约 0.7 MB）。但 `.excalidraw.md` 的 Drawing 并不总是 compressed-json：同一专题下也可能是未压缩的 ```` ```json ```` 数组，按实际格式处理。
+- 以 Drawing 为准重导 SVG 前，先查 Drawing 里长文本是否超出所属框（文本 `x` 常是“框中心减半宽”，长句会压到相邻框）。这是 Drawing 数据本身的问题，重导只会如实带出；任务禁止改 Drawing 时要在回复里说明，不要自行重排。
+- 修订手写 SVG 里被加长的单行文本时，`text-anchor="middle"` 的文本加长后会贴到框边，可只把该行 `font-size` 降 1（如 12→11）使其留出边距，其余行不动。
+- 看 SVG 全幅（qlmanage 缩略图会裁成正方形丢边缘）可用无头 Chrome：`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=<W>,<H> --screenshot=<png> file://<svg>`（按 SVG 的 width/height 给窗口尺寸），再用 PIL 裁出局部核对，字体与系统浏览器一致。手写 SVG 里加长的单行文本若仍超出框，继续降该行 `font-size`（可到 8.5），改前先按未改文字实测溢出比例估算。

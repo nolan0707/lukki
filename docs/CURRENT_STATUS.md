@@ -1,18 +1,19 @@
 # 当前状态
 
-更新时间：2026-12-20
+更新时间：2026-12-21
 
 ## 当前阶段
 
-研究工作流已按规范版本 3 重构，AGENT-003-TOOLS-REQUIREMENTS 是按 v3 推进的第一个专题。
+研究工作流已按规范版本 5 推进，AGENT-003-TOOLS-REQUIREMENTS 与 AGENT-006-SDK-REQUIREMENTS 均已迁移到 v5。
 
-- `docs/WORKFLOW.md` 重写为规范 v3。新增“场景主线”：同一批场景贯穿综合（交互方与场景）→ 需求基线（判定场景，编号为需求编号加 `-S` 和序号）→ 方案设计（各角色使用方代码，契约从这些代码推出）→ 契约验证（场景用例、探针用例、变异检查）→ 验证（同一批用例对真实实现运行）。需求基线改为“可观察结果 + 前提 + 判定场景”，去掉“处理行为”，四项检验中的“外部可观察”改为“边界可判定”；原则新增“需求是对使用方的承诺”“契约从使用方推出”“下游检验上游”。方案设计新增使用方代码、契约走查（对外操作、返回值与错误的处置、调用方义务）和独立的“契约验证”章节；评价判据新增“调用方易用与不易误用”；审查新增“可执行证据复现”，独立审查者可运行产物登记的命令并报告“未复现”；方案设计 rubric 重排为 R1—R14；确认、回溯、防污染、来源、治理各节同步改写，不再保留 v2 的补丁式条目。
-- `tools/research-workflow` 同步到规范版本 3：需求字段改为适用对象、触发条件、可观察结果、前提、边界、依据，新增 `REQUIREMENT_SCENARIO_MISSING`；新增 `migrate` 命令，把旧规范版本下建立的状态更新到当前版本并留下记录（只改版本，不补内容）；最近一次审查阻断项未闭环时，`advance` 与 `confirm` 在任何阶段都拒绝；Hook 写入保护不依赖规范版本，未迁移的专题仍受保护。工作流测试 22 项、Hook 测试 7 项、CLI 测试 4 项通过。
-- 模板、`docs/topics/README.md`、`.claude/agents/independent-reviewer.md`（新增 Bash 只用于重跑登记命令、可执行证据复现、需求基线的边界可判定检查）、`design-contrast.md`、`contract-verification/README.md`、`CLAUDE.md`、项目 Skill、`docs/tooling/research-workflow/` 已同步。
+- 规范 v4 新增“领域模型”一节与模板；方案设计阶段补入“契约验证”章节与独立的契约验证代码目录。v5 进一步规定：需求判定场景只判定本需求的可观察结果，不引用其他需求的场景编号；修正阻断项前先做全量对照自查（逐项需求列“分支—场景”和“角色—字段—场景”矩阵）；独立审查之前先运行工具检查，工具能判定的结构与关联一致性由工具核对，审查者只按 rubric 判定语义质量，不再把工具能检查的关联缺口列为阻断项。
+- `tools/research-workflow` 同步到规范版本 5：`check` 新增三条关联规则 `REQUIREMENT_SCENARIO_CROSS_REF`（场景编号跨需求引用）、`REQUIREMENT_ROLE_TABLE_MISMATCH`（角色表与需求“适用对象”不一致）、`REQUIREMENT_TRACE_MISMATCH`（问题—需求追踪与需求“依据”不一致）；`migrate` 把旧规范版本状态更新到 v5 并留下记录。
+
+- 文档结构重构（2026-12-21）：`docs/WORKFLOW.md` 收敛为跨阶段核心规范，版本行修正为 5；阶段细则拆到 `docs/workflow/`（按阶段加载）；验收 rubric 独立到 `docs/rubrics/`，由独立审查者按所审产物加载（`common.md` 加阶段 rubric，契约评审只加载 `design-contract.md`）；Obsidian 文档维护与中文润色流程移到 `docs/tooling/document-maintenance.md`。模板、`CLAUDE.md`、`README.md`、`docs/topics/README.md`、`.claude/agents/`、项目 Skill 与 `docs/tooling/research-workflow/` 的引用已同步，`docs/tooling/research-workflow/design.md` 的 `workflow_version` 修正为 5。
 
 ## AGENT-003-TOOLS-REQUIREMENTS
 
-权威状态见 `docs/topics/AGENT-003-TOOLS-REQUIREMENTS/state/`（revision 113，阶段“方案设计中”，规范版本 3），这里只记进展：
+权威状态见 `docs/topics/AGENT-003-TOOLS-REQUIREMENTS/state/`（revision 115，阶段“方案设计中”，规范版本 5），这里只记进展：
 
 - 方向、取证、问题校准（P01—P10）、综合第 8 版、需求基线第 12 版（revision 106，用户已确认）已冻结。设计阶段此前推进到 revision 92 的旧契约（四个能力 trait + `Roles`）已整体废弃，不再保留。
 - 已按需求基线第 12 版重写 `design.md`：使用方代码（八类角色）、设计要求 DR1—DR20、设计问题 DQ1—DQ14、决策记录、领域模型与对外契约（具体类型 `Tools`、`ToolOffer`、`CallHandle`、`CallBatch`、`Outcome`、`CallFact`、`ExecutionContext` 与端口 trait）、状态与终态、关键流程、不变量 I1—I12、契约走查、需求覆盖、外部依赖、未解决限制、后续待办，以及对 revision 92、108、109、110 审查意见的逐条回应。设计已冻结到 revision 111（`design-freeze-18`）。

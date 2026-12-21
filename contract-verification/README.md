@@ -1,6 +1,6 @@
 # 契约验证
 
-本目录保存方案设计阶段的契约验证代码。组成、三类用例和规则见 [`../docs/WORKFLOW.md`](../docs/WORKFLOW.md) 的“契约验证”，本文件只说明目录约定。
+本目录保存方案设计阶段的契约验证代码。组成、三类用例和规则见 [`../docs/workflow/contract-verification.md`](../docs/workflow/contract-verification.md)，本文件只说明目录约定。
 
 它和另外两处代码的区别：
 

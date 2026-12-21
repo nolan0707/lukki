@@ -1,4 +1,4 @@
-//! Deterministic controls for the repository research workflow (spec v2).
+//! Deterministic controls for the repository research workflow (spec v4).
 //!
 //! The library manages stage state, checkpoints, decision confirmations,
 //! artifact freezing, consistency checks, and projections. It performs no
@@ -7,6 +7,7 @@
 
 pub mod check;
 pub mod cli;
+pub mod design;
 pub mod host;
 pub mod model;
 pub mod projection;

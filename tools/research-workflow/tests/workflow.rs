@@ -86,6 +86,19 @@ fn valid_questions() -> &'static str {
     "# 问题校准\n\n### P01\n\n- 问题：需要哪些能力\n- 服务的决策：选择范围\n- 改变决策的答案：有证据\n- 失效条件：无调用方\n- 证据依据：docs/research/x.md\n"
 }
 
+fn valid_design() -> &'static str {
+    "# 方案设计\n\n## 目标与非目标\n\n目标：返回请求结果。\n\n## 使用方代码\n\n```rust\nlet x = submit();\n```\n\n## 设计要求与设计问题\n\n- DQ1 如何返回结果\n\n## 决策记录\n\n### DQ1 如何返回结果\n\n- 候选：\n  a. 返回空\n  b. 返回结果\n- 来源对照：来源无对应\n- 候选比较（使用方代码）：\n  - a：调用方拿不到结果\n  - b：直接拿到结果\n- 选择：b\n- 拒绝理由：a 不满足 F01\n- 后果与风险：无\n- 推翻条件：需求改为不返回结果\n\n## 领域模型与对外契约\n\n| 对象 | 存在理由 | 必要性 | 身份与生命周期 | 与其他对象的关系 | 名称依据 |\n| --- | --- | --- | --- | --- | --- |\n| 结果 | 承载返回值 | 去掉则无法判定 | 值类型 | 由调用产生 | 内容名称 |\n\n## 契约走查\n\n### 对外操作\n\n- 提交请求：调用方提交。\n\n### 返回值、错误与枚举变体\n\n- 结果：提交返回。\n\n### 公开类型\n\n- 结果：调用方读取。\n\n### 调用方义务\n\n- 无。\n\n## 总体图与设计总图\n\n![系统总体图](system.svg)\n\n![设计总图](overview.svg)\n\n## 契约验证\n\n场景用例、探针用例、变异检查、契约评审：通过。目录 contract-verification/TEST-001/。\n\n## 需求覆盖与追踪\n\n| 需求 | 契约 |\n| --- | --- |\n| F01 | 结果 |\n| C01 | 结果 |\n\n## 约束遵守\n\n遵守架构红线。\n\n## 外部依赖\n\n无。\n\n## 未解决限制\n\n无。\n\n## 后续待办\n\n无。\n"
+}
+
+fn write_design_support(root: &Path) {
+    let topic = root.join("docs/topics").join(TOPIC);
+    fs::write(topic.join("system.svg"), "<svg/>").unwrap();
+    fs::write(topic.join("overview.svg"), "<svg/>").unwrap();
+    let verification = root.join("contract-verification").join(TOPIC);
+    fs::create_dir_all(&verification).unwrap();
+    fs::write(verification.join("cases.rs"), "// F01-S1\n").unwrap();
+}
+
 fn valid_requirements() -> &'static str {
     "# 需求基线\n\n### F01 返回请求结果\n\n- 适用对象：调用方\n- 触发条件：提交请求\n- 可观察结果：调用方从返回值看到结果\n- 前提：无\n- 判定场景：\n  - F01-S1：给定服务可用；调用方提交请求；返回值是结果。\n- 边界：不含存储\n- 依据：P01\n- 限定：无补充限定\n\n### C01\n\n- 设计约束：只依赖核心类型\n- 关联问题：P01\n- 主要依据：项目约束\n- 限定：无补充限定\n"
 }
@@ -140,7 +153,8 @@ fn reach(root: &Path, target: Phase) {
     if target == Phase::Designing {
         return;
     }
-    write_artifact(root, "design.md", "# 方案设计\n");
+    write_design_support(root);
+    write_artifact(root, "design.md", valid_design());
     freeze_current(root);
     confirm(root, Decision::Design, "接受设计与风险");
     advance(root); // 验证中
@@ -708,5 +722,269 @@ fn verify_detects_stale_projection_and_project_repairs_it() {
             .diagnostics
             .iter()
             .all(|item| item.code != "PROJECTION_STALE")
+    );
+}
+
+fn design_check_errors(root: &Path) -> Vec<String> {
+    let state = read_state(root, TOPIC).unwrap();
+    research_workflow::check::check_state(root, &state)
+        .into_iter()
+        .filter(|diagnostic| diagnostic.code.starts_with("DESIGN_"))
+        .map(|diagnostic| diagnostic.code)
+        .collect()
+}
+
+fn design_with(replace_from: &str, replace_to: &str) -> String {
+    let text = valid_design();
+    assert!(text.contains(replace_from), "anchor: {replace_from}");
+    text.replace(replace_from, replace_to)
+}
+
+#[test]
+fn design_missing_section_and_question_are_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    write_artifact(
+        dir.path(),
+        "design.md",
+        &design_with("## 后续待办", "## 其他"),
+    );
+    assert!(design_check_errors(dir.path()).contains(&"DESIGN_SECTION_MISSING".to_owned()));
+
+    write_artifact(dir.path(), "design.md", "# 方案设计\n");
+    let errors = design_check_errors(dir.path());
+    assert!(errors.contains(&"DESIGN_QUESTION_MISSING".to_owned()));
+    assert!(errors.contains(&"DESIGN_SECTION_MISSING".to_owned()));
+}
+
+#[test]
+fn design_question_fields_and_candidate_count_are_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    write_artifact(
+        dir.path(),
+        "design.md",
+        &design_with("- 来源对照：来源无对应\n", ""),
+    );
+    let errors = design_check_errors(dir.path());
+    assert!(errors.contains(&"DESIGN_QUESTION_FIELD_MISSING".to_owned()));
+
+    write_artifact(dir.path(), "design.md", &design_with("  a. 返回空\n", ""));
+    assert!(design_check_errors(dir.path()).contains(&"DESIGN_CANDIDATES_TOO_FEW".to_owned()));
+
+    write_artifact(
+        dir.path(),
+        "design.md",
+        &design_with("- 候选：\n", "- 唯一候选理由：约束只允许这一种\n- 候选：\n"),
+    );
+    assert!(!design_check_errors(dir.path()).contains(&"DESIGN_CANDIDATES_TOO_FEW".to_owned()));
+}
+
+#[test]
+fn design_object_fields_coverage_and_walkthrough_are_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    let no_object_table = valid_design().replace(
+        "| 对象 | 存在理由 | 必要性 | 身份与生命周期 | 与其他对象的关系 | 名称依据 |",
+        "| 对象 | 说明 |",
+    );
+    write_artifact(dir.path(), "design.md", &no_object_table);
+    assert!(design_check_errors(dir.path()).contains(&"DESIGN_OBJECT_FIELD_MISSING".to_owned()));
+
+    write_artifact(
+        dir.path(),
+        "design.md",
+        &design_with("| C01 | 结果 |\n", ""),
+    );
+    assert!(design_check_errors(dir.path()).contains(&"DESIGN_REQUIREMENT_UNCOVERED".to_owned()));
+
+    write_artifact(
+        dir.path(),
+        "design.md",
+        &design_with("### 调用方义务\n", "### 其他\n"),
+    );
+    assert!(design_check_errors(dir.path()).contains(&"DESIGN_WALKTHROUGH_INCOMPLETE".to_owned()));
+}
+
+#[test]
+fn design_diagrams_verification_and_scenarios_are_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    fs::remove_file(
+        dir.path()
+            .join("docs/topics")
+            .join(TOPIC)
+            .join("overview.svg"),
+    )
+    .unwrap();
+    write_artifact(dir.path(), "design.md", valid_design());
+    let errors = design_check_errors(dir.path());
+    assert!(errors.contains(&"DESIGN_DIAGRAM_MISSING".to_owned()));
+
+    fs::write(
+        dir.path()
+            .join("docs/topics")
+            .join(TOPIC)
+            .join("overview.svg"),
+        "<svg/>",
+    )
+    .unwrap();
+    write_artifact(
+        dir.path(),
+        "design.md",
+        &design_with("场景用例、探针用例、变异检查、契约评审：通过。", "通过。"),
+    );
+    assert!(
+        design_check_errors(dir.path())
+            .contains(&"DESIGN_VERIFICATION_RECORD_INCOMPLETE".to_owned())
+    );
+
+    write_artifact(dir.path(), "design.md", valid_design());
+    fs::remove_dir_all(dir.path().join("contract-verification").join(TOPIC)).unwrap();
+    assert!(
+        design_check_errors(dir.path()).contains(&"DESIGN_VERIFICATION_DIR_MISSING".to_owned())
+    );
+
+    fs::create_dir_all(dir.path().join("contract-verification").join(TOPIC)).unwrap();
+    fs::write(
+        dir.path()
+            .join("contract-verification")
+            .join(TOPIC)
+            .join("cases.rs"),
+        "// none\n",
+    )
+    .unwrap();
+    assert!(design_check_errors(dir.path()).contains(&"DESIGN_SCENARIO_WITHOUT_CASE".to_owned()));
+}
+
+#[test]
+fn stale_design_does_not_block_advancing_into_designing() {
+    let dir = setup();
+    reach(dir.path(), Phase::Validating);
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Return {
+            topic: TOPIC.to_owned(),
+            event_id: "ret-req".to_owned(),
+            expected_revision: state.revision,
+            to: Phase::Requirements,
+            reason: "需求基线修订".to_owned(),
+            impact: vec!["F01".to_owned()],
+        },
+    );
+    assert_eq!(output.result, "accepted", "{:?}", output.diagnostics);
+
+    let revised = valid_requirements().replace(
+        "  - F01-S1：给定服务可用；调用方提交请求；返回值是结果。\n",
+        "  - F01-S1：给定服务可用；调用方提交请求；返回值是结果。\n  - F01-S2：给定服务不可用；调用方提交请求；看到错误。\n",
+    );
+    write_artifact(dir.path(), "requirements.md", &revised);
+    freeze_current(dir.path());
+    confirm(dir.path(), Decision::Requirements, "接受修订后的需求基线");
+
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let design = state
+        .artifacts
+        .iter()
+        .find(|item| item.stage == Phase::Designing)
+        .unwrap();
+    assert!(design.stale);
+
+    advance(dir.path());
+    let after = read_state(dir.path(), TOPIC).unwrap();
+    assert_eq!(after.phase, Phase::Designing);
+}
+
+#[test]
+fn valid_design_passes_design_checks() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    write_artifact(dir.path(), "design.md", valid_design());
+    assert!(design_check_errors(dir.path()).is_empty());
+}
+
+fn valid_requirements_with_relations() -> &'static str {
+    "# 需求基线\n\n## 适用对象与 SDK 的关系\n\n| 角色 | 在边界上能做的操作 | 能看到的状态 | 适用的需求 |\n| --- | --- | --- | --- |\n| 调用方 | 提交请求 | 结果 | F01 |\n| 观察者 | 读取事件 | 事件 | F01 |\n\n## 需求清单\n\n### F01 返回请求结果\n\n- 适用对象：调用方、观察者\n- 触发条件：提交请求\n- 可观察结果：调用方从返回值看到结果\n- 前提：无\n- 判定场景：\n  - F01-S1：给定服务可用；调用方提交请求；返回值是结果。\n- 边界：不含存储\n- 依据：P01\n- 限定：无补充限定\n\n### C01\n\n- 设计约束：只依赖核心类型\n- 关联问题：P01\n- 主要依据：项目约束\n- 限定：无补充限定\n\n## 问题—需求追踪\n\n| 问题 | 覆盖的需求 | 覆盖的设计约束 |\n| --- | --- | --- |\n| P01 | F01 | C01 |\n"
+}
+
+#[test]
+fn requirement_relations_consistent_pass() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        valid_requirements_with_relations(),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "ok", "{:?}", output.diagnostics);
+}
+
+#[test]
+fn scenario_cross_reference_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements_with_relations()
+            .replace("返回值是结果。", "返回值是结果；读取事件按 F02-S1 判定。"),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "REQUIREMENT_SCENARIO_CROSS_REF")
+    );
+}
+
+#[test]
+fn role_table_mismatch_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements_with_relations().replace(
+            "| 观察者 | 读取事件 | 事件 | F01 |",
+            "| 观察者 | 读取事件 | 事件 | — |",
+        ),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "REQUIREMENT_ROLE_TABLE_MISMATCH")
+    );
+}
+
+#[test]
+fn trace_table_mismatch_is_blocking() {
+    let dir = setup();
+    reach(dir.path(), Phase::Requirements);
+    write_artifact(
+        dir.path(),
+        "requirements.md",
+        &valid_requirements_with_relations()
+            .replace("- 依据：P01", "- 依据：P02")
+            .replace("| P01 | F01 | C01 |", "| P01 | — | C01 |"),
+    );
+    let output = workflow::check(dir.path(), TOPIC);
+    assert_eq!(output.result, "rejected");
+    assert!(
+        output
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "REQUIREMENT_TRACE_MISMATCH")
     );
 }

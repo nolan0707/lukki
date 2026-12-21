@@ -1,6 +1,6 @@
 # 研究输出评估与流程体检
 
-研究输出质量不由工具结构检查代替。每阶段的验收 rubric 见 `docs/WORKFLOW.md`，语义判断由独立审查者或用户完成。
+研究输出质量不由工具结构检查代替。每阶段的验收 rubric 见 `docs/rubrics/`（索引在 [`docs/rubrics/README.md`](../../rubrics/README.md)），语义判断由独立审查者或用户完成。
 
 ## 流程体检
 
