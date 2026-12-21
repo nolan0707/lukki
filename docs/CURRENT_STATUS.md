@@ -22,16 +22,28 @@
 - 独立审查已进行三轮（revision 108、109、110）：revision 108 的 7 项阻断项与 revision 109 的 2 项阻断项均已闭环；剩余阻断项“变异检查运行结果未记录”已由用户运行 `mutation-check.sh` 闭环（16 项变异全部被发现：13 项用例失败、3 项挂住由看门狗终止），结果已补入设计。
 - 第四轮独立审查（revision 112）结论：剩余阻断项 0、建议项 0；已 `record-review`。`check` 通过，等待用户确认设计。审查记录在 `docs/topics/AGENT-003-TOOLS-REQUIREMENTS/design-review.md`。
 
+## AGENT-006-SDK-REQUIREMENTS
+
+权威状态见 `docs/topics/AGENT-006-SDK-REQUIREMENTS/state/`（revision 72，阶段“方案设计中”，规范版本 5），这里只记进展：
+
+- 方向、取证（第 2 版，补入 Rust 标准库与 API Guidelines 来源 `rust-std`）、问题校准、综合、证伪审查已冻结。用户在设计确认关卡提出三点意见后回溯到取证阶段，补证后沿上游重新冻结；研究者曾把第 3 点误判为与需求 F07-S4 冲突，用户更正后保持需求文本不变并重新确认。
+- 需求基线第 9 版（revision 65 冻结，`freeze-requirements-9`）经第八轮独立审查通过后，用户已确认作为设计输入（revision 66，`confirm-requirements-4`）；共 97 个判定场景。
+- 方案设计 `design.md` 已按第十一轮阻断项 B24—B28 与建议项修订，并补齐需求基线第 9 版新增的 28 个判定场景：`Outcome::Cancelled` 带 `reason`，`SdkError` 增加结构化 `code`/`correlation`，`ExtensionState` 增加 `Failed`，`RejectedKind` 增加 `Unsupported`，`RawEventKind` 增加 `InvalidInteractionRequest`（SDK 以错误结果结算关联输入）；同步最简实现、桩、契约验证用例、使用方代码与追踪表。设计已重新冻结到 revision 70（`design-freeze-8`，`design.md` revision 8）：第十二轮阻断项 B29—B32 与建议项已处理；正式设计正文与修订/评审记录拆分，`design.md` 只保留正式设计与当前状态，契约评审修改、使用方代码改动与各轮审查回应移到 `design-revisions.md`。第十三轮阻断项 B33（两张图的 `Engine` 签名同步为 `open(conversation, events)`、`resume(conversation, events, timeout)`、`shutdown(grace)`）与建议项 S54—S59 已处理，S60 维持前轮已接受写法；按用户意见把 DQ14 移到 DQ13 之后并合并重复的“外部依赖”小节。拆分原则已写入 `docs/workflow/design.md`“设计正文与修订记录分离”，并同步模板、`docs/workflow/contract-verification.md` 与 `docs/WORKFLOW.md`。
+- 设计第十一轮独立审查（对象为 revision 56 旧冻结版，`design-review-round11.md`）不通过，阻断项 B24—B28 已在上条修订中处理，建议项 S42—S48 已回应。第十二轮独立审查（对象为 revision 68 冻结版，`design-review-round12.md`）不通过，阻断项 B29—B32 已处理；第十三轮独立审查（对象为 revision 69 冻结版，`design-review-round13.md`）不通过，阻断项 B33 与建议项已在上条修订中处理并 `record-review`；第十四轮独立审查（对象为 revision 70 冻结版，`design-review-round14.md`）通过，阻断项 0、建议项 S61—S63（图源缺一条脚注与一字差异、正文含“（S49）”编号、修订文件笔误“F05-S4—S06”），已 `record-review`；设计待用户确认。
+- 契约验证 crate（`contract-verification/AGENT-006-sdk/`）：场景用例 112 个（97 个判定场景 + 15 个补充约束）、探针用例 21 个、使用方代码 2 个文件（`caller_e2e.rs` 1 个函数、`caller_roles.rs` 7 个函数）；`mutation-check.sh` 46 项变异，全部被发现。
+
 ## 下一步
 
-1. 送用户确认 AGENT-003 设计（冻结于 revision 112 的 `design.md`）。
-2. 用户确认后进入验证阶段。
-3. 其余专题按规范 v3 从方向与边界重新调研。
+1. AGENT-006 设计（revision 70 冻结，第十四轮审查通过）待送用户确认；建议项 S61—S63 可在确认时决定是否一并处理。
+2. AGENT-003 设计（冻结于 revision 112 的 `design.md`，已迁移到 v5）待送用户确认。
+3. 用户确认设计后进入验证阶段；其余专题按规范 v5 从方向与边界重新调研。
 
 ## 已验证
 
-- `cargo fmt --all -- --check`、`cargo check --workspace --all-targets --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings`、`cargo test --workspace --locked` 通过（2026-12-20 重跑）。
-- `research-workflow`：22 项工作流测试、7 项 Hook 测试、4 项 CLI 测试通过，含新增的迁移、判定场景检查、审查未闭环阻断确认、未迁移专题写入保护测试。
+- `cargo fmt --all -- --check`、`cargo check --workspace --all-targets --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings`、`cargo test --workspace --locked` 通过（2026-12-21 文档重构后重跑；`probe_parent_settle_cancels_unsettled_child` 首次失败，单测重跑与全量重跑均通过）。
+- 文档重构后核对：新增与修改的 Markdown 相对链接全部可解析；`docs/rubrics/` 中 R1—R23 齐全；AGENT-006 `check` 仍只有 `design.md` 的 `ARTIFACT_STALE` 提示。AGENT-003 `check` 在迁移到 v5 后报告 `REQUIREMENT_TRACE_MISMATCH` 与多项 `DESIGN_*` 阻断（本轮未改动该专题）。Obsidian CLI 在本环境无响应，文档改用文件工具写入并读取核对。
+- `research-workflow`：工作流测试含三条关联规则正反例通过；AGENT-006 设计重新冻结后 `check` 通过（无诊断）。
+- `agent006-sdk-contract`（重新冻结前）：场景用例 112 个（`use_cases_f01_f05` 53、`use_cases_f06_f10` 41、`use_cases_n` 18）、探针 21 个、使用方代码 7 个测试函数与 `caller_e2e` 1 个测试函数全部通过；变异检查 46 项全部被发现；`cargo fmt --all -- --check`、`cargo check --workspace --all-targets --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings`、`cargo test --workspace --locked` 通过。
 - `agent003-tools-contract`：场景用例 80 个、探针用例 26 个通过；变异检查 16 项全部被发现。
 
 这份文件记录当前进度和下一步。研究阶段、交接契约、确认语义与验收 rubric 见 [`WORKFLOW.md`](WORKFLOW.md)，阶段规划见 [`roadmap.md`](roadmap.md)，架构原因见 [`architecture/adr/README.md`](architecture/adr/README.md)。

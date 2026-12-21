@@ -1,0 +1,905 @@
+{
+  "schema_version": 2,
+  "workflow_version": 5,
+  "topic": "AGENT-006-SDK-REQUIREMENTS",
+  "phase": "方案设计中",
+  "revision": 72,
+  "resume_phase": null,
+  "artifacts": [
+    {
+      "stage": "方向中",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/direction.md",
+      "sha256": "4c3185a80ccb1d809b4dd2f6967339a5885e582a5eb39f41ca8244d88d7b098c",
+      "revision": 1,
+      "stale": false
+    },
+    {
+      "stage": "取证中",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/evidence.md",
+      "sha256": "16e26083d39817a3163a6812b3f5b43ff4b8645277f617bd49a2491016f216d9",
+      "revision": 3,
+      "stale": false
+    },
+    {
+      "stage": "问题校准",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/questions.md",
+      "sha256": "fc88471ae30ca48da5d94c875742e0cb3ffd3fe2534378932b28f0fe6465a49d",
+      "revision": 3,
+      "stale": false
+    },
+    {
+      "stage": "综合中",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/synthesis.md",
+      "sha256": "ac026b7aa7c1b8c6496df4104f145a3934446e3174a058c864d813ad3d5773fa",
+      "revision": 4,
+      "stale": false
+    },
+    {
+      "stage": "证伪审查",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/review.md",
+      "sha256": "9caa75ab592af4058cb098dc268dd45a400253d8fcdd8e4119bbe097d2fffc53",
+      "revision": 3,
+      "stale": false
+    },
+    {
+      "stage": "需求基线",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/requirements.md",
+      "sha256": "2884bdb652e09dd06173d2d6cbd2c6388acb10ad1454c0fb031981428bed98d3",
+      "revision": 9,
+      "stale": false
+    },
+    {
+      "stage": "方案设计中",
+      "path": "docs/topics/AGENT-006-SDK-REQUIREMENTS/design.md",
+      "sha256": "30a31a9cebd4067030dc1a463695a448276ff534b90467381498f847e4f36213",
+      "revision": 8,
+      "stale": false
+    }
+  ],
+  "confirmations": [
+    {
+      "decision": "方向",
+      "summary": "用户确认修订后的方向：SDK 为调用方提供哪些有价值的能力；边界不变",
+      "active": true,
+      "recorded_at": "1797773688",
+      "reopened_reason": null
+    },
+    {
+      "decision": "需求基线",
+      "summary": "用户确认需求基线：F01—F10、N01—N03 共 13 项需求，C01—C05 设计约束，两轮独立审查阻断闭环",
+      "active": false,
+      "recorded_at": "1797778051",
+      "reopened_reason": "用户在设计确认关卡提出三点意见：提供方 trait 职责不清需按 Rust trait 设计范式重定（需补取证：Rust 标准库与 API Guidelines）；设计缺总体图；契约中的会话应是调用方可见的持续性会话，内部会话实例更换不应使调用方句柄失效，F07-S4 把来源的句柄失效机制写成了需求"
+    },
+    {
+      "decision": "需求基线",
+      "summary": "用户确认沿用原需求基线（内容未变）：F07-S4 指调用方自己替换会话，与用户反馈不冲突；回溯记录中“F07-S4 把机制写成需求”的判断是研究者误判，已更正",
+      "active": false,
+      "recorded_at": "1797818921",
+      "reopened_reason": "用户在设计确认关卡提出三点意见：事件订阅应以调用方实现的 trait 提供并考虑异步流式处理（需补 rust-std 的 async trait 与回调事实）；提交处置用队列等实现侧语言命名，应按调用方可见语义重命名；interrupt 与取消混淆，取消需考虑优雅停止与超时升级"
+    },
+    {
+      "decision": "需求基线",
+      "summary": "用户确认沿用原需求基线（内容未变）：本次三点意见均在设计层处理，requirements.md 未改",
+      "active": false,
+      "recorded_at": "1797829929",
+      "reopened_reason": "需求基线审查第三轮阻断项 B1—B4 与建议项：判定场景补齐可观察结果各分支、F07 去掉边界外承诺、适用对象表与字段一致、F06 取消结局明确"
+    },
+    {
+      "decision": "需求基线",
+      "summary": "用户确认需求基线第 9 版（revision 65，独立审查第八轮通过）作为设计输入",
+      "active": true,
+      "recorded_at": "1797856827",
+      "reopened_reason": null
+    }
+  ],
+  "checkpoints": [],
+  "review": {
+    "blocking": 0,
+    "resolved": 0
+  },
+  "records": [
+    {
+      "event_id": "init:AGENT-006-SDK-REQUIREMENTS",
+      "event_type": "initialize",
+      "actor": "claude-code",
+      "from_phase": null,
+      "to_phase": "方向中",
+      "reason": null,
+      "impact": [],
+      "revision": 1,
+      "recorded_at": "1797773001"
+    },
+    {
+      "event_id": "freeze-direction-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方向中",
+      "to_phase": "方向中",
+      "reason": null,
+      "impact": [],
+      "revision": 2,
+      "recorded_at": "1797773672"
+    },
+    {
+      "event_id": "confirm-direction-1",
+      "event_type": "confirm",
+      "actor": "claude-code",
+      "from_phase": "方向中",
+      "to_phase": "方向中",
+      "reason": "方向：用户确认修订后的方向：SDK 为调用方提供哪些有价值的能力；边界不变",
+      "impact": [],
+      "revision": 3,
+      "recorded_at": "1797773688"
+    },
+    {
+      "event_id": "advance-to-evidence-1",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "取证中",
+      "to_phase": "取证中",
+      "reason": null,
+      "impact": [],
+      "revision": 4,
+      "recorded_at": "1797773688"
+    },
+    {
+      "event_id": "freeze-evidence-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "取证中",
+      "to_phase": "取证中",
+      "reason": null,
+      "impact": [],
+      "revision": 5,
+      "recorded_at": "1797775234"
+    },
+    {
+      "event_id": "advance-to-questions-1",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "问题校准",
+      "to_phase": "问题校准",
+      "reason": null,
+      "impact": [],
+      "revision": 6,
+      "recorded_at": "1797775234"
+    },
+    {
+      "event_id": "freeze-questions-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "问题校准",
+      "to_phase": "问题校准",
+      "reason": null,
+      "impact": [],
+      "revision": 7,
+      "recorded_at": "1797775292"
+    },
+    {
+      "event_id": "advance-to-synthesis-1",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 8,
+      "recorded_at": "1797775301"
+    },
+    {
+      "event_id": "freeze-synthesis-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 9,
+      "recorded_at": "1797775482"
+    },
+    {
+      "event_id": "advance-to-review-1",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 10,
+      "recorded_at": "1797775491"
+    },
+    {
+      "event_id": "return-to-synthesis-review-1",
+      "event_type": "return",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": "证伪审查阻断项 B1、B2 及建议项：修正综合中的来源事实错误与定位",
+      "impact": [
+        "P01—P11 不变；综合结论条目局部修订，审查记录复核后重新冻结"
+      ],
+      "revision": 11,
+      "recorded_at": "1797776251"
+    },
+    {
+      "event_id": "freeze-synthesis-2",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 12,
+      "recorded_at": "1797776325"
+    },
+    {
+      "event_id": "advance-to-review-2",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 13,
+      "recorded_at": "1797776336"
+    },
+    {
+      "event_id": "record-review-synthesis-1",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 14,
+      "recorded_at": "1797776336"
+    },
+    {
+      "event_id": "freeze-review-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 15,
+      "recorded_at": "1797776353"
+    },
+    {
+      "event_id": "advance-to-requirements-1",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 16,
+      "recorded_at": "1797776353"
+    },
+    {
+      "event_id": "freeze-requirements-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 17,
+      "recorded_at": "1797776539"
+    },
+    {
+      "event_id": "return-to-requirements-review-1",
+      "event_type": "return",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "需求基线审查阻断项 B1—B5 与建议项：修正前提、角色、判定场景、设计约束与追踪",
+      "impact": [
+        "P01—P11 不变；需求 F01—F10、N01—N03、C01—C05 局部修订，复审后重新冻结"
+      ],
+      "revision": 18,
+      "recorded_at": "1797777128"
+    },
+    {
+      "event_id": "freeze-requirements-2",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 19,
+      "recorded_at": "1797777336"
+    },
+    {
+      "event_id": "record-review-requirements-1",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 20,
+      "recorded_at": "1797777615"
+    },
+    {
+      "event_id": "confirm-requirements-1",
+      "event_type": "confirm",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "需求基线：用户确认需求基线：F01—F10、N01—N03 共 13 项需求，C01—C05 设计约束，两轮独立审查阻断闭环",
+      "impact": [],
+      "revision": 21,
+      "recorded_at": "1797778051"
+    },
+    {
+      "event_id": "advance-to-design-1",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 22,
+      "recorded_at": "1797778051"
+    },
+    {
+      "event_id": "record-review-design-1",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 23,
+      "recorded_at": "1797810666"
+    },
+    {
+      "event_id": "freeze-design-1",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 24,
+      "recorded_at": "1797810666"
+    },
+    {
+      "event_id": "return-to-evidence-design-feedback-1",
+      "event_type": "return",
+      "actor": "claude-code",
+      "from_phase": "取证中",
+      "to_phase": "取证中",
+      "reason": "用户在设计确认关卡提出三点意见：提供方 trait 职责不清需按 Rust trait 设计范式重定（需补取证：Rust 标准库与 API Guidelines）；设计缺总体图；契约中的会话应是调用方可见的持续性会话，内部会话实例更换不应使调用方句柄失效，F07-S4 把来源的句柄失效机制写成了需求",
+      "impact": [
+        "证据：新增 Rust 标准库与 API Guidelines 来源，只服务设计问题 DQ2，不改变 P01—P11；综合与证伪审查内容不变，重新冻结；需求 F07 的替换条目与 F07-S4 修订并重开需求基线确认，其余需求与 C01—C05 不变；设计 DQ1、DQ2、DQ7、DQ8 及对应契约、用例、总图重做，其余设计条目复核"
+      ],
+      "revision": 25,
+      "recorded_at": "1797818366"
+    },
+    {
+      "event_id": "freeze-evidence-2",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "取证中",
+      "to_phase": "取证中",
+      "reason": null,
+      "impact": [],
+      "revision": 26,
+      "recorded_at": "1797818746"
+    },
+    {
+      "event_id": "advance-to-questions-2",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "问题校准",
+      "to_phase": "问题校准",
+      "reason": null,
+      "impact": [],
+      "revision": 27,
+      "recorded_at": "1797818746"
+    },
+    {
+      "event_id": "freeze-questions-2",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "问题校准",
+      "to_phase": "问题校准",
+      "reason": null,
+      "impact": [],
+      "revision": 28,
+      "recorded_at": "1797818746"
+    },
+    {
+      "event_id": "advance-to-synthesis-3",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 29,
+      "recorded_at": "1797818746"
+    },
+    {
+      "event_id": "freeze-synthesis-3",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 30,
+      "recorded_at": "1797818746"
+    },
+    {
+      "event_id": "advance-to-review-3",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 31,
+      "recorded_at": "1797818746"
+    },
+    {
+      "event_id": "record-review-synthesis-2",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 32,
+      "recorded_at": "1797818764"
+    },
+    {
+      "event_id": "freeze-review-2",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 33,
+      "recorded_at": "1797818764"
+    },
+    {
+      "event_id": "advance-to-requirements-2",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 34,
+      "recorded_at": "1797818764"
+    },
+    {
+      "event_id": "freeze-requirements-3",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 35,
+      "recorded_at": "1797818764"
+    },
+    {
+      "event_id": "confirm-requirements-2",
+      "event_type": "confirm",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "需求基线：用户确认沿用原需求基线（内容未变）：F07-S4 指调用方自己替换会话，与用户反馈不冲突；回溯记录中“F07-S4 把机制写成需求”的判断是研究者误判，已更正",
+      "impact": [],
+      "revision": 36,
+      "recorded_at": "1797818921"
+    },
+    {
+      "event_id": "advance-to-design-2",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 37,
+      "recorded_at": "1797818921"
+    },
+    {
+      "event_id": "freeze-design-2",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 38,
+      "recorded_at": "1797822539"
+    },
+    {
+      "event_id": "freeze-design-3",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 39,
+      "recorded_at": "1797824179"
+    },
+    {
+      "event_id": "freeze-design-4",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 40,
+      "recorded_at": "1797824908"
+    },
+    {
+      "event_id": "record-review-design-r10",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 41,
+      "recorded_at": "1797825201"
+    },
+    {
+      "event_id": "return-for-design-feedback-2",
+      "event_type": "return",
+      "actor": "claude-code",
+      "from_phase": "取证中",
+      "to_phase": "取证中",
+      "reason": "用户在设计确认关卡提出三点意见：事件订阅应以调用方实现的 trait 提供并考虑异步流式处理（需补 rust-std 的 async trait 与回调事实）；提交处置用队列等实现侧语言命名，应按调用方可见语义重命名；interrupt 与取消混淆，取消需考虑优雅停止与超时升级",
+      "impact": [
+        "证据：rust-std 补充 async fn trait 非 dyn 兼容与标准库无执行器的运行验证和源码核对，候选比较与信号换算不变，不改变 P01—P11；综合与证伪审查内容不变，重新冻结；需求基线内容不变，重新确认；设计 DQ3 命名、DQ5/DQ6 观察者 trait、DQ7 取消语义与超时、DQ2 提供方方法名及契约、用例、变异检查、两张图同步修订"
+      ],
+      "revision": 42,
+      "recorded_at": "1797829763"
+    },
+    {
+      "event_id": "freeze-evidence-3",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "取证中",
+      "to_phase": "取证中",
+      "reason": null,
+      "impact": [],
+      "revision": 43,
+      "recorded_at": "1797829776"
+    },
+    {
+      "event_id": "advance-to-questions-3",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "问题校准",
+      "to_phase": "问题校准",
+      "reason": null,
+      "impact": [],
+      "revision": 44,
+      "recorded_at": "1797829776"
+    },
+    {
+      "event_id": "freeze-questions-3",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "问题校准",
+      "to_phase": "问题校准",
+      "reason": null,
+      "impact": [],
+      "revision": 45,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "advance-to-synthesis-4",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 46,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "freeze-synthesis-4",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "综合中",
+      "to_phase": "综合中",
+      "reason": null,
+      "impact": [],
+      "revision": 47,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "advance-to-review-4",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 48,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "record-review-synthesis-3",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 49,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "freeze-review-3",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "证伪审查",
+      "to_phase": "证伪审查",
+      "reason": null,
+      "impact": [],
+      "revision": 50,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "advance-to-requirements-3",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 51,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "freeze-requirements-4",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 52,
+      "recorded_at": "1797829788"
+    },
+    {
+      "event_id": "confirm-requirements-3",
+      "event_type": "confirm",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "需求基线：用户确认沿用原需求基线（内容未变）：本次三点意见均在设计层处理，requirements.md 未改",
+      "impact": [],
+      "revision": 53,
+      "recorded_at": "1797829929"
+    },
+    {
+      "event_id": "advance-to-design-3",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 54,
+      "recorded_at": "1797829929"
+    },
+    {
+      "event_id": "migrate-v4-1",
+      "event_type": "migrate",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": "规范版本 3 → 4",
+      "impact": [],
+      "revision": 55,
+      "recorded_at": "1797836851"
+    },
+    {
+      "event_id": "freeze-design-5",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 56,
+      "recorded_at": "1797836933"
+    },
+    {
+      "event_id": "return-for-requirements-review-3",
+      "event_type": "return",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "需求基线审查第三轮阻断项 B1—B4 与建议项：判定场景补齐可观察结果各分支、F07 去掉边界外承诺、适用对象表与字段一致、F06 取消结局明确",
+      "impact": [
+        "需求基线 F01—F10、N01—N03 与适用对象表局部修订，复审并重新确认；设计 DQ 与契约、用例、图按受影响需求（F06、F07、F05、F02、F03、F04、F08、F09、F10、N01、N02）复核"
+      ],
+      "revision": 57,
+      "recorded_at": "1797838278"
+    },
+    {
+      "event_id": "freeze-requirements-5",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 58,
+      "recorded_at": "1797838674"
+    },
+    {
+      "event_id": "freeze-requirements-6",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 59,
+      "recorded_at": "1797839399"
+    },
+    {
+      "event_id": "freeze-requirements-7",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 60,
+      "recorded_at": "1797840460"
+    },
+    {
+      "event_id": "freeze-requirements-8",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 61,
+      "recorded_at": "1797841751"
+    },
+    {
+      "event_id": "record-review-requirements-3",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 62,
+      "recorded_at": "1797842904"
+    },
+    {
+      "event_id": "freeze-requirements-9",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 63,
+      "recorded_at": "1797843795"
+    },
+    {
+      "event_id": "migrate-v5-1",
+      "event_type": "migrate",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "规范版本 4 → 5",
+      "impact": [],
+      "revision": 64,
+      "recorded_at": "1797852760"
+    },
+    {
+      "event_id": "record-review-requirements-4",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": null,
+      "impact": [],
+      "revision": 65,
+      "recorded_at": "1797853972"
+    },
+    {
+      "event_id": "confirm-requirements-4",
+      "event_type": "confirm",
+      "actor": "claude-code",
+      "from_phase": "需求基线",
+      "to_phase": "需求基线",
+      "reason": "需求基线：用户确认需求基线第 9 版（revision 65，独立审查第八轮通过）作为设计输入",
+      "impact": [],
+      "revision": 66,
+      "recorded_at": "1797856827"
+    },
+    {
+      "event_id": "advance-to-design-4",
+      "event_type": "advance",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 67,
+      "recorded_at": "1797857047"
+    },
+    {
+      "event_id": "freeze-design-6",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 68,
+      "recorded_at": "1797863797"
+    },
+    {
+      "event_id": "freeze-design-7",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 69,
+      "recorded_at": "1797865723"
+    },
+    {
+      "event_id": "freeze-design-8",
+      "event_type": "freeze",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 70,
+      "recorded_at": "1797867344"
+    },
+    {
+      "event_id": "record-review-13",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 71,
+      "recorded_at": "1797867372"
+    },
+    {
+      "event_id": "record-review-14",
+      "event_type": "record-review",
+      "actor": "claude-code",
+      "from_phase": "方案设计中",
+      "to_phase": "方案设计中",
+      "reason": null,
+      "impact": [],
+      "revision": 72,
+      "recorded_at": "1797867951"
+    }
+  ]
+}
