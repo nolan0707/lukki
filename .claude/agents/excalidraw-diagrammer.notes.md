@@ -63,3 +63,10 @@
 - 以 Drawing 为准重导 SVG 前，先查 Drawing 里长文本是否超出所属框（文本 `x` 常是“框中心减半宽”，长句会压到相邻框）。这是 Drawing 数据本身的问题，重导只会如实带出；任务禁止改 Drawing 时要在回复里说明，不要自行重排。
 - 修订手写 SVG 里被加长的单行文本时，`text-anchor="middle"` 的文本加长后会贴到框边，可只把该行 `font-size` 降 1（如 12→11）使其留出边距，其余行不动。
 - 看 SVG 全幅（qlmanage 缩略图会裁成正方形丢边缘）可用无头 Chrome：`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=<W>,<H> --screenshot=<png> file://<svg>`（按 SVG 的 width/height 给窗口尺寸），再用 PIL 裁出局部核对，字体与系统浏览器一致。手写 SVG 里加长的单行文本若仍超出框，继续降该行 `font-size`（可到 8.5），改前先按未改文字实测溢出比例估算。
+
+### 2026-12-22
+
+- 连线标签自动避让：把“标签框对全部箭头线段求交”的求解放到所有箭头创建之后再做；逐个 `arrow()` 后立刻放标签时，后创建的箭头不在避让集合里，标签会被后面的线穿过。线段—矩形相交用 Liang-Barsky 时参数是 `p=-dx, q=x0-x1rect` 这类配对（p 是方向分量的负/正，q 是到边界距离），写反了会漏判。
+- 避让间距要留到 10px 以上：渲染字体实际宽度略大于 PIL 估算，5–7px 的余量下 13 号文字仍会被线擦到。
+- 本会话 Obsidian 顶层 `obsidian open path=...` 报 “Command "open" not found”，改用 `obsidian obsidian-excalidraw-plugin:open path=<vault 相对路径>` 返回 JSON（含 viewId），再用 `obsidian eval` 查该视图 `excalidrawAPI.getSceneElements().length` 确认元素数。
+- `mcp__excalidraw__import_scene` 偶发被 auto-mode 分类器拒绝（同一参数前一次成功）；重试同一调用即可通过，不需要改路径或绕过。

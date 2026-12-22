@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(bash contract-verification/*/mutation-check.sh:*)",
+      "Bash(./contract-verification/*/mutation-check.sh:*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -7,7 +13,9 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/target/debug/research-workflow",
-            "args": ["host-hook"],
+            "args": [
+              "host-hook"
+            ],
             "onFailure": "block"
           }
         ]
@@ -20,7 +28,9 @@
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/target/debug/research-workflow",
-            "args": ["host-hook"],
+            "args": [
+              "host-hook"
+            ],
             "onFailure": "block"
           }
         ]
