@@ -7,7 +7,7 @@
 - 许可证：Apache-2.0（沿用仓库登记，本次未重新展开许可证正文）
 - commit SHA：`841f76d3c51966375ebed9b25512ebce4ac02079`
 - 调研日期：2026-12-10
-- 关联 Topic 与研究计划：[AGENT-004：Agent Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/00-research-plan.md)，`revision=2`，`plan_sha256=e3932f4ab3f7332dbc371af46304736e0769998fe4691255b4ccb006933763eb`
+- 关联 Topic 与方向：[AGENT-004：Agent Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/direction.md)
 - `source_id`：`deepseek-harness`
 - 状态：已完成本案例固定版本树筛查和计划内定向阅读，保留投影质量评价、运行验证及部分测试与 Provider 实现缺口；不表示整个仓库已覆盖，也不代替 Topic 权威状态
 

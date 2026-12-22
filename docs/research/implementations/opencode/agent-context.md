@@ -7,7 +7,7 @@
 - 许可证：MIT，见固定版本 [`LICENSE`](https://github.com/anomalyco/opencode/blob/ba9db8e75524c7f8fa9306582dc3ca1805aec6fa/LICENSE#L1-L21)
 - commit SHA：主版本 `ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`，提交时间 `2026-12-04T15:00:53Z`；补充版本 `01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd` 只核对了提交元数据，未用于行为证据
 - 调研日期：2026-12-10
-- 关联 Topic 与研究计划：[AGENT-004：Agent Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/00-research-plan.md)，`revision=2`
+- 关联 Topic 与方向：[AGENT-004：Agent Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/direction.md)
 - source_id：`opencode`
 - 状态：已完成（只表示本案例的固定版本树筛查、定向阅读、候选处置和缺口登记已完成，不表示整个仓库已覆盖，也不代替 Topic 权威状态）
 

@@ -43,7 +43,19 @@
 - 设计独立审查第一轮（`design-review.md`）阻断 6 项（B1 来源证据、B2 多个 DQ 来源对照与采用/调整/拒绝标注、B3 依赖隔离声明与代码不符、B4 `WriteFailed` 含不可达的刷写失败通道、B5 后果与风险缺风险、B6 `RestoreScope::HistoryOnly` 后果与恢复期限未写明）与建议 11 项已处理：`SessionStorage` 拆成五个原子能力 trait 后最简实现各路径按职责持有原子 trait 对象；`WriteError::WriteFailed` 删去刷写失败；15 个 DQ 重写来源对照并补后果与风险；`HistoryOnly` 明确按默认内存配置运行且不持久化并新增探针；记录在 `design-revisions.md`。已重新冻结并送第二轮独立设计审查。
 - 设计独立审查第二轮（`design-review-round2.md`，对象为 revision 2 冻结版）阻断项 0、建议项 10，满足方案设计交接条件并已 `record-review`；设计待用户确认。建议项（R19 措辞精确化、`FactKind::ProjectionChanged` 无写入路径、两张图名称差异、完成词与不可用类别命名、`reader`/`completion` 注释、`HandleSeparately` 义务、阻塞操作期限注释、领域模型边界类型、使用方代码场景标注、DQ4 后果措辞）未处理，可在确认时决定。
 
+## AGENT-004-CONTEXT-REQUIREMENTS
+
+权威状态见 `docs/topics/AGENT-004-CONTEXT-REQUIREMENTS/state/`（revision 54，阶段“方案设计中”，规范版本 5），这里只记进展：
+
+- 按 v5 从方向重新开始：方向与边界已确认（`confirm-direction-1`）；取证索引 E1—E27（`evidence.md` 第 1 版）、问题校准 P01—P08（`questions.md` 第 1 版）、综合（`synthesis.md` 第 1 版）与证伪审查（`review.md` 第 1 版，阻断 0、建议 7 未处理）已冻结。综合审查的 7 项建议未回溯处理。
+- 需求基线 `requirements.md` 第 9 版已冻结（`freeze-requirements-9`，revision 45，sha256 `16a2023a3ee8143c35cc1cb2a4fe38ae6f8610ad6ed615f46a317394f859856f`）：角色表含应用调用方、指令与资料提供方、历史提供方、工具提供方、模型与 Provider、外部内容存储方、观察与评价方；需求 F01—F07、设计约束 C01—C04、问题—需求追踪与未纳入事项。独立审查九轮，前八轮阻断项（12、3、3、5、1、3、2、1 项）均已闭环；第九轮审查（`requirements-review-round9.md`）阻断项 0、建议项 8 未处理。`check` 通过，需求基线已由用户确认（`confirm-requirements-1`，revision 48）。
+- 方案设计 `design.md` 已冻结到 revision 2（`freeze-design-2`，revision 53）：13 个规定小节加“可被推翻的断言与验证场景”，DQ1—DQ13 每项七个字段，领域模型表、契约走查与契约质量自检，两张 Excalidraw 图（`design-system`、`design-overview`）。契约验证目录 `contract-verification/AGENT-004-context/`：契约骨架、最简实现、端口桩、使用方代码 7 个角色、场景用例 57 个（F01—F07 全部判定场景）、探针用例 14 个、变异检查 17 项全部被发现；`cargo test`、fmt、clippy 与 `research-workflow check` 通过。
+- 契约评审三轮（`contract-review.md`）：第一轮阻断 10 项、第二轮新增阻断 1 项均已闭环，第三轮通过（阻断 0），剩余建议项留待实现阶段。
+- 设计独立审查两轮（`design-review.md`）：第一轮阻断 5 项（调用方义务错误名、使用方代码覆盖声明、DQ9 来源对照、C03/C04 与不变量缺设计需求、R18 自检与阻塞端口矛盾）已修订并重新冻结；第二轮复核通过（阻断 0，新增建议 7 项留待实现阶段），已 `record-review-design-2`。设计待用户确认。
+
 ## 下一步
+
+0. AGENT-004 方案设计（revision 2 冻结，两轮独立设计审查通过、三轮契约评审通过）待用户确认；确认后迁移到验证阶段。
 
 1. AGENT-002 设计已通过第二轮独立审查（阻断项 0），待用户确认设计；确认后迁移到验证阶段。
 2. AGENT-006 设计（revision 70 冻结，第十四轮审查通过）待送用户确认；建议项 S61—S63 可在确认时决定是否一并处理。

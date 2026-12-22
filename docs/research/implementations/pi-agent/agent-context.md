@@ -7,7 +7,7 @@
 - 许可证：MIT
 - commit SHA：`35690c6ded0c2f8bd5d53055694c794efd028dc0`
 - 调研日期：2026-12-10
-- 关联 Topic 与研究计划：[AGENT-004 Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/00-research-plan.md)，已确认 `revision=2`
+- 关联 Topic 与方向：[AGENT-004 Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/direction.md)
 - `source_id`：`pi-agent`
 - 状态：已完成本次固定树核对和定向选读，保留明确缺口；不表示整个仓库已覆盖
 

@@ -7,7 +7,7 @@
 - 仓库与许可证：本次没有取得 Context 私有实现的公开仓库，不使用源码或许可证证据
 - 固定版本：不适用。文档为动态页面，官方文章保留各自发布日期；两者都不能当作固定 commit 的源码事实
 - 调研日期：2026-12-10
-- 关联 Topic 与研究计划：[AGENT-004：Agent Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/00-research-plan.md)，`revision=2`，`plan_sha256=e3932f4ab3f7332dbc371af46304736e0769998fe4691255b4ccb006933763eb`
+- 关联 Topic 与方向：[AGENT-004：Agent Context 需求调研](../../../topics/AGENT-004-CONTEXT-REQUIREMENTS/direction.md)
 - `source_id`：`claude-code`
 - 状态：已完成本案例计划内公开资料筛查和定向阅读；不表示整个 `claude-code` 来源或七个研究问题都已无缺口，也不代替 Topic 权威状态
 
