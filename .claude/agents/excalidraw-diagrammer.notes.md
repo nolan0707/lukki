@@ -70,3 +70,4 @@
 - 避让间距要留到 10px 以上：渲染字体实际宽度略大于 PIL 估算，5–7px 的余量下 13 号文字仍会被线擦到。
 - 本会话 Obsidian 顶层 `obsidian open path=...` 报 “Command "open" not found”，改用 `obsidian obsidian-excalidraw-plugin:open path=<vault 相对路径>` 返回 JSON（含 viewId），再用 `obsidian eval` 查该视图 `excalidrawAPI.getSceneElements().length` 确认元素数。
 - `mcp__excalidraw__import_scene` 偶发被 auto-mode 分类器拒绝（同一参数前一次成功）；重试同一调用即可通过，不需要改路径或绕过。
+- 多折线走线（左侧一列 → 下方多条横通道 → 一排端口的下沿）时，除“通道竖线 vs 横线”外，还要检查每个端口的上升竖线是否穿过更高的横线：让目标 x 最小的端口占最高横线（y 最小），lane 越靠右的源横线越靠上，即同时满足 H 随目标 x 增大而增大、H 随 lane x 增大而减小；只按源自上而下对目标自下而上排会漏掉上升竖线的交叉，生成脚本里的线段两两求交自检能抓到。
