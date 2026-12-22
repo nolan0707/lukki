@@ -32,11 +32,23 @@
 - 设计第十一轮独立审查（对象为 revision 56 旧冻结版，`design-review-round11.md`）不通过，阻断项 B24—B28 已在上条修订中处理，建议项 S42—S48 已回应。第十二轮独立审查（对象为 revision 68 冻结版，`design-review-round12.md`）不通过，阻断项 B29—B32 已处理；第十三轮独立审查（对象为 revision 69 冻结版，`design-review-round13.md`）不通过，阻断项 B33 与建议项已在上条修订中处理并 `record-review`；第十四轮独立审查（对象为 revision 70 冻结版，`design-review-round14.md`）通过，阻断项 0、建议项 S61—S63（图源缺一条脚注与一字差异、正文含“（S49）”编号、修订文件笔误“F05-S4—S06”），已 `record-review`；设计待用户确认。
 - 契约验证 crate（`contract-verification/AGENT-006-sdk/`）：场景用例 112 个（97 个判定场景 + 15 个补充约束）、探针用例 21 个、使用方代码 2 个文件（`caller_e2e.rs` 1 个函数、`caller_roles.rs` 7 个函数）；`mutation-check.sh` 46 项变异，全部被发现。
 
+## AGENT-002-SESSION-REQUIREMENTS
+
+权威状态见 `docs/topics/AGENT-002-SESSION-REQUIREMENTS/state/`（revision 52，阶段“方案设计中”，规范版本 5），这里只记进展：
+
+- 方向与边界已确认；取证索引 E1—E28（`evidence.md` 第 2 版）、问题校准 P01—P09（第 2 版）、综合第 3 版、证伪审查 `review.md` 第 1 版已冻结。
+- 综合经过三轮独立审查：第一轮 4 项阻断项（证据索引断链、写者所有权表述无依据、交互方遗漏、需求方向机制冒充）与第二轮 1 项阻断项（分支证据残留）均已闭环；第三轮阻断项 0，建议项 3（两处证据链接范围、Claude Code rewind 未登记、个别措辞）未处理。
+- 需求基线 `requirements.md` 第 6 版已冻结（`freeze-requirements-6`，revision 46）：角色表含应用调用方、观察与记录方、并发访问方、运行组件；需求 F01—F09、设计约束 C01—C04、问题—需求追踪与未纳入事项。独立审查前五轮阻断项（8、5、5、4、4 项）均已闭环；第六轮审查（`requirements-review-round6.md`）阻断项 0、建议项 10（F02“另行处理”分支处置差别、F06 前提跨主机表述与证据不一致、F09-S7 迟到写入通道、F02“生效位置”措辞、F03 第 2 条角色归属、F04 类别粒度、F01-S2 句柄失效观察通道等）未处理。需求基线已由用户确认（`confirm-requirements-1`，revision 48）并进入方案设计阶段。
+- 方案设计 `design.md` 已冻结到 revision 2（`freeze-design-2`，revision 51）：四个角色使用方代码、15 个设计问题 DQ1—DQ15、领域模型与契约走查、两张 Excalidraw 图、契约验证（场景用例 79 个、探针用例 14 个、使用方代码 4 段通过；`mutation-check.sh` 14 项全部被发现）。契约评审四轮完成，第三、四轮阻断项 0 项。
+- 设计独立审查第一轮（`design-review.md`）阻断 6 项（B1 来源证据、B2 多个 DQ 来源对照与采用/调整/拒绝标注、B3 依赖隔离声明与代码不符、B4 `WriteFailed` 含不可达的刷写失败通道、B5 后果与风险缺风险、B6 `RestoreScope::HistoryOnly` 后果与恢复期限未写明）与建议 11 项已处理：`SessionStorage` 拆成五个原子能力 trait 后最简实现各路径按职责持有原子 trait 对象；`WriteError::WriteFailed` 删去刷写失败；15 个 DQ 重写来源对照并补后果与风险；`HistoryOnly` 明确按默认内存配置运行且不持久化并新增探针；记录在 `design-revisions.md`。已重新冻结并送第二轮独立设计审查。
+- 设计独立审查第二轮（`design-review-round2.md`，对象为 revision 2 冻结版）阻断项 0、建议项 10，满足方案设计交接条件并已 `record-review`；设计待用户确认。建议项（R19 措辞精确化、`FactKind::ProjectionChanged` 无写入路径、两张图名称差异、完成词与不可用类别命名、`reader`/`completion` 注释、`HandleSeparately` 义务、阻塞操作期限注释、领域模型边界类型、使用方代码场景标注、DQ4 后果措辞）未处理，可在确认时决定。
+
 ## 下一步
 
-1. AGENT-006 设计（revision 70 冻结，第十四轮审查通过）待送用户确认；建议项 S61—S63 可在确认时决定是否一并处理。
-2. AGENT-003 设计（冻结于 revision 112 的 `design.md`，已迁移到 v5）待送用户确认。
-3. 用户确认设计后进入验证阶段；其余专题按规范 v5 从方向与边界重新调研。
+1. AGENT-002 设计已通过第二轮独立审查（阻断项 0），待用户确认设计；确认后迁移到验证阶段。
+2. AGENT-006 设计（revision 70 冻结，第十四轮审查通过）待送用户确认；建议项 S61—S63 可在确认时决定是否一并处理。
+3. AGENT-003 设计（冻结于 revision 112 的 `design.md`，已迁移到 v5）待送用户确认。
+4. 用户确认设计后进入验证阶段；其余专题按规范 v5 从方向与边界重新调研。
 
 ## 已验证
 
