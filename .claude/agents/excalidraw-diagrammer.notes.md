@@ -81,3 +81,6 @@
 - `view.excalidrawAPI.setViewport({target:[x,y,x+w,y+h], fit:'contain', animation:false})` 可用，能把视图框到指定区域再 `obsidian dev:screenshot`；`obsidian-excalidraw-plugin:open` 加载中弹出“本地备份缓存仍在加载”对话框时，用 `obsidian eval` 点掉弹窗里的“取消”按钮即可。
 - MCP `import_scene` 本会话持续被 auto-mode 拒绝，改用插件原生 open/export + `/tmp` 生成脚本完成；`obsidian dev:screenshot` 截图在导出 SVG 之前也可用 Observation 复核。
 - detach 掉视图后立刻重新生成并 `obsidian-excalidraw-plugin:open` 可能报 `BUSY`（Drawing is loading, closing or migrating）并让 CLI 卡住；不要连续重试，先 `obsidian reload`，等 `vault info=path` 恢复响应且 `obsidian-excalidraw-plugin:status` 返回 `ready: true` 后再 open + export。
+
+- 2026-12-23 补充：`obsidian obsidian-excalidraw-plugin:export` 的 `out=` 相对仓库根（Vault 根）解析，不是相对 `.excalidraw.md` 所在目录；写 `out=design-x.svg` 会落到仓库根，应直接写 Vault 相对完整路径或导出后移动。
+- 2026-12-23 补充：生成脚本里自动标签的避让障碍包含容器矩形，所以从角色列斜向进入大容器左侧的箭头，标签只能放在容器边框左侧的间隙里；同一间隙里还有别的水平箭头时，把那条水平箭头的起点下移或压低，标签才能贴近所属斜线而不产生歧义。
