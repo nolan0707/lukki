@@ -8,7 +8,7 @@
 - commit SHA：`ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`
 - 固定树：`0c41781009f0834baf82ba108a8c2e91a8dc29a9`；提交时间 `2026-12-04T10:00:53-05:00`
 - 调研日期：2026-12-10 至 2026-12-11
-- 关联 Topic 与研究计划：[AGENT-005 Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/00-research-plan.md)
+- 关联 Topic 与方向：[AGENT-005 Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/direction.md)
 - source_id：`opencode`
 - 状态：已完成本次固定版本路径核对和定向选读，保留明确缺口；不表示整个 OpenCode 来源已覆盖，也不代替 Topic 权威状态
 

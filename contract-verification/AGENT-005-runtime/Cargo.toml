@@ -1,0 +1,10 @@
+[package]
+name = "agent005-runtime-contract"
+description = "AGENT-005 Runtime 方案设计的契约验证：契约骨架、端口桩、最简实现和场景与探针用例"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,6 +1,6 @@
 # 当前状态
 
-更新时间：2026-12-21
+更新时间：2026-12-23
 
 ## 当前阶段
 
@@ -53,9 +53,22 @@
 - 契约评审三轮（`contract-review.md`）：第一轮阻断 10 项、第二轮新增阻断 1 项均已闭环，第三轮通过（阻断 0），剩余建议项留待实现阶段。
 - 设计独立审查两轮（`design-review.md`）：第一轮阻断 5 项（调用方义务错误名、使用方代码覆盖声明、DQ9 来源对照、C03/C04 与不变量缺设计需求、R18 自检与阻塞端口矛盾）已修订并重新冻结；第二轮复核通过（阻断 0，新增建议 7 项留待实现阶段），已 `record-review-design-2`。设计待用户确认。
 
+## AGENT-005-RUNTIME-REQUIREMENTS
+
+权威状态见 `docs/topics/AGENT-005-RUNTIME-REQUIREMENTS/state/`（revision 38，阶段“方案设计中”，规范版本 5），这里只记进展：
+
+- 按 v5 从方向重新开始：方向与边界已确认（`confirm-direction-1`）。取证索引 `evidence.md` 第 1 版已冻结（`freeze-evidence-1`），登记五个来源：claude-code、codex、deepseek-harness、opencode、pi-agent，事实条目 E1—E41。五份 `agent-runtime.md` 笔记里指向旧研究计划的链接已改为指向 `direction.md`。
+- 问题校准 `questions.md` 第 1 版已冻结（`freeze-questions-1`，revision 7）：P01—P08 共八个正式问题。
+- 综合 `synthesis.md` 第 1 版已冻结（`freeze-synthesis-1`，revision 9）：共用领域模型 10 个对象、7 个归并角色、10 个场景、问题域与解决方案域候选机制表、两域评价框架 M01—M08、追踪与后续待办。`check` 通过。综合独立审查完成（`review.md`）：阻断项 1（交互请求超时结算无来源证据且与 OpenCode、DeepSeek Harness 笔记矛盾）已处理，建议项 9 一并处理；`synthesis.md` 重新冻结到 revision 2（`freeze-synthesis-2`），审查记录已冻结（`freeze-review-1`），已推进到需求基线阶段（`advance-requirements-1`，revision 16）。
+- 需求基线 `requirements.md` 第 1 版已冻结（`freeze-requirements-1`，revision 17）：角色表 7 类角色，需求 F01—F08、设计约束 C01—C04、问题—需求追踪与未纳入事项；第一轮独立审查（`requirements-review.md`）阻断项 6（F05 限定与 E25 矛盾、F04 后代分支无场景且 E34 不含该事实、F06 补充输入标识与超时分支、F03 应用调用方无事件读取操作、F08 使用不在角色表的“组装方”且写设计性质、F03/F07 重复与迟到标注及积压报告无来源支持）与建议项 10 已处理：F07 改为多写者与清理期输入，慢消费者背压移入未纳入事项，角色表与适用对象同步调整。`requirements.md` 重新冻结到 revision 2（`freeze-requirements-2`）。第二轮独立审查（`requirements-review-round2.md`）第一轮阻断项全部闭环，新增阻断项 4（F02/F05/F08/F06 分支与观察者缺场景、F06 分别结算未写观察主体、F01/F04/F08 依据缺 E26/E36/E15 而 E15 挂在无对应结果的 F07、角色表残留背压与 F05 观察错位）与建议项 8 已处理；`requirements.md` 重新冻结到 revision 3（`freeze-requirements-3`）。第三轮独立审查（`requirements-review-round3.md`）第二轮阻断项全部闭环，新增阻断项 2（F05 历史不可读分支无场景、F08 “不影响新实例”未写观察主体）与建议项 7 已处理；`requirements.md` 重新冻结到 revision 4（`freeze-requirements-4`）。第四轮独立审查（`requirements-review-round4.md`）第三轮阻断项全部闭环，新增阻断项 1（F02-S4 以容量条件替代“实现只串行”分支）与建议项 7 已处理；`requirements.md` 重新冻结到 revision 5（`freeze-requirements-5`，sha256 `5ca3fdd372d859c9d98ab5ba3dc067990e91debcbd43783b88016d424272b3e6`）。第五轮独立审查（`requirements-review-round5.md`）阻断项 0、建议项 6（留待确认时决定），已 `record-review-requirements-5`（revision 30）。需求基线已由用户确认（`confirm-requirements-1`，revision 31），已推进到方案设计阶段（`advance-design-1`，revision 32）。
+- 方案设计 `design.md` 已冻结到 revision 3（`freeze-design-3`，revision 37，sha256 `daf1bc6f66fbc1591c38ef6809912dd970ef66d7c08719444b7e3483a2e81916`）：七个角色使用方代码、DR1—DR13、DQ1—DQ13、领域模型与对外契约、两张 Excalidraw 图、契约验证。契约验证 crate：场景用例 37 个、探针用例 14 个、使用方代码 1 个角色测试函数（七个角色函数）、变异检查 24 项全部被发现。契约评审三轮，第三轮通过。
+- 方案设计独立审查三轮：第一轮阻断 3 项（来源对照证据编号错配、`RunReporter` 归属矛盾、角色代码覆盖虚报）与建议 7 项、第二轮阻断 1 项（正文使用方代码未同步）与建议 3 项均已处理；第三轮通过，阻断 0，建议 2 项（设计总图 tx00071 的机制措辞、对外能力列表漏列 `input_origin`）留待确认时决定；已 `record-review-design-3`（revision 38）。设计待用户确认。
+
 ## 下一步
 
-0. AGENT-004 方案设计（revision 2 冻结，两轮独立设计审查通过、三轮契约评审通过）待用户确认；确认后迁移到验证阶段。
+0. AGENT-005 方案设计已通过第三轮独立审查（阻断项 0），待用户确认设计；确认后迁移到验证阶段。
+
+1. AGENT-004 方案设计（revision 2 冻结，两轮独立设计审查通过、三轮契约评审通过）待用户确认；确认后迁移到验证阶段。
 
 1. AGENT-002 设计已通过第二轮独立审查（阻断项 0），待用户确认设计；确认后迁移到验证阶段。
 2. AGENT-006 设计（revision 70 冻结，第十四轮审查通过）待送用户确认；建议项 S61—S63 可在确认时决定是否一并处理。

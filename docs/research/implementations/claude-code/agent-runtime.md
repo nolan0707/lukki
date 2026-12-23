@@ -7,7 +7,7 @@
 - 仓库与许可证：本次没有取得 Runtime 私有实现的公开仓库，不使用源码或许可证证据
 - 固定版本：不适用。官方文档和文章均为动态资料，没有可用于本案例的 commit SHA 或全站固定版本
 - 调研日期：2026-12-10；各页实际范围见[实际阅读记录](#实际阅读记录)
-- 关联 Topic 与研究计划：[AGENT-005：Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/00-research-plan.md)，`revision=2`
+- 关联 Topic 与方向：[AGENT-005：Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/direction.md)
 - `source_id`：`claude-code`
 - 资料类型：`official_document`、`official_article`
 - 覆盖方式：先完整筛查官方英文目录，再按 Runtime 问题定向阅读正文
@@ -72,7 +72,7 @@
 | 其他语言目录及页面 | 排除 | 未核对翻译同步状态 |
 | 既有 Claude Code Loop、Session、Context、Tools 案例 | 排除 | 只用于定位，不继承覆盖或结论 |
 
-结构化覆盖记录与本表一致，见 [AGENT-005 来源覆盖记录](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/control/sources.json)。
+本表与取证索引一致，见 [AGENT-005 取证索引](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/evidence.md)。
 
 ## 术语
 

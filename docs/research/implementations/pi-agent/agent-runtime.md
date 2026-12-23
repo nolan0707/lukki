@@ -7,7 +7,7 @@
 - 许可证：MIT，固定版本 `LICENSE`
 - commit SHA：`35690c6ded0c2f8bd5d53055694c794efd028dc0`
 - 调研日期：2026-12-10
-- 关联 Topic 与研究计划：[AGENT-005：Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/00-research-plan.md)
+- 关联 Topic 与方向：[AGENT-005：Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/direction.md)
 - source_id：`pi-agent`
 - 状态：已完成（只表示本次定向取证、候选处置和缺口登记完成，不表示整个来源已覆盖）
 

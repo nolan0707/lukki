@@ -87,6 +87,10 @@ name = "agent004-context-contract"
 version = "0.1.0"
 
 [[package]]
+name = "agent005-runtime-contract"
+version = "0.1.0"
+
+[[package]]
 name = "agent006-sdk-contract"
 version = "0.1.0"
 

@@ -7,7 +7,7 @@
 - 许可证：Apache License 2.0，[固定版本许可证](https://github.com/openai/codex/blob/bbf8782c142d4b2718eb78bdb55d5ec3ba751d05/LICENSE#L1-L202)
 - commit SHA：`bbf8782c142d4b2718eb78bdb55d5ec3ba751d05`
 - 调研日期：2026-12-10
-- 关联 Topic 与研究计划：[AGENT-005 Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/00-research-plan.md)
+- 关联 Topic 与方向：[AGENT-005 Agent Runtime 需求调研](../../../topics/AGENT-005-RUNTIME-REQUIREMENTS/direction.md)
 - source_id：`codex`
 - 状态：已完成本次固定版本路径核对和定向选读，保留明确缺口；不表示整个 Codex 来源已覆盖，也不代替 Topic 权威状态
 
