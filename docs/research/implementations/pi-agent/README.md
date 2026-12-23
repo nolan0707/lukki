@@ -8,7 +8,7 @@
 - 许可证：MIT，见 [`LICENSE`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/LICENSE#L1-L21)
 - commit SHA：`35690c6ded0c2f8bd5d53055694c794efd028dc0`
 - 调研日期：2026-12-04
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
+- 关联专题与方向：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/direction.md)
 - 状态：已完成源码阅读，未运行构建或测试
 
 包清单记录了作者、包名和当前仓库地址（[`packages/agent/package.json`](https://github.com/earendil-works/pi/blob/35690c6ded0c2f8bd5d53055694c794efd028dc0/packages/agent/package.json#L1-L50)）。本地 `external/pi-mono` 是同一 commit 的干净过滤稀疏克隆，只检出根 README 和 LICENSE；Loop、类型和测试通过同一 SHA 的 GitHub Contents API 阅读。主要入口、截断保护、取消和包装器清理已按源码复核。

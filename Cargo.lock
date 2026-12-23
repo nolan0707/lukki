@@ -71,6 +71,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "agent001-loop-contract"
+version = "0.1.0"
+
+[[package]]
 name = "agent002-session-contract"
 version = "0.1.0"
 

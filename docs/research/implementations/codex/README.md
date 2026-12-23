@@ -8,7 +8,7 @@
 - 许可证：Apache License 2.0，见 [`LICENSE`](https://github.com/openai/codex/blob/bbf8782c142d4b2718eb78bdb55d5ec3ba751d05/LICENSE#L1-L3)
 - commit SHA：`bbf8782c142d4b2718eb78bdb55d5ec3ba751d05`
 - 调研日期：2026-12-04 至 2026-12-05
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
+- 关联专题与方向：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/direction.md)
 - 状态：已完成普通对话 Loop 的源码阅读，未运行构建或测试
 
 本地 `external/codex` 是同一 commit 的稀疏浅克隆，远程地址、HEAD 和干净工作区已核对。主流程、StepContext、重试、工具结果、取消、终态和相关测试断言已在主会话抽查。下文提到测试时指阅读测试源码，不表示本次执行通过。

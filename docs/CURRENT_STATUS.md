@@ -11,6 +11,17 @@
 
 - 文档结构重构（2026-12-21）：`docs/WORKFLOW.md` 收敛为跨阶段核心规范，版本行修正为 5；阶段细则拆到 `docs/workflow/`（按阶段加载）；验收 rubric 独立到 `docs/rubrics/`，由独立审查者按所审产物加载（`common.md` 加阶段 rubric，契约评审只加载 `design-contract.md`）；Obsidian 文档维护与中文润色流程移到 `docs/tooling/document-maintenance.md`。模板、`CLAUDE.md`、`README.md`、`docs/topics/README.md`、`.claude/agents/`、项目 Skill 与 `docs/tooling/research-workflow/` 的引用已同步，`docs/tooling/research-workflow/design.md` 的 `workflow_version` 修正为 5。
 
+## AGENT-001-AGENT-LOOP-REQUIREMENTS
+
+权威状态见 `docs/topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/state/`（revision 33，阶段“方案设计中”，规范版本 5），这里只记进展：
+
+- 按 v5 从方向开始：方向与边界已确认（`confirm-direction-1`，revision 3），五份旧 Loop 笔记中指向旧研究计划的链接已改为指向 `direction.md`。
+- 取证索引 `evidence.md` 已冻结到第 2 版（`freeze-evidence-2`，revision 17）：五个来源（claude-code、codex、deepseek-harness、opencode、pi-agent），事实条目 E1—E49。第 2 版修正 E2、E6 的小节名，补 E36 中 OpenCode 持久化 Runner“结算未完成工具”，拆分 E41 的 prepareNextTurn 与 prepareRequest，新增 E49 OpenCode Turn 定义。Claude Code 无公开 Loop 源码，只来自公开文档与文章。
+- 问题校准 `questions.md` 已冻结到第 3 版（`freeze-questions-3`，revision 19）：P01—P07。P04 经两轮审查修正长度截断口径（通用 Loop 不执行工具，OpenCode 持久化 Runner 结算未完成工具并续写）；P05 经第二轮审查修正为重试位置与策略因来源而异。
+- 综合 `synthesis.md` 已冻结到第 3 版（`freeze-synthesis-3`，revision 21）：共用领域模型 7 个对象（循环运行、Turn、Step、模型请求尝试、工具调用批次、循环事件、待处理输入），6 类归并角色，问题域与解决方案域候选机制表，两域评价框架与未决问题。
+- 综合第一轮独立审查（`review-round1.md`）阻断 3 项（失败/废弃尝试与 E21 相反、长度截断口径与证据相反、DeepSeek 交互方虚构）与建议 10 项已处理；第二轮独立审查（`review-round2.md`）阻断 3 项（待处理输入持有方与 E39 相反、重试候选与 E12/E35 相反、“长度上限不执行工具”对 OpenCode 持久化 Runner 过度概括）与建议 17 项已处理；第三轮独立审查（`review.md`）通过，阻断 0，建议 11 项留待确认时决定，已 `record-review-synthesis-3` 并冻结审查记录（`freeze-review-1`，revision 24）。
+- 已推进到需求基线（`advance-requirements-1`，revision 25）。需求基线 `requirements.md` 第 1 版冻结后，第一轮独立需求审查（`requirements-review.md`）阻断 7 项（F02 输入分支矛盾与观察主体、F04 无效调用与取消分支、F05 长度上限终态与 E42 矛盾、F03/F07 观察主体超出角色表）与建议 12 项已处理，重新冻结为第 2 版（`freeze-requirements-2`，revision 28）。第二轮独立需求审查（`requirements-review-round2.md`）阻断 5 项（Turn 零 Step 分支、F04 无效调用与工具执行方矛盾、F03 模型提供方范围、F02 观察主体、F05 整批 terminate）与建议 12 项已处理，重新冻结为第 3 版（`freeze-requirements-3`，revision 30，sha256 `4859c803349becfd5c5938a603a2a917319dd60d7338213332ac4ceb4b397bf0`）。第三轮独立需求审查（`requirements-review-round3.md`）阻断 0，建议 11 项留待确认时决定，已 `record-review-requirements-3`（revision 31），需求基线已由用户确认（`confirm-requirements-1`，revision 32），已推进到方案设计阶段（`advance-design-1`，revision 33）。方案设计正文 `design.md` 已完成并冻结到第 37 版（`freeze-design-4`，revision 37）：使用方代码六类角色、DR1—DR14、DQ1—DQ13、领域模型与对外契约、契约走查、自检、两张总体图（`design-system.excalidraw.*`、`design-overview.excalidraw.*`）、未解决限制与可推翻断言。契约验证代码在 `contract-verification/AGENT-001-loop/`：契约骨架、最简实现、端口桩、使用方代码、40 个场景用例、12 个探针用例（共 53 个测试通过）、9 项变异全部被发现。契约评审七轮，第七轮通过（`contract-review-round7.md`）；第 9 步独立设计审查三轮，第三轮通过（`design-review-round3.md`，已 `record-review-design-3`，revision 38）。等待用户确认设计。
+
 ## AGENT-003-TOOLS-REQUIREMENTS
 
 权威状态见 `docs/topics/AGENT-003-TOOLS-REQUIREMENTS/state/`（revision 115，阶段“方案设计中”，规范版本 5），这里只记进展：

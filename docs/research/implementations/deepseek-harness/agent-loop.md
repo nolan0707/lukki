@@ -7,7 +7,7 @@
 - 许可证：MIT，见 [`LICENSE`](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/LICENSE#L1-L21)
 - commit SHA：`841f76d3c51966375ebed9b25512ebce4ac02079`
 - 调研日期：2026-12-04
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
+- 关联专题与方向：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/direction.md)
 - 状态：已完成源码阅读，未运行构建或测试
 
 本地 `external/deepseek-harness` 的 HEAD 已核对为上述 commit，工作区无修改。`packages/core/agent-loop` 的包名为 `@deepseek-ai/dsh-agent-loop`，版本为 `0.2.3-alpha.3`（[`package.json`](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/packages/core/agent-loop/package.json#L1-L42)）。

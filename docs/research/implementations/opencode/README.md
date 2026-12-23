@@ -9,7 +9,7 @@
 - 主要实际阅读版本：`ba9db8e75524c7f8fa9306582dc3ca1805aec6fa`
 - 补充测试版本：`01c3c3ffb45d2f3a602dbdfa2caf60caab75fbdd`
 - 调研日期：2026-12-04 至 2026-12-05
-- 关联计划：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/00-research-plan.md)
+- 关联专题与方向：[`AGENT-001`](../../../topics/AGENT-001-AGENT-LOOP-REQUIREMENTS/direction.md)
 - 状态：已完成源码阅读，未运行构建或测试
 
 主要源码和测试固定在 `ba9db8e…`；`session-run-coordinator.test.ts` 与 `session-step.test.ts` 的选定段落在 `01c3c3f…` 阅读。版本比较显示，主要 Loop、领域类型和其余引用文件在这两个版本间未变。后来观察到的远端 `d9c34f24e78a2ceb8b437ad4ab46057bcc740921` 没有作为通读版本，本文不把结论改标到该提交。
