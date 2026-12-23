@@ -375,7 +375,10 @@ fn review_gate(command: &str, state: &State) -> Option<CliOutput> {
 
 /// 交接类命令（freeze、advance、confirm）的提交：内容检查有阻断项时拒绝。
 fn commit(root: &Path, command: &str, state: State) -> CliOutput {
-    let diagnostics = check_state(root, &state);
+    let mut diagnostics = check_state(root, &state);
+    if state.phase == Phase::Designing {
+        crate::design::check_design_diagrams(root, &state, &mut diagnostics);
+    }
     if let Some(output) = check_gate(command, &state.topic, diagnostics) {
         return output;
     }

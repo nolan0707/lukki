@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use research_workflow::model::{Decision, Phase, WORKFLOW_VERSION};
+use research_workflow::model::{Decision, Phase, Severity, WORKFLOW_VERSION};
 use research_workflow::store::read_state;
 use research_workflow::workflow::{self, Request};
 use tempfile::TempDir;
@@ -859,6 +859,69 @@ fn design_diagrams_verification_and_scenarios_are_blocking() {
     )
     .unwrap();
     assert!(design_check_errors(dir.path()).contains(&"DESIGN_SCENARIO_WITHOUT_CASE".to_owned()));
+}
+
+#[test]
+fn missing_diagram_is_advisory_in_check_and_blocking_at_freeze() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    fs::remove_file(
+        dir.path()
+            .join("docs/topics")
+            .join(TOPIC)
+            .join("overview.svg"),
+    )
+    .unwrap();
+    write_artifact(dir.path(), "design.md", valid_design());
+    let state = read_state(dir.path(), TOPIC).unwrap();
+    let diagram_diagnostic = research_workflow::check::check_state(dir.path(), &state)
+        .into_iter()
+        .find(|diagnostic| diagnostic.code == "DESIGN_DIAGRAM_MISSING")
+        .expect("缺图诊断");
+    assert_eq!(diagram_diagnostic.severity, Severity::Advisory);
+
+    let (event_id, revision) = event(state.revision);
+    let output = workflow::execute(
+        dir.path(),
+        &Request::Freeze {
+            topic: TOPIC.to_owned(),
+            event_id,
+            expected_revision: revision,
+            path: format!("docs/topics/{TOPIC}/design.md"),
+        },
+    );
+    assert_eq!(output.result, "rejected");
+    assert!(output.diagnostics.iter().any(|diagnostic| {
+        diagnostic.code == "DESIGN_DIAGRAM_MISSING" && diagnostic.severity == Severity::Blocking
+    }));
+}
+
+fn evidence_index_fixture() -> &'static str {
+    "# 取证索引\n\n| 编号 | 事实 | 类型 | 来源与证据定位 |\n| --- | --- | --- | --- |\n| E1 | Claude Code 的事实 | 来源事实 | [claude-code 笔记](x.md)“1” |\n| E2 | Codex 的事实 | 来源事实 | [codex 笔记](x.md)“1” |\n"
+}
+
+#[test]
+fn design_evidence_references_are_checked_against_index() {
+    let dir = setup();
+    reach(dir.path(), Phase::Designing);
+    write_design_support(dir.path());
+    write_artifact(dir.path(), "evidence.md", evidence_index_fixture());
+    let design = valid_design().replace(
+        "- 来源对照：来源无对应",
+        "- 来源对照：Claude Code 的取消分阶段（E2、E9）；Codex 的命令入队（E2）",
+    );
+    write_artifact(dir.path(), "design.md", &design);
+    let diagnostics =
+        research_workflow::check::check_state(dir.path(), &read_state(dir.path(), TOPIC).unwrap());
+    assert!(diagnostics.iter().any(|item| {
+        item.code == "DESIGN_EVIDENCE_SOURCE_MISMATCH" && item.message.contains("E2")
+    }));
+    assert!(
+        diagnostics
+            .iter()
+            .any(|item| { item.code == "DESIGN_EVIDENCE_UNKNOWN" && item.message.contains("E9") })
+    );
 }
 
 #[test]

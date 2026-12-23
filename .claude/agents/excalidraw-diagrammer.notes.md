@@ -71,3 +71,13 @@
 - 本会话 Obsidian 顶层 `obsidian open path=...` 报 “Command "open" not found”，改用 `obsidian obsidian-excalidraw-plugin:open path=<vault 相对路径>` 返回 JSON（含 viewId），再用 `obsidian eval` 查该视图 `excalidrawAPI.getSceneElements().length` 确认元素数。
 - `mcp__excalidraw__import_scene` 偶发被 auto-mode 分类器拒绝（同一参数前一次成功）；重试同一调用即可通过，不需要改路径或绕过。
 - 多折线走线（左侧一列 → 下方多条横通道 → 一排端口的下沿）时，除“通道竖线 vs 横线”外，还要检查每个端口的上升竖线是否穿过更高的横线：让目标 x 最小的端口占最高横线（y 最小），lane 越靠右的源横线越靠上，即同时满足 H 随目标 x 增大而增大、H 随 lane x 增大而减小；只按源自上而下对目标自下而上排会漏掉上升竖线的交叉，生成脚本里的线段两两求交自检能抓到。
+
+### 2026-12-23
+
+- 本机 Obsidian Excalidraw 插件（2.30.1）不加载未压缩的 ```` ```json ```` 格式 `.excalidraw.md`：`obsidian-excalidraw-plugin:open` 返回 `NOT_READY`（“Drawing did not become ready within 10 seconds”），`getSceneElements()` 不可用。可用格式是 ```` ```compressed-json ````，且压缩内容是完整文件对象 `{"type":"excalidraw","version":2,"source":...,"appState":{...},"elements":[...],"files":{}}`，不是裸元素数组；元素要有完整字段（矩形的 index/seed/version/versionNonce，文本的 originalText/rawText/originalText，箭头的 startBinding/endBinding/points 等）。只给最少字段时 `import_scene` 能读，但 Obsidian 插件打不开。
+- 生成脚本可直接内嵌 LZString `compressToBase64` 的 Python 端口（按 `/tmp/lzjson.mjs` 的 `_compress` 逐位移植，BMP 字符与 JS 的 charCodeAt 等价），把 base64 按 128 字符换行写入 ```` ```compressed-json ````；用 `/tmp/lzdecode.py` 的 `decompress_b64` 做回读校验。
+- 插件原生 CLI 可直接导出 SVG 并做 Obsidian 复核：`obsidian obsidian-excalidraw-plugin:open path=<路径>` 返回 `viewId`；`obsidian obsidian-excalidraw-plugin:export requestId=<唯一串> path=<路径> view=<viewId> out=<同名 .svg> overwrite source=live theme=light padding=25` 返回 JSON（`status: completed` 才算成功）；`requestId` 必填，省略报 `INVALID_INPUT`。`padding` 默认 10，生成脚本的 bbox 按元素 x/y/width/height 算，看不到折线 via 点的外延，导出时请显式加 padding（如 25），并用 Chrome 无头渲染 SVG 核对底部不会被裁。
+- 卡的导出请求会让后续同路径导出返回 `BUSY`；被 `timeout` 挂起后不要继续重试，先 `obsidian reload`，等 CLI 恢复可响应（`obsidian vault info=path` 返回路径）再 `open` + `export`，否则返回 `NOT_READY`（still initializing）。
+- `view.excalidrawAPI.setViewport({target:[x,y,x+w,y+h], fit:'contain', animation:false})` 可用，能把视图框到指定区域再 `obsidian dev:screenshot`；`obsidian-excalidraw-plugin:open` 加载中弹出“本地备份缓存仍在加载”对话框时，用 `obsidian eval` 点掉弹窗里的“取消”按钮即可。
+- MCP `import_scene` 本会话持续被 auto-mode 拒绝，改用插件原生 open/export + `/tmp` 生成脚本完成；`obsidian dev:screenshot` 截图在导出 SVG 之前也可用 Observation 复核。
+- detach 掉视图后立刻重新生成并 `obsidian-excalidraw-plugin:open` 可能报 `BUSY`（Drawing is loading, closing or migrating）并让 CLI 卡住；不要连续重试，先 `obsidian reload`，等 `vault info=path` 恢复响应且 `obsidian-excalidraw-plugin:status` 返回 `ready: true` 后再 open + export。

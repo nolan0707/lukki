@@ -32,7 +32,9 @@
 | `DESIGN_WALKTHROUGH_INCOMPLETE` | 契约走查齐全 | 契约走查缺对外操作、返回值、公开类型、调用方义务或契约质量自检 |
 | `DESIGN_QUALITY_SELFCHECK_MISSING` | 契约质量逐项自检 | 自检表缺 R8、R9、R15—R23 中任一项 |
 | `DESIGN_REQUIREMENT_UNCOVERED` | 需求覆盖齐全 | 需求覆盖一节没有出现需求基线的某个 F、N 或 C 编号 |
-| `DESIGN_DIAGRAM_MISSING` | 两张总体图嵌入正文且文件存在 | 总体图一节嵌入的图少于两张，或嵌入的图文件不存在 |
+| `DESIGN_DIAGRAM_MISSING` | 两张总体图嵌入正文且文件存在 | 总体图一节嵌入的图少于两张，或嵌入的图文件不存在。`check` 中为提示（契约评审通过前不阻断），冻结、前进或确认设计时为阻断 |
+| `DESIGN_EVIDENCE_UNKNOWN` | 设计引用的证据编号存在于取证索引 | 设计正文出现证据索引（`evidence.md` 中的 `E` 编号表）没有的编号；索引没有编号表时不检查 |
+| `DESIGN_EVIDENCE_SOURCE_MISMATCH` | 证据编号归属与句中来源一致 | 按分号、句号、换行切分的句子里只提到一个来源时，引用了属于其他来源的编号（如句中说 Claude Code 却引用 Codex 的条目）；同句比较多个来源时不判定 |
 | `DESIGN_VERIFICATION_RECORD_INCOMPLETE` | 契约验证记录齐全 | 契约验证一节缺场景用例、探针用例、变异检查或契约评审 |
 | `DESIGN_VERIFICATION_DIR_MISSING` | 契约验证目录存在 | 设计中写出的 `contract-verification/<目录>/` 不存在 |
 | `DESIGN_SCENARIO_WITHOUT_CASE` | 每个判定场景有用例 | 需求基线的某个判定场景编号在契约验证目录的代码里没有出现 |
